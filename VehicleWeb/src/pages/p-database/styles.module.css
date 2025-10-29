@@ -1,0 +1,67 @@
+
+
+/* 页面包装器样式 - 来自body标签 */
+.pageWrapper {
+  background-color: #F8FAFC;
+  min-height: 100vh;
+}
+
+/* 动画定义 */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.6); }
+}
+
+/* 卡片悬停效果 */
+.cardHoverEffect:hover {
+  transform: translateY(-4px);
+  transition: all 0.3s ease;
+}
+
+/* 渐变背景 */
+.gradientBg {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* 玻璃效果 */
+.glassEffect {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* 侧边栏状态 */
+.sidebarCollapsed {
+  width: 56px;
+}
+
+.sidebarExpanded {
+  width: 240px;
+}
+
+/* 筛选面板过渡效果 */
+.filterPanel {
+  transition: all 0.3s ease;
+}
+
+/* 排序按钮状态 */
+.sortActive {
+  background-color: #3B82F6;
+  color: white;
+}
+
+.sortInactive {
+  background-color: transparent;
+  color: #6B7280;
+}
+

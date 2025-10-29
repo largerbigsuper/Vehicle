@@ -1,0 +1,174 @@
+import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import { ErrorBoundary } from '../components/ErrorBoundary';
+
+import P_home from '../pages/p-home';
+import P_news from '../pages/p-news';
+import P_second_hand from '../pages/p-second_hand';
+import P_second_hand_publish from '../pages/p-second_hand_publish';
+import P_modification from '../pages/p-modification';
+import P_compare from '../pages/p-compare';
+import P_maintenance from '../pages/p-maintenance';
+import P_database from '../pages/p-database';
+import P_detail from '../pages/p-detail';
+import P_search_result from '../pages/p-search_result';
+import P_user_center from '../pages/p-user_center';
+import P_brand from '../pages/p-brand';
+import P_brand_detail from '../pages/p-brand_detail';
+import NotFoundPage from './NotFoundPage';
+import ErrorPage from './ErrorPage';
+
+function Listener() {
+  const location = useLocation();
+  useEffect(() => {
+    const pageId = 'P-' + location.pathname.replace('/', '').toUpperCase();
+    console.log('当前pageId:', pageId, ', pathname:', location.pathname, ', search:', location.search);
+    if (typeof window === 'object' && window.parent && window.parent.postMessage) {
+      window.parent.postMessage({
+        type: 'chux-path-change',
+        pageId: pageId,
+        pathname: location.pathname,
+        search: location.search,
+      }, '*');
+    }
+  }, [location]);
+
+  return <Outlet />;
+}
+
+// 使用 createBrowserRouter 创建路由实例
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <Listener />,
+    children: [
+      {
+    path: '/',
+    element: <Navigate to='/home' replace={true} />,
+  },
+      {
+    path: '/home',
+    element: (
+      <ErrorBoundary>
+        <P_home />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/news',
+    element: (
+      <ErrorBoundary>
+        <P_news />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/second-hand',
+    element: (
+      <ErrorBoundary>
+        <P_second_hand />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/second-hand-publish',
+    element: (
+      <ErrorBoundary>
+        <P_second_hand_publish />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/modification',
+    element: (
+      <ErrorBoundary>
+        <P_modification />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/compare',
+    element: (
+      <ErrorBoundary>
+        <P_compare />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/maintenance',
+    element: (
+      <ErrorBoundary>
+        <P_maintenance />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/database',
+    element: (
+      <ErrorBoundary>
+        <P_database />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/detail',
+    element: (
+      <ErrorBoundary>
+        <P_detail />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/search-result',
+    element: (
+      <ErrorBoundary>
+        <P_search_result />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/user-center',
+    element: (
+      <ErrorBoundary>
+        <P_user_center />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/brand',
+    element: (
+      <ErrorBoundary>
+        <P_brand />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/brand-detail',
+    element: (
+      <ErrorBoundary>
+        <P_brand_detail />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '*',
+    element: <NotFoundPage />,
+  },
+    ]
+  }
+]);
+
+export default router;
