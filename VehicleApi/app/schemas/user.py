@@ -1,0 +1,44 @@
+from pydantic import BaseModel, EmailStr, ConfigDict
+from typing import Optional, List
+from datetime import datetime
+
+class UserBase(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+    
+    username: str
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = None
+
+class UserCreate(UserBase):
+    password: str
+    is_active: Optional[bool] = True
+
+class UserUpdate(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+    
+    username: Optional[str] = None
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = None
+    password: Optional[str] = None
+    is_active: Optional[bool] = None
+
+class UserResponse(UserBase):
+    model_config = ConfigDict(from_attributes=True, protected_namespaces=())
+    
+    id: int
+    is_active: bool
+    is_verified: bool
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    last_login_date: Optional[datetime] = None
+    roles: Optional[List[str]] = []
+
+class UserListResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True, protected_namespaces=())
+    
+    id: int
+    username: str
+    email: Optional[str] = None
+    is_active: bool
+    created_at: datetime
+    roles: Optional[List[str]] = []

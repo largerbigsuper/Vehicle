@@ -1,0 +1,101 @@
+version: '3.8'
+
+# 本地开发环境 Docker Compose 配置
+# 仅包含数据库和Redis服务，应用本地运行
+
+services:
+  # MySQL 数据库服务
+  db:
+    image: mysql:8.0
+    container_name: vehicle_dev_mysql
+    environment:
+      MYSQL_DATABASE: vehicle_db
+      MYSQL_USER: vehicle_user
+      MYSQL_PASSWORD: vehicle_pass
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_dev_data:/var/lib/mysql
+      - ./config/mysql.cnf:/etc/mysql/conf.d/custom.cnf
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+    command: --default-authentication-plugin=mysql_native_password
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "vehicle_user", "-pvehicle_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vehicle_dev
+
+  # Redis 缓存服务
+  redis:
+    image: redis:7-alpine
+    container_name: vehicle_dev_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_dev_data:/data
+      - ./config/redis_dev.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - vehicle_dev
+
+  # 可选: phpMyAdmin (数据库管理工具)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: vehicle_dev_phpmyadmin
+    environment:
+      PMA_HOST: db
+      PMA_USER: vehicle_user
+      PMA_PASSWORD: vehicle_pass
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    restart: unless-stopped
+    networks:
+      - vehicle_dev
+
+  # 可选: Redis Commander (Redis管理工具)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: vehicle_dev_redis_commander
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - vehicle_dev
+
+  # 可选: MailHog (邮件测试工具)
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: vehicle_dev_mailhog
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    restart: unless-stopped
+    networks:
+      - vehicle_dev
+
+volumes:
+  mysql_dev_data:
+    driver: local
+  redis_dev_data:
+    driver: local
+
+networks:
+  vehicle_dev:
+    driver: bridge
