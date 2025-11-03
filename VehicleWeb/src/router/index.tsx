@@ -15,6 +15,7 @@ import P_search_result from '../pages/p-search_result';
 import P_user_center from '../pages/p-user_center';
 import P_brand from '../pages/p-brand';
 import P_brand_detail from '../pages/p-brand_detail';
+import P_login from '../pages/p-login';
 import NotFoundPage from './NotFoundPage';
 import ErrorPage from './ErrorPage';
 
@@ -159,6 +160,15 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <P_brand_detail />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/login',
+    element: (
+      <ErrorBoundary>
+        <P_login />
       </ErrorBoundary>
     ),
     errorElement: <ErrorPage />,
