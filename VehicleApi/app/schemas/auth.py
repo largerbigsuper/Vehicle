@@ -154,6 +154,18 @@ class PasswordStrengthResponse(BaseModel):
     strength: str = Field(..., description="强度等级")
     suggestions: List[str] = Field(default_factory=list, description="改进建议")
 
+class PasswordValidationRequest(BaseModel):
+    """密码验证请求"""
+    password: str = Field(..., description="要验证的密码", min_length=1, max_length=128)
+    
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "password": "MyPassword123!"
+            }
+        }
+    }
+
 # 导入用户响应模型（避免循环导入）
 from .user import UserResponse
 

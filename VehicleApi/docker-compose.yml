@@ -9,7 +9,7 @@ services:
       MYSQL_PASSWORD: vehicle_pass
       MYSQL_ROOT_PASSWORD: root_password
     ports:
-      - "3306:3306"
+      - "13306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./config/mysql.cnf:/etc/mysql/conf.d/custom.cnf

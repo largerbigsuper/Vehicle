@@ -9,7 +9,8 @@ from ..services.auth import get_auth_service
 from ..models import User
 from ..schemas.auth import (
     LoginResponse, RefreshTokenRequest, UserSessionResponse, 
-    LoginLogResponse, UserPermissionsResponse, PasswordStrengthResponse
+    LoginLogResponse, UserPermissionsResponse, PasswordStrengthResponse,
+    PasswordValidationRequest
 )
 
 router = APIRouter(prefix="/auth")
@@ -172,12 +173,12 @@ async def get_user_permissions(
 @api_response("密码强度验证成功")
 async def validate_password_strength(
     request: Request,
-    password_data: dict,
+    password_data: PasswordValidationRequest,
     db: AsyncSession = Depends(get_async_db)
 ):
     """验证密码强度"""
     auth_service = get_auth_service(db)
-    result = await auth_service.validate_password_strength(password_data["password"])
+    result = await auth_service.validate_password_strength(password_data.password)
     
     return PasswordStrengthResponse(
         score=result["score"],

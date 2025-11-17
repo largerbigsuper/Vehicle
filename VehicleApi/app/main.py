@@ -94,10 +94,20 @@ async def read_root():
 @app.get("/health")
 async def health_check():
     """健康检查"""
+    from .core.health_check import check_database, check_redis
+    
+    db_status = await check_database()
+    redis_status = await check_redis()
+    
+    overall_status = "healthy" if db_status and redis_status else "unhealthy"
+    
     return {
-        "status": "healthy",
+        "status": overall_status,
         "timestamp": datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-        "uptime": "running"
+        "services": {
+            "database": "ok" if db_status else "error",
+            "redis": "ok" if redis_status else "error"
+        }
     }
 
 @app.get("/api/health")

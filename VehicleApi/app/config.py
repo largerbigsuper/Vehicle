@@ -3,8 +3,7 @@ from typing import Optional
 
 class Settings(BaseSettings):
     # Database Configuration
-    database_url: str = "mysql+pymysql://vehicle_user:vehicle_pass@localhost:3306/vehicle_db?charset=utf8mb4"
-    test_database_url: str = "sqlite+aiosqlite:///./test.db"
+    database_url: str = "mysql+pymysql://vehicle_user:vehicle_pass@localhost:13306/vehicle_db?charset=utf8mb4"
     
     # JWT Configuration
     secret_key: str = "your-secret-key-here"
