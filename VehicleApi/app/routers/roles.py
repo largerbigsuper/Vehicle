@@ -6,11 +6,13 @@ from ..core.auth.decorators import require_permission
 from ..core.response_wrapper import api_response, paginated_api_response
 from ..services.role import RoleService
 from ..schemas.role import RoleCreate, RoleUpdate, RoleResponse
+from ..schemas.responses import SuccessResponse, PaginatedResponse
+from ..schemas.permission import PermissionsResponse
 from ..models import User
 
 router = APIRouter(prefix="/roles")
 
-@router.get("/")
+@router.get("/", response_model=PaginatedResponse[RoleResponse])
 @paginated_api_response("获取角色列表成功")
 async def get_roles(
     request: Request,
@@ -43,7 +45,7 @@ async def get_roles(
         "size": size
     }
 
-@router.get("/{role_id}")
+@router.get("/{role_id}", response_model=SuccessResponse[RoleResponse])
 @api_response("获取角色详情成功")
 async def get_role(
     role_id: int,
@@ -61,7 +63,7 @@ async def get_role(
     role_data["permissions"] = [perm.code for perm in role.permissions] if role.permissions else []
     return role_data
 
-@router.post("/")
+@router.post("/", response_model=SuccessResponse[RoleResponse])
 @api_response("创建角色成功")
 async def create_role(
     role_data: RoleCreate,
@@ -76,7 +78,7 @@ async def create_role(
     response_data["permissions"] = [perm.code for perm in role.permissions] if role.permissions else []
     return response_data
 
-@router.put("/{role_id}")
+@router.put("/{role_id}", response_model=SuccessResponse[RoleResponse])
 @api_response("更新角色成功")
 async def update_role(
     role_id: int,
@@ -95,7 +97,7 @@ async def update_role(
     response_data["permissions"] = [perm.code for perm in role.permissions] if role.permissions else []
     return response_data
 
-@router.delete("/{role_id}")
+@router.delete("/{role_id}", response_model=SuccessResponse[None])
 @api_response("删除角色成功")
 async def delete_role(
     role_id: int,
@@ -117,7 +119,7 @@ async def delete_role(
     
     return None
 
-@router.get("/{role_id}/permissions")
+@router.get("/{role_id}/permissions", response_model=SuccessResponse[PermissionsResponse])
 @api_response("获取角色权限成功")
 async def get_role_permissions(
     role_id: int,
@@ -128,9 +130,9 @@ async def get_role_permissions(
     """获取角色权限（需要权限）"""
     service = RoleService(db)
     permissions = await service.get_role_permissions(role_id)
-    return {"permissions": permissions}
+    return PermissionsResponse(permissions=permissions).model_dump()
 
-@router.post("/{role_id}/permissions")
+@router.post("/{role_id}/permissions", response_model=SuccessResponse[None])
 @api_response("分配权限成功")
 async def assign_permissions(
     role_id: int,
@@ -147,7 +149,7 @@ async def assign_permissions(
     
     return None
 
-@router.delete("/{role_id}/permissions")
+@router.delete("/{role_id}/permissions", response_model=SuccessResponse[None])
 @api_response("移除权限成功")
 async def remove_permissions(
     role_id: int,

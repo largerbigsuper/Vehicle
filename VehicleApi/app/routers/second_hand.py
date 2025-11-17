@@ -5,13 +5,14 @@ from sqlalchemy import or_, desc, and_, select, func
 from typing import List, Optional
 from ..database import get_async_db
 from ..models import SecondHandVehicle, VehicleModel
-from ..schemas import SecondHandVehicleCreate, SecondHandVehicleResponse, PaginatedResponse
+from ..schemas.second_hand_vehicle import SecondHandVehicleCreate, SecondHandVehicleResponse
+from ..schemas.responses import SuccessResponse, PaginatedResponse
 from ..auth import get_current_user
 from ..core.response_wrapper import api_response, paginated_api_response
 
 router = APIRouter(prefix="/second-hand")
 
-@router.get("/")
+@router.get("/", response_model=PaginatedResponse[SecondHandVehicleResponse])
 @paginated_api_response("获取二手车列表成功")
 async def get_second_hand_vehicles(
     request: Request,
@@ -73,7 +74,7 @@ async def get_second_hand_vehicles(
         "size": size
     }
 
-@router.get("/{vehicle_id}")
+@router.get("/{vehicle_id}", response_model=SuccessResponse[SecondHandVehicleResponse])
 @api_response("获取二手车详情成功")
 async def get_second_hand_vehicle(
     vehicle_id: int, 
@@ -92,7 +93,7 @@ async def get_second_hand_vehicle(
     
     return vehicle
 
-@router.post("/")
+@router.post("/", response_model=SuccessResponse[SecondHandVehicleResponse])
 @api_response("发布二手车成功")
 async def create_second_hand_vehicle(
     vehicle: SecondHandVehicleCreate,
@@ -117,7 +118,7 @@ async def create_second_hand_vehicle(
     
     return db_vehicle
 
-@router.get("/my/")
+@router.get("/my/", response_model=PaginatedResponse[SecondHandVehicleResponse])
 @paginated_api_response("获取我的二手车成功")
 async def get_my_second_hand_vehicles(
     request: Request,
@@ -146,7 +147,7 @@ async def get_my_second_hand_vehicles(
         "size": size
     }
 
-@router.put("/{vehicle_id}/status")
+@router.put("/{vehicle_id}/status", response_model=SuccessResponse[None])
 @api_response("更新车辆状态成功")
 async def update_vehicle_status(
     vehicle_id: int,

@@ -2,14 +2,15 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 from ..database import get_async_db
-from ..schemas import ModificationKnowledgeCreate, ModificationKnowledgeResponse
+from ..schemas.modification_knowledge import ModificationKnowledgeCreate, ModificationKnowledgeResponse
+from ..schemas.responses import SuccessResponse, PaginatedResponse
 from ..core.auth.decorators import require_admin
 from ..services.modification_knowledge import ModificationKnowledgeService
 from ..core.response_wrapper import api_response, paginated_api_response
 
 router = APIRouter(prefix="/modification")
 
-@router.get("/")
+@router.get("/", response_model=PaginatedResponse[ModificationKnowledgeResponse])
 @paginated_api_response("获取改装知识列表成功")
 async def get_modification_knowledge(
     request: Request,
@@ -27,7 +28,7 @@ async def get_modification_knowledge(
         sort_by=sort_by
     )
 
-@router.get("/{mod_id}")
+@router.get("/{mod_id}", response_model=SuccessResponse[ModificationKnowledgeResponse])
 @api_response("获取改装知识详情成功")
 async def get_modification_item(
     mod_id: int, 
@@ -37,7 +38,7 @@ async def get_modification_item(
     service = ModificationKnowledgeService(db)
     return await service.get_knowledge_by_id(mod_id=mod_id)
 
-@router.post("/")
+@router.post("/", response_model=SuccessResponse[ModificationKnowledgeResponse])
 @api_response("创建改装知识成功")
 async def create_modification_knowledge(
     knowledge: ModificationKnowledgeCreate,
@@ -48,7 +49,7 @@ async def create_modification_knowledge(
     service = ModificationKnowledgeService(db)
     return await service.create(knowledge)
 
-@router.get("/search/")
+@router.get("/search/", response_model=PaginatedResponse[ModificationKnowledgeResponse])
 @paginated_api_response("搜索改装知识成功")
 async def search_modification_knowledge(
     request: Request,

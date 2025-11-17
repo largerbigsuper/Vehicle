@@ -12,6 +12,14 @@ class VehicleService(BusinessService[VehicleModel]):
         super().__init__(db)
         self._repository = VehicleModelRepository(db)
     
+    async def count(self) -> int:
+        """统计总数量"""
+        return await self._repository.count()
+    
+    async def count_by_brand(self, brand: str) -> int:
+        """按品牌统计数量"""
+        return await self._repository.count({"brand": brand})
+    
     def get_repository(self) -> VehicleModelRepository:
         return self._repository
     

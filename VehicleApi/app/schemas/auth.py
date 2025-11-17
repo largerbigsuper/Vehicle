@@ -36,12 +36,19 @@ class TokenResponse(BaseModel):
     token_type: str = Field("bearer", description="令牌类型")
     expires_in: int = Field(..., description="过期时间（秒）")
 
+class UserInfo(BaseModel):
+    """用户信息"""
+    user_id: int = Field(..., description="用户ID")
+    username: str = Field(..., description="用户名")
+    email: str = Field(..., description="邮箱")
+
 class LoginResponse(BaseModel):
     """登录响应"""
-    user: "UserResponse"
-    tokens: TokenResponse
-    session_id: str = Field(..., description="会话ID")
-    expires_at: datetime = Field(..., description="会话过期时间")
+    access_token: str = Field(..., description="访问令牌")
+    refresh_token: str = Field(..., description="刷新令牌")
+    token_type: str = Field("bearer", description="令牌类型")
+    expires_in: int = Field(..., description="过期时间（秒）")
+    user_info: UserInfo = Field(..., description="用户信息")
 
 class RefreshTokenResponse(BaseModel):
     """刷新令牌响应"""

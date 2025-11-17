@@ -7,11 +7,12 @@ from typing import Dict, List, Any
 from ..database import get_async_db
 from ..core.query_analyzer import query_analyzer, explain_query, analyze_table_stats, get_index_recommendations
 from ..core.response_wrapper import api_response
+from ..schemas.responses import SuccessResponse
 from ..auth import get_current_user
 
 router = APIRouter(prefix="/monitoring")
 
-@router.get("/query-stats")
+@router.get("/query-stats", response_model=SuccessResponse[Dict[str, Any]])
 @api_response("查询统计获取成功")
 async def get_query_statistics(
     request: Request,
@@ -26,7 +27,7 @@ async def get_query_statistics(
     stats = query_analyzer.get_query_stats()
     return stats
 
-@router.get("/slow-queries")
+@router.get("/slow-queries", response_model=SuccessResponse[List[Dict[str, Any]]])
 @api_response("慢查询记录获取成功")
 async def get_slow_queries(
     request: Request,
@@ -41,7 +42,7 @@ async def get_slow_queries(
     slow_queries = query_analyzer.get_slow_queries(limit)
     return slow_queries
 
-@router.post("/explain-query")
+@router.post("/explain-query", response_model=SuccessResponse[Dict[str, Any]])
 @api_response("查询分析完成")
 async def explain_sql_query(
     request: Request,
@@ -62,7 +63,7 @@ async def explain_sql_query(
     result = await explain_query(db, query_sql)
     return result
 
-@router.get("/table-stats/{table_name}")
+@router.get("/table-stats/{table_name}", response_model=SuccessResponse[Dict[str, Any]])
 @api_response("表统计信息获取成功")
 async def get_table_statistics(
     request: Request,
@@ -88,7 +89,7 @@ async def get_table_statistics(
     stats = await analyze_table_stats(db, table_name)
     return stats
 
-@router.get("/index-recommendations")
+@router.get("/index-recommendations", response_model=SuccessResponse[List[Dict[str, Any]]])
 @api_response("索引建议获取成功")
 async def get_index_suggestions(
     request: Request,
@@ -103,7 +104,7 @@ async def get_index_suggestions(
     recommendations = await get_index_recommendations(db)
     return recommendations
 
-@router.post("/reset-stats")
+@router.post("/reset-stats", response_model=SuccessResponse[None])
 @api_response("查询统计已重置")
 async def reset_query_statistics(
     request: Request,
@@ -117,7 +118,7 @@ async def reset_query_statistics(
     query_analyzer.reset_stats()
     return None
 
-@router.get("/performance-summary")
+@router.get("/performance-summary", response_model=SuccessResponse[Dict[str, Any]])
 @api_response("性能摘要获取成功")
 async def get_performance_summary(
     request: Request,

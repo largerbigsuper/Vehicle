@@ -2,14 +2,15 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 from ..database import get_async_db
-from ..schemas import MaintenanceGuideCreate, MaintenanceGuideResponse
+from ..schemas.maintenance_guide import MaintenanceGuideCreate, MaintenanceGuideResponse
+from ..schemas.responses import SuccessResponse, PaginatedResponse
 from ..core.auth.decorators import require_admin
 from ..services.maintenance_guide import MaintenanceGuideService
 from ..core.response_wrapper import api_response, paginated_api_response
 
 router = APIRouter(prefix="/maintenance")
 
-@router.get("/")
+@router.get("/", response_model=PaginatedResponse[MaintenanceGuideResponse])
 @paginated_api_response("获取维护指南列表成功")
 async def get_maintenance_guides(
     request: Request,
@@ -27,7 +28,7 @@ async def get_maintenance_guides(
         sort_by=sort_by
     )
 
-@router.get("/{guide_id}")
+@router.get("/{guide_id}", response_model=SuccessResponse[MaintenanceGuideResponse])
 @api_response("获取维护指南详情成功")
 async def get_maintenance_guide(
     guide_id: int, 
@@ -37,7 +38,7 @@ async def get_maintenance_guide(
     service = MaintenanceGuideService(db)
     return await service.get_guide_by_id(guide_id=guide_id)
 
-@router.post("/")
+@router.post("/", response_model=SuccessResponse[MaintenanceGuideResponse])
 @api_response("创建维护指南成功")
 async def create_maintenance_guide(
     guide: MaintenanceGuideCreate,
@@ -48,7 +49,7 @@ async def create_maintenance_guide(
     service = MaintenanceGuideService(db)
     return await service.create(guide)
 
-@router.get("/search/")
+@router.get("/search/", response_model=PaginatedResponse[MaintenanceGuideResponse])
 @paginated_api_response("搜索维护指南成功")
 async def search_maintenance_guides(
     request: Request,

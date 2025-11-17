@@ -4,6 +4,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from ...database import get_async_db
 from ...models import User
 from .jwt_handler import jwt_handler
@@ -34,8 +35,12 @@ async def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
     
-    # 查询用户
-    result = await db.execute(select(User).where(User.id == int(user_id)))
+    # 查询用户并预加载roles
+    result = await db.execute(
+        select(User)
+        .options(selectinload(User.roles))
+        .where(User.id == int(user_id))
+    )
     user = result.scalar_one_or_none()
     if not user or not user.is_active:
         raise HTTPException(

@@ -10,12 +10,14 @@ from ..models import User
 from ..schemas.auth import (
     LoginResponse, RefreshTokenRequest, UserSessionResponse, 
     LoginLogResponse, UserPermissionsResponse, PasswordStrengthResponse,
-    PasswordValidationRequest
+    PasswordValidationRequest, TokenResponse, UserInfo
 )
+from ..schemas.responses import SuccessResponse, CountResponse
+from ..schemas.user import UserResponse
 
 router = APIRouter(prefix="/auth")
 
-@router.post("/register")
+@router.post("/register", response_model=SuccessResponse[UserResponse])
 @api_response("注册成功")
 async def register(
     user_data: RegisterRequest,
@@ -28,9 +30,19 @@ async def register(
     
     auth_service = get_auth_service(db)
     result = await auth_service.register_user(user_data, client_ip, user_agent)
-    return {"user_id": result["user"].id, "username": result["user"].username}
+    user = result["user"]
+    return {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "is_active": user.is_active,
+        "is_verified": user.is_verified,
+        "created_at": user.created_at,
+        "updated_at": user.updated_at,
+        "roles": [role.name for role in user.roles] if user.roles else []
+    }
 
-@router.post("/login")
+@router.post("/login", response_model=SuccessResponse[LoginResponse])
 @api_response("登录成功")
 async def login(
     login_data: LoginRequest,
@@ -44,19 +56,19 @@ async def login(
     auth_service = get_auth_service(db)
     result = await auth_service.login_user(login_data, client_ip, user_agent)
     
-    return {
-        "access_token": result["tokens"]["access_token"],
-        "refresh_token": result["tokens"]["refresh_token"],
-        "token_type": "bearer",
-        "expires_in": result["tokens"]["expires_in"],
-        "user_info": {
-            "user_id": result["user"].id,
-            "username": result["user"].username,
-            "email": result["user"].email
-        }
-    }
+    return LoginResponse(
+        access_token=result["tokens"]["access_token"],
+        refresh_token=result["tokens"]["refresh_token"],
+        token_type="bearer",
+        expires_in=result["tokens"]["expires_in"],
+        user_info=UserInfo(
+            user_id=result["user"].id,
+            username=result["user"].username,
+            email=result["user"].email
+        )
+    ).model_dump()
 
-@router.post("/refresh")
+@router.post("/refresh", response_model=SuccessResponse[TokenResponse])
 @api_response("令牌刷新成功")
 async def refresh_token(
     request: Request,
@@ -66,9 +78,9 @@ async def refresh_token(
     """刷新访问令牌"""
     auth_service = get_auth_service(db)
     tokens = await auth_service.refresh_token(refresh_data.refresh_token)
-    return tokens
+    return TokenResponse(**tokens).model_dump()
 
-@router.post("/logout")
+@router.post("/logout", response_model=SuccessResponse[None])
 @api_response("登出成功")
 async def logout(
     request: Request,
@@ -81,7 +93,7 @@ async def logout(
     await auth_service.logout_user(session_id, current_user.id)
     return None
 
-@router.post("/logout-all")
+@router.post("/logout-all", response_model=SuccessResponse[CountResponse])
 @api_response("登出所有会话成功")
 async def logout_all(
     request: Request,
@@ -97,9 +109,9 @@ async def logout_all(
         except_session_id=current_session_id
     )
     
-    return {"count": result["count"]}
+    return CountResponse(count=result["count"]).model_dump()
 
-@router.post("/change-password")
+@router.post("/change-password", response_model=SuccessResponse[None])
 @api_response("密码修改成功，请重新登录")
 async def change_password(
     password_data: ChangePasswordRequest,
@@ -115,7 +127,7 @@ async def change_password(
     )
     return None
 
-@router.get("/me")
+@router.get("/me", response_model=SuccessResponse[UserResponse])
 @api_response("获取用户信息成功")
 async def get_current_user_info(
     request: Request,
@@ -123,16 +135,17 @@ async def get_current_user_info(
 ):
     """获取当前用户信息"""
     return {
-        "user_id": current_user.id,
+        "id": current_user.id,
         "username": current_user.username,
         "email": current_user.email,
         "is_active": current_user.is_active,
         "is_verified": current_user.is_verified,
-        "created_at": current_user.created_at.strftime('%Y-%m-%d %H:%M:%S') if current_user.created_at else None,
-        "last_login_at": current_user.last_login_date.strftime('%Y-%m-%d %H:%M:%S') if current_user.last_login_date else None
+        "created_at": current_user.created_at,
+        "updated_at": current_user.updated_at,
+        "roles": [role.name for role in current_user.roles] if current_user.roles else []
     }
 
-@router.get("/sessions")
+@router.get("/sessions", response_model=SuccessResponse[List[UserSessionResponse]])
 @api_response("获取会话列表成功")
 async def get_user_sessions(
     request: Request,
@@ -142,9 +155,9 @@ async def get_user_sessions(
     """获取用户会话列表"""
     auth_service = get_auth_service(db)
     sessions = await auth_service.get_user_sessions(current_user.id)
-    return [UserSessionResponse.from_orm(session) for session in sessions]
+    return [UserSessionResponse.model_validate(session).model_dump() for session in sessions]
 
-@router.get("/login-history")
+@router.get("/login-history", response_model=SuccessResponse[List[LoginLogResponse]])
 @api_response("获取登录历史成功")
 async def get_login_history(
     request: Request,
@@ -155,9 +168,9 @@ async def get_login_history(
     """获取登录历史"""
     auth_service = get_auth_service(db)
     history = await auth_service.get_login_history(current_user.id, limit)
-    return [LoginLogResponse.from_orm(log) for log in history]
+    return [LoginLogResponse.model_validate(log).model_dump() for log in history]
 
-@router.get("/permissions")
+@router.get("/permissions", response_model=SuccessResponse[UserPermissionsResponse])
 @api_response("获取用户权限成功")
 async def get_user_permissions(
     request: Request,
@@ -167,9 +180,9 @@ async def get_user_permissions(
     """获取用户权限"""
     auth_service = get_auth_service(db)
     permissions = await auth_service.get_user_permissions(current_user.id)
-    return UserPermissionsResponse(**permissions)
+    return UserPermissionsResponse(**permissions).model_dump()
 
-@router.post("/validate-password")
+@router.post("/validate-password", response_model=SuccessResponse[PasswordStrengthResponse])
 @api_response("密码强度验证成功")
 async def validate_password_strength(
     request: Request,
@@ -184,10 +197,10 @@ async def validate_password_strength(
         score=result["score"],
         strength=result["strength"],
         suggestions=result["errors"]
-    )
+    ).model_dump()
 
 # 管理员接口
-@router.post("/admin/assign-role")
+@router.post("/admin/assign-role", response_model=SuccessResponse[None])
 @api_response("角色分配成功")
 async def assign_role(
     request: Request,
@@ -201,7 +214,7 @@ async def assign_role(
     await auth_service.assign_role(user_id, role_name)
     return None
 
-@router.delete("/admin/remove-role")
+@router.delete("/admin/remove-role", response_model=SuccessResponse[None])
 @api_response("角色移除成功")
 async def remove_role(
     request: Request,

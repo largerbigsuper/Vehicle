@@ -29,3 +29,7 @@ class RoleResponse(RoleBase):
     is_system: bool
     created_at: datetime
     updated_at: Optional[datetime] = None
+
+class RolesResponse(BaseModel):
+    """角色列表响应"""
+    roles: list[str]

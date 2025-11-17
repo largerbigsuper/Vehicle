@@ -1,16 +1,18 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import Optional
+from typing import Optional, List
 from ..database import get_async_db
 from ..core.auth.decorators import get_current_active_user, require_permission
 from ..core.response_wrapper import api_response, paginated_api_response
 from ..services.user import UserService
 from ..schemas.user import UserCreate, UserUpdate, UserResponse
+from ..schemas.role import RolesResponse
+from ..schemas.responses import SuccessResponse, PaginatedResponse
 from ..models import User
 
 router = APIRouter(prefix="/users")
 
-@router.get("/")
+@router.get("/", response_model=PaginatedResponse[UserResponse])
 @paginated_api_response("获取用户列表成功")
 async def get_users(
     request: Request,
@@ -37,7 +39,7 @@ async def get_users(
         "size": size
     }
 
-@router.get("/{user_id}")
+@router.get("/{user_id}", response_model=SuccessResponse[UserResponse])
 @api_response("获取用户详情成功")
 async def get_user(
     user_id: int,
@@ -53,7 +55,7 @@ async def get_user(
     
     return UserResponse.model_validate(user)
 
-@router.post("/")
+@router.post("/", response_model=SuccessResponse[UserResponse])
 @api_response("创建用户成功")
 async def create_user(
     user_data: UserCreate,
@@ -66,7 +68,7 @@ async def create_user(
     user = await service.create_user(user_data)
     return UserResponse.model_validate(user)
 
-@router.put("/{user_id}")
+@router.put("/{user_id}", response_model=SuccessResponse[UserResponse])
 @api_response("更新用户成功")
 async def update_user(
     user_id: int,
@@ -83,7 +85,7 @@ async def update_user(
     
     return UserResponse.model_validate(user)
 
-@router.delete("/{user_id}")
+@router.delete("/{user_id}", response_model=SuccessResponse[None])
 @api_response("删除用户成功")
 async def delete_user(
     user_id: int,
@@ -102,7 +104,7 @@ async def delete_user(
     
     return None
 
-@router.put("/{user_id}/activate")
+@router.put("/{user_id}/activate", response_model=SuccessResponse[None])
 @api_response("激活用户成功")
 async def activate_user(
     user_id: int,
@@ -118,7 +120,7 @@ async def activate_user(
     
     return None
 
-@router.put("/{user_id}/deactivate")
+@router.put("/{user_id}/deactivate", response_model=SuccessResponse[None])
 @api_response("停用用户成功")
 async def deactivate_user(
     user_id: int,
@@ -137,7 +139,7 @@ async def deactivate_user(
     
     return None
 
-@router.get("/{user_id}/roles")
+@router.get("/{user_id}/roles", response_model=SuccessResponse[RolesResponse])
 @api_response("获取用户角色成功")
 async def get_user_roles(
     user_id: int,
@@ -148,9 +150,9 @@ async def get_user_roles(
     """获取用户角色（需要权限）"""
     service = UserService(db)
     roles = await service.get_user_roles(user_id)
-    return {"roles": roles}
+    return RolesResponse(roles=roles).model_dump()
 
-@router.post("/{user_id}/roles/{role_name}")
+@router.post("/{user_id}/roles/{role_name}", response_model=SuccessResponse[None])
 @api_response("分配角色成功")
 async def assign_role(
     user_id: int,
@@ -167,7 +169,7 @@ async def assign_role(
     
     return None
 
-@router.delete("/{user_id}/roles/{role_name}")
+@router.delete("/{user_id}/roles/{role_name}", response_model=SuccessResponse[None])
 @api_response("移除角色成功")
 async def remove_role(
     user_id: int,

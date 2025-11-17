@@ -11,6 +11,14 @@ class RoleRepository(BaseRepository[Role]):
     def __init__(self, db: AsyncSession):
         super().__init__(db, Role)
     
+    async def get_by_id(self, role_id: int) -> Optional[Role]:
+        """根据ID获取角色（预加载权限）"""
+        result = await self.db.execute(
+            select(Role).where(Role.id == role_id)
+            .options(selectinload(Role.permissions))
+        )
+        return result.scalar_one_or_none()
+    
     async def get_by_name(self, name: str) -> Optional[Role]:
         """根据角色名获取角色"""
         result = await self.db.execute(

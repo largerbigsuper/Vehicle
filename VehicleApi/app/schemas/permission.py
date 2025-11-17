@@ -29,3 +29,15 @@ class PermissionResponse(PermissionBase):
     id: int
     created_at: datetime
     updated_at: Optional[datetime] = None
+
+class PermissionsResponse(BaseModel):
+    """权限列表响应"""
+    permissions: list[str]
+
+class ResourcesResponse(BaseModel):
+    """资源列表响应"""
+    resources: list[str]
+
+class ActionsResponse(BaseModel):
+    """操作列表响应"""
+    actions: list[str]

@@ -5,12 +5,13 @@ from ..database import get_async_db
 from ..core.auth.decorators import require_permission
 from ..core.response_wrapper import api_response, paginated_api_response
 from ..services.permission import PermissionService
-from ..schemas.permission import PermissionCreate, PermissionUpdate, PermissionResponse
+from ..schemas.permission import PermissionCreate, PermissionUpdate, PermissionResponse, PermissionsResponse, ResourcesResponse, ActionsResponse
+from ..schemas.responses import SuccessResponse, PaginatedResponse
 from ..models import User
 
 router = APIRouter(prefix="/permissions")
 
-@router.get("/")
+@router.get("/", response_model=PaginatedResponse[PermissionResponse])
 @paginated_api_response("获取权限列表成功")
 async def get_permissions(
     request: Request,
@@ -39,7 +40,7 @@ async def get_permissions(
         "size": size
     }
 
-@router.get("/{permission_id}")
+@router.get("/{permission_id}", response_model=SuccessResponse[PermissionResponse])
 @api_response("获取权限详情成功")
 async def get_permission(
     permission_id: int,
@@ -55,7 +56,7 @@ async def get_permission(
     
     return PermissionResponse.model_validate(permission)
 
-@router.post("/")
+@router.post("/", response_model=SuccessResponse[PermissionResponse])
 @api_response("创建权限成功")
 async def create_permission(
     permission_data: PermissionCreate,
@@ -68,7 +69,7 @@ async def create_permission(
     permission = await service.create_permission(permission_data)
     return PermissionResponse.model_validate(permission)
 
-@router.put("/{permission_id}")
+@router.put("/{permission_id}", response_model=SuccessResponse[PermissionResponse])
 @api_response("更新权限成功")
 async def update_permission(
     permission_id: int,
@@ -85,7 +86,7 @@ async def update_permission(
     
     return PermissionResponse.model_validate(permission)
 
-@router.delete("/{permission_id}")
+@router.delete("/{permission_id}", response_model=SuccessResponse[None])
 @api_response("删除权限成功")
 async def delete_permission(
     permission_id: int,
@@ -101,7 +102,7 @@ async def delete_permission(
     
     return None
 
-@router.get("/resources/")
+@router.get("/resources/", response_model=SuccessResponse[ResourcesResponse])
 @api_response("获取资源列表成功")
 async def get_resources(
     request: Request,
@@ -111,9 +112,9 @@ async def get_resources(
     """获取所有资源类型（需要权限）"""
     service = PermissionService(db)
     resources = await service.get_all_resources()
-    return {"resources": resources}
+    return ResourcesResponse(resources=resources).model_dump()
 
-@router.get("/actions/")
+@router.get("/actions/", response_model=SuccessResponse[ActionsResponse])
 @api_response("获取操作列表成功")
 async def get_actions(
     request: Request,
@@ -123,4 +124,4 @@ async def get_actions(
     """获取所有操作类型（需要权限）"""
     service = PermissionService(db)
     actions = await service.get_all_actions()
-    return {"actions": actions}
+    return ActionsResponse(actions=actions).model_dump()
