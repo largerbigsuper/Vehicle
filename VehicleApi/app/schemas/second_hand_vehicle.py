@@ -1,6 +1,11 @@
-from pydantic import BaseModel, ConfigDict
+# 标准库
 from typing import List, Optional
 from datetime import datetime
+
+# 第三方库
+from pydantic import BaseModel, ConfigDict
+
+# 本地应用
 from .vehicle_model import VehicleModelResponse
 
 class SecondHandVehicleBase(BaseModel):

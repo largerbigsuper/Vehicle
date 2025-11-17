@@ -1,9 +1,11 @@
+# 标准库
+import json
 import logging
 import sys
-from typing import Dict, Any
-from datetime import datetime
-import json
 import traceback
+from datetime import datetime
+from logging.handlers import RotatingFileHandler
+from typing import Dict, Any
 
 class JSONFormatter(logging.Formatter):
     """JSON格式日志格式化器"""
@@ -56,7 +58,7 @@ def setup_logging(level: str = "INFO") -> None:
     
     # 文件处理器（可选）
     try:
-        from logging.handlers import RotatingFileHandler
+
         file_handler = RotatingFileHandler(
             "logs/app.log",
             maxBytes=10*1024*1024,  # 10MB

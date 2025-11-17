@@ -1,5 +1,10 @@
-from fastapi import HTTPException
+# 标准库
 from typing import Any, Dict, Optional
+
+# 第三方库
+from fastapi import HTTPException
+
+# 本地应用
 from .error_codes import ErrorCode
 
 class BaseAPIException(HTTPException):

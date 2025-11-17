@@ -1,14 +1,18 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy.ext.asyncio import AsyncSession
+# 标准库
 from typing import Optional, List
-from ..database import get_async_db
+
+# 第三方库
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+
+# 本地应用
+from app.models.user import User
 from ..core.auth.decorators import get_current_active_user, require_permission
 from ..core.response_wrapper import api_response, paginated_api_response
-from ..services.user import UserService
+from ..dependencies import get_user_service
 from ..schemas.user import UserCreate, UserUpdate, UserResponse
 from ..schemas.role import RolesResponse
 from ..schemas.responses import SuccessResponse, PaginatedResponse
-from ..models import User
+from ..services.user import UserService
 
 router = APIRouter(prefix="/users")
 
@@ -21,10 +25,9 @@ async def get_users(
     search: Optional[str] = Query(None),
     is_active: Optional[bool] = Query(None),
     current_user: User = Depends(require_permission(["user:read"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: UserService = Depends(get_user_service)
 ):
     """获取用户列表（需要权限）"""
-    service = UserService(db)
     users, total = await service.get_users_paginated(
         page=page,
         size=size,
@@ -33,7 +36,7 @@ async def get_users(
     )
     
     return {
-        "items": [UserResponse.model_validate(user) for user in users],
+        "items": [UserResponse.model_validate(user).model_dump() for user in users],
         "total": total,
         "page": page,
         "size": size
@@ -45,15 +48,14 @@ async def get_user(
     user_id: int,
     request: Request,
     current_user: User = Depends(require_permission(["user:read"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: UserService = Depends(get_user_service)
 ):
     """获取用户详情（需要权限）"""
-    service = UserService(db)
     user = await service.get_by_id(user_id)
     if not user:
         raise HTTPException(status_code=404, detail="用户不存在")
     
-    return UserResponse.model_validate(user)
+    return UserResponse.model_validate(user).model_dump()
 
 @router.post("/", response_model=SuccessResponse[UserResponse])
 @api_response("创建用户成功")
@@ -61,12 +63,11 @@ async def create_user(
     user_data: UserCreate,
     request: Request,
     current_user: User = Depends(require_permission(["user:create"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: UserService = Depends(get_user_service)
 ):
     """创建用户（需要权限）"""
-    service = UserService(db)
     user = await service.create_user(user_data)
-    return UserResponse.model_validate(user)
+    return UserResponse.model_validate(user).model_dump()
 
 @router.put("/{user_id}", response_model=SuccessResponse[UserResponse])
 @api_response("更新用户成功")
@@ -75,15 +76,14 @@ async def update_user(
     user_data: UserUpdate,
     request: Request,
     current_user: User = Depends(require_permission(["user:update"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: UserService = Depends(get_user_service)
 ):
     """更新用户（需要权限）"""
-    service = UserService(db)
     user = await service.update_user(user_id, user_data)
     if not user:
         raise HTTPException(status_code=404, detail="用户不存在")
     
-    return UserResponse.model_validate(user)
+    return UserResponse.model_validate(user).model_dump()
 
 @router.delete("/{user_id}", response_model=SuccessResponse[None])
 @api_response("删除用户成功")
@@ -91,13 +91,11 @@ async def delete_user(
     user_id: int,
     request: Request,
     current_user: User = Depends(require_permission(["user:delete"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: UserService = Depends(get_user_service)
 ):
     """删除用户（需要权限）"""
     if user_id == current_user.id:
         raise HTTPException(status_code=400, detail="不能删除自己")
-    
-    service = UserService(db)
     success = await service.delete_user(user_id)
     if not success:
         raise HTTPException(status_code=404, detail="用户不存在")
@@ -110,10 +108,9 @@ async def activate_user(
     user_id: int,
     request: Request,
     current_user: User = Depends(require_permission(["user:update"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: UserService = Depends(get_user_service)
 ):
     """激活用户（需要权限）"""
-    service = UserService(db)
     success = await service.activate_user(user_id)
     if not success:
         raise HTTPException(status_code=404, detail="用户不存在")
@@ -126,13 +123,11 @@ async def deactivate_user(
     user_id: int,
     request: Request,
     current_user: User = Depends(require_permission(["user:update"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: UserService = Depends(get_user_service)
 ):
     """停用用户（需要权限）"""
     if user_id == current_user.id:
         raise HTTPException(status_code=400, detail="不能停用自己")
-    
-    service = UserService(db)
     success = await service.deactivate_user(user_id)
     if not success:
         raise HTTPException(status_code=404, detail="用户不存在")
@@ -145,10 +140,9 @@ async def get_user_roles(
     user_id: int,
     request: Request,
     current_user: User = Depends(require_permission(["user:read"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: UserService = Depends(get_user_service)
 ):
     """获取用户角色（需要权限）"""
-    service = UserService(db)
     roles = await service.get_user_roles(user_id)
     return RolesResponse(roles=roles).model_dump()
 
@@ -159,10 +153,9 @@ async def assign_role(
     role_name: str,
     request: Request,
     current_user: User = Depends(require_permission(["user:manage"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: UserService = Depends(get_user_service)
 ):
     """分配角色（需要权限）"""
-    service = UserService(db)
     success = await service.assign_role(user_id, role_name)
     if not success:
         raise HTTPException(status_code=404, detail="用户或角色不存在")
@@ -176,10 +169,9 @@ async def remove_role(
     role_name: str,
     request: Request,
     current_user: User = Depends(require_permission(["user:manage"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: UserService = Depends(get_user_service)
 ):
     """移除角色（需要权限）"""
-    service = UserService(db)
     success = await service.remove_role(user_id, role_name)
     if not success:
         raise HTTPException(status_code=404, detail="用户或角色不存在")

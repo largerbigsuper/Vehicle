@@ -1,8 +1,11 @@
+# 标准库
+from typing import Optional
+from datetime import datetime
+
+# 第三方库
 from sqlalchemy import DateTime, Boolean
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
-from datetime import datetime
-from typing import Optional
 
 class TimestampMixin:
     """时间戳Mixin，提供创建时间和更新时间字段"""

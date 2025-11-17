@@ -1,15 +1,20 @@
-from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
+# 标准库
 from datetime import datetime
-import uuid
 import logging
 import os
-from .middleware.auth import AuthMiddleware, SessionCleanupMiddleware, RateLimitMiddleware
+import uuid
 
-from .routers import auth as auth, user, vehicles as vehicles
+# 第三方库
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 
-# 导入路由
+# 本地应用
+from .middleware import AuthMiddleware, SessionCleanupMiddleware, RateLimitMiddleware
+
 from .routers import (
+    auth,
+    user,
+    vehicles,
     roles,
     permissions,
     news, 

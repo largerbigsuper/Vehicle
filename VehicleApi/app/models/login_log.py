@@ -1,7 +1,12 @@
-from sqlalchemy import String, DateTime, Text, Boolean, Index, ForeignKey
-from sqlalchemy.orm import relationship, Mapped, mapped_column
+# 标准库
 from typing import Optional
 from datetime import datetime
+
+# 第三方库
+from sqlalchemy import String, DateTime, Text, Boolean, Index, ForeignKey
+from sqlalchemy.orm import relationship, Mapped, mapped_column
+
+# 本地应用
 from ..database import Base
 from .mixins import TimestampMixin
 

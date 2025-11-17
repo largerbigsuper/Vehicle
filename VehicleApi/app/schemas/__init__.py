@@ -1,4 +1,3 @@
-# from .user import UserBase, UserCreate, UserResponse  # 暂时注释掉，避免email-validator依赖问题
 from .article import ArticleBase, ArticleCreate, ArticleResponse, ArticleUpdate
 from .vehicle_model import VehicleModelBase, VehicleModelCreate, VehicleModelResponse, VehicleModelUpdate
 from .news import NewsBase, NewsCreate, NewsResponse
@@ -8,7 +7,6 @@ from .maintenance_guide import MaintenanceGuideBase, MaintenanceGuideCreate, Mai
 from .common import SearchParams, PaginatedResponse
 
 __all__ = [
-    # "UserBase", "UserCreate", "UserResponse",
     "ArticleBase", "ArticleCreate", "ArticleResponse", "ArticleUpdate",
     "VehicleModelBase", "VehicleModelCreate", "VehicleModelResponse", "VehicleModelUpdate",
     "NewsBase", "NewsCreate", "NewsResponse",

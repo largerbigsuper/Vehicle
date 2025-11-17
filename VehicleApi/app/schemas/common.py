@@ -1,5 +1,8 @@
-from pydantic import BaseModel
+# 标准库
 from typing import List, Optional
+
+# 第三方库
+from pydantic import BaseModel
 
 class SearchParams(BaseModel):
     q: Optional[str] = None

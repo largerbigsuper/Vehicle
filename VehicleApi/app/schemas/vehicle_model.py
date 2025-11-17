@@ -1,5 +1,8 @@
-from pydantic import BaseModel, ConfigDict
+# 标准库
 from typing import List, Optional
+
+# 第三方库
+from pydantic import BaseModel, ConfigDict
 
 class VehicleModelBase(BaseModel):
     model_config = ConfigDict(protected_namespaces=())

@@ -1,5 +1,8 @@
-from pydantic_settings import BaseSettings
+# 标准库
 from typing import Optional
+
+# 第三方库
+from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     # Database Configuration

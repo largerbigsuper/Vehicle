@@ -2,7 +2,9 @@ from typing import List, Optional, Set
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
-from ...models import User, Role, Permission
+from app.models.user import User
+from app.models.role import Role
+from app.models.permission import Permission
 
 class RBACManager:
     """RBAC权限管理器"""

@@ -1,14 +1,18 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy.ext.asyncio import AsyncSession
+# 标准库
 from typing import Optional
-from ..database import get_async_db
+
+# 第三方库
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+
+# 本地应用
+from app.models.user import User
+from app.services.role import RoleService
 from ..core.auth.decorators import require_permission
 from ..core.response_wrapper import api_response, paginated_api_response
-from ..services.role import RoleService
+from ..dependencies import get_role_service
 from ..schemas.role import RoleCreate, RoleUpdate, RoleResponse
 from ..schemas.responses import SuccessResponse, PaginatedResponse
 from ..schemas.permission import PermissionsResponse
-from ..models import User
 
 router = APIRouter(prefix="/roles")
 
@@ -21,10 +25,9 @@ async def get_roles(
     search: Optional[str] = Query(None),
     is_active: Optional[bool] = Query(None),
     current_user: User = Depends(require_permission(["role:read"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: RoleService = Depends(get_role_service)
 ):
     """获取角色列表（需要权限）"""
-    service = RoleService(db)
     roles, total = await service.get_roles_paginated(
         page=page,
         size=size,
@@ -51,10 +54,9 @@ async def get_role(
     role_id: int,
     request: Request,
     current_user: User = Depends(require_permission(["role:read"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: RoleService = Depends(get_role_service)
 ):
     """获取角色详情（需要权限）"""
-    service = RoleService(db)
     role = await service.get_by_id(role_id)
     if not role:
         raise HTTPException(status_code=404, detail="角色不存在")
@@ -69,10 +71,9 @@ async def create_role(
     role_data: RoleCreate,
     request: Request,
     current_user: User = Depends(require_permission(["role:create"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: RoleService = Depends(get_role_service)
 ):
     """创建角色（需要权限）"""
-    service = RoleService(db)
     role = await service.create_role(role_data)
     response_data = RoleResponse.model_validate(role).model_dump()
     response_data["permissions"] = [perm.code for perm in role.permissions] if role.permissions else []
@@ -85,10 +86,9 @@ async def update_role(
     role_data: RoleUpdate,
     request: Request,
     current_user: User = Depends(require_permission(["role:update"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: RoleService = Depends(get_role_service)
 ):
     """更新角色（需要权限）"""
-    service = RoleService(db)
     role = await service.update_role(role_id, role_data)
     if not role:
         raise HTTPException(status_code=404, detail="角色不存在")
@@ -103,10 +103,9 @@ async def delete_role(
     role_id: int,
     request: Request,
     current_user: User = Depends(require_permission(["role:delete"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: RoleService = Depends(get_role_service)
 ):
     """删除角色（需要权限）"""
-    service = RoleService(db)
     
     # 检查是否为系统角色
     role = await service.get_by_id(role_id)
@@ -125,10 +124,9 @@ async def get_role_permissions(
     role_id: int,
     request: Request,
     current_user: User = Depends(require_permission(["role:read"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: RoleService = Depends(get_role_service)
 ):
     """获取角色权限（需要权限）"""
-    service = RoleService(db)
     permissions = await service.get_role_permissions(role_id)
     return PermissionsResponse(permissions=permissions).model_dump()
 
@@ -139,10 +137,9 @@ async def assign_permissions(
     permission_codes: list[str],
     request: Request,
     current_user: User = Depends(require_permission(["role:assign"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: RoleService = Depends(get_role_service)
 ):
     """分配权限给角色（需要权限）"""
-    service = RoleService(db)
     success = await service.assign_permissions(role_id, permission_codes)
     if not success:
         raise HTTPException(status_code=404, detail="角色不存在")
@@ -156,10 +153,9 @@ async def remove_permissions(
     permission_codes: list[str],
     request: Request,
     current_user: User = Depends(require_permission(["role:assign"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: RoleService = Depends(get_role_service)
 ):
     """移除角色权限（需要权限）"""
-    service = RoleService(db)
     success = await service.remove_permissions(role_id, permission_codes)
     if not success:
         raise HTTPException(status_code=404, detail="角色不存在")

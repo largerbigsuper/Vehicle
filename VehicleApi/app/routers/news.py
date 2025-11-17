@@ -1,12 +1,15 @@
-from fastapi import APIRouter, Depends, Query, Request
-from sqlalchemy.ext.asyncio import AsyncSession
+# 标准库
 from typing import Optional
-from ..database import get_async_db
+
+# 第三方库
+from fastapi import APIRouter, Depends, Query, Request, HTTPException
+
+# 本地应用
+from ..core.auth.decorators import require_admin
+from ..core.response_wrapper import api_response, paginated_api_response
+from ..dependencies import get_news_service
 from ..schemas.news import NewsCreate, NewsResponse
 from ..schemas.responses import SuccessResponse, PaginatedResponse
-from ..core.auth.decorators import get_current_active_user, require_admin
-from ..services.news import get_news_service
-from ..core.response_wrapper import api_response, paginated_api_response
 
 router = APIRouter(prefix="/news")
 
@@ -18,36 +21,43 @@ async def get_news(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     sort_by: str = Query("date", regex="^(date|views)$"),
-    db: AsyncSession = Depends(get_async_db)
+    news_service = Depends(get_news_service)
 ):
-    news_service = get_news_service(db)
-    return await news_service.get_news_list(
-        category=category,
+    news_items, total = await news_service.get_news_paginated(
         page=page,
         size=size,
+        category=category,
         sort_by=sort_by
     )
+    
+    return {
+        "items": news_items,
+        "total": total,
+        "page": page,
+        "size": size
+    }
 
 @router.get("/{news_id}", response_model=SuccessResponse[NewsResponse])
 @api_response("获取新闻详情成功")
 async def get_news_item(
     news_id: int, 
     request: Request,
-    db: AsyncSession = Depends(get_async_db)
+    news_service = Depends(get_news_service)
 ):
-    news_service = get_news_service(db)
-    return await news_service.get_news_by_id(news_id=news_id)
+    news_item = await news_service.get_news_by_id(news_id)
+    if not news_item:
+        raise HTTPException(status_code=404, detail="新闻不存在")
+    return news_item
 
 @router.post("/", response_model=SuccessResponse[NewsResponse])
 @api_response("创建新闻成功")
 async def create_news(
     news_data: NewsCreate,
     request: Request,
-    db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(require_admin)
+    current_user = Depends(require_admin),
+    news_service = Depends(get_news_service)
 ):
-    news_service = get_news_service(db)
-    return await news_service.create(news_data)
+    return await news_service.create_with_validation(news_data)
 
 @router.get("/search/", response_model=PaginatedResponse[NewsResponse])
 @paginated_api_response("搜索新闻成功")
@@ -57,12 +67,18 @@ async def search_news(
     category: Optional[str] = Query(None),
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
-    db: AsyncSession = Depends(get_async_db)
+    news_service = Depends(get_news_service)
 ):
-    news_service = get_news_service(db)
-    return await news_service.search_news(
-        query=q,
-        category=category,
+    news_items, total = await news_service.search_news(
+        keyword=q,
         page=page,
-        size=size
+        size=size,
+        category=category
     )
+    
+    return {
+        "items": news_items,
+        "total": total,
+        "page": page,
+        "size": size
+    }

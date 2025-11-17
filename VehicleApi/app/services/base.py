@@ -1,6 +1,11 @@
+# 标准库
 from abc import ABC, abstractmethod
 from typing import TypeVar, Generic, List, Optional, Dict, Any
+
+# 第三方库
 from sqlalchemy.ext.asyncio import AsyncSession
+
+# 本地应用
 from ..core.events import EventBus, get_event_bus, BaseEvent
 from ..core.logging import get_logger
 

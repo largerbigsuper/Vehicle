@@ -1,6 +1,11 @@
+# 标准库
+from typing import List, Optional
+
+# 第三方库
 from sqlalchemy import String, Text, Boolean, Index
 from sqlalchemy.orm import relationship, Mapped, mapped_column
-from typing import List, Optional
+
+# 本地应用
 from ..database import Base
 from .mixins import TimestampMixin
 from .role import role_permissions

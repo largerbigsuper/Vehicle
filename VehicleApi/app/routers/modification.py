@@ -1,12 +1,15 @@
-from fastapi import APIRouter, Depends, Query, Request
-from sqlalchemy.ext.asyncio import AsyncSession
+# 标准库
 from typing import Optional
-from ..database import get_async_db
+
+# 第三方库
+from fastapi import APIRouter, Depends, Query, Request, HTTPException
+
+# 本地应用
+from ..core.auth.decorators import require_admin
+from ..core.response_wrapper import api_response, paginated_api_response
+from ..dependencies import get_modification_knowledge_service
 from ..schemas.modification_knowledge import ModificationKnowledgeCreate, ModificationKnowledgeResponse
 from ..schemas.responses import SuccessResponse, PaginatedResponse
-from ..core.auth.decorators import require_admin
-from ..services.modification_knowledge import ModificationKnowledgeService
-from ..core.response_wrapper import api_response, paginated_api_response
 
 router = APIRouter(prefix="/modification")
 
@@ -18,36 +21,43 @@ async def get_modification_knowledge(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     sort_by: str = Query("date", regex="^(date|views)$"),
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_modification_knowledge_service)
 ):
-    service = ModificationKnowledgeService(db)
-    return await service.get_knowledge_list(
-        category=category,
+    knowledge_items, total = await service.get_knowledge_paginated(
         page=page,
         size=size,
+        category=category,
         sort_by=sort_by
     )
+    
+    return {
+        "items": knowledge_items,
+        "total": total,
+        "page": page,
+        "size": size
+    }
 
 @router.get("/{mod_id}", response_model=SuccessResponse[ModificationKnowledgeResponse])
 @api_response("获取改装知识详情成功")
 async def get_modification_item(
     mod_id: int, 
     request: Request,
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_modification_knowledge_service)
 ):
-    service = ModificationKnowledgeService(db)
-    return await service.get_knowledge_by_id(mod_id=mod_id)
+    knowledge = await service.get_by_id(mod_id)
+    if not knowledge:
+        raise HTTPException(status_code=404, detail="改装知识不存在")
+    return knowledge
 
 @router.post("/", response_model=SuccessResponse[ModificationKnowledgeResponse])
 @api_response("创建改装知识成功")
 async def create_modification_knowledge(
-    knowledge: ModificationKnowledgeCreate,
+    knowledge_data: ModificationKnowledgeCreate,
     request: Request,
-    db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(require_admin)
+    current_user = Depends(require_admin),
+    service = Depends(get_modification_knowledge_service)
 ):
-    service = ModificationKnowledgeService(db)
-    return await service.create(knowledge)
+    return await service.create_with_validation(knowledge_data)
 
 @router.get("/search/", response_model=PaginatedResponse[ModificationKnowledgeResponse])
 @paginated_api_response("搜索改装知识成功")
@@ -57,12 +67,18 @@ async def search_modification_knowledge(
     category: Optional[str] = Query(None),
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_modification_knowledge_service)
 ):
-    service = ModificationKnowledgeService(db)
-    return await service.search_knowledge(
-        query=q,
-        category=category,
+    knowledge_items, total = await service.search_knowledge(
+        keyword=q,
         page=page,
-        size=size
+        size=size,
+        category=category
     )
+    
+    return {
+        "items": knowledge_items,
+        "total": total,
+        "page": page,
+        "size": size
+    }

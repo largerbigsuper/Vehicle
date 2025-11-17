@@ -1,13 +1,17 @@
+# 标准库
 from typing import List
+
+# 第三方库
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
-from sqlalchemy.ext.asyncio import AsyncSession
-from ..database import get_async_db
-from ..schemas.vehicle_model import VehicleModelCreate, VehicleModelUpdate, VehicleModelResponse
-from ..schemas.responses import SuccessResponse, PaginatedResponse
-from ..services.vehicle import VehicleService
+
+# 本地应用
+from app.models.user import User
+from app.services.vehicle import VehicleService
 from ..core.auth.decorators import get_current_active_user, check_permissions
 from ..core.response_wrapper import api_response, paginated_api_response
-from ..models import User
+from ..dependencies import get_vehicle_service
+from ..schemas.vehicle_model import VehicleModelCreate, VehicleModelUpdate, VehicleModelResponse
+from ..schemas.responses import SuccessResponse, PaginatedResponse
 
 router = APIRouter(prefix="/vehicles")
 
@@ -18,10 +22,9 @@ async def get_vehicles(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     brand: str = Query(None),
-    db: AsyncSession = Depends(get_async_db)
+    service: VehicleService = Depends(get_vehicle_service)
 ):
     """获取车辆列表"""
-    service = VehicleService(db)
     skip = (page - 1) * size
     
     if brand:
@@ -43,10 +46,9 @@ async def get_vehicles(
 async def get_vehicle(
     vehicle_id: int,
     request: Request,
-    db: AsyncSession = Depends(get_async_db)
+    service: VehicleService = Depends(get_vehicle_service)
 ):
     """获取车辆详情"""
-    service = VehicleService(db)
     vehicle = await service.get_by_id(vehicle_id)
     if not vehicle:
         raise HTTPException(
@@ -62,10 +64,9 @@ async def create_vehicle(
     vehicle_data: VehicleModelCreate,
     request: Request,
     current_user: User = Depends(check_permissions(["vehicle:create"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: VehicleService = Depends(get_vehicle_service)
 ):
     """创建车辆（需要权限）"""
-    service = VehicleService(db)
     try:
         vehicle = await service.create_with_validation(vehicle_data)
         return VehicleModelResponse.model_validate(vehicle).model_dump()
@@ -82,10 +83,9 @@ async def update_vehicle(
     vehicle_data: VehicleModelUpdate,
     request: Request,
     current_user: User = Depends(check_permissions(["vehicle:update"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: VehicleService = Depends(get_vehicle_service)
 ):
     """更新车辆（需要权限）"""
-    service = VehicleService(db)
     try:
         vehicle = await service.update_with_validation(vehicle_id, vehicle_data)
         if not vehicle:
@@ -106,10 +106,9 @@ async def delete_vehicle(
     vehicle_id: int,
     request: Request,
     current_user: User = Depends(check_permissions(["vehicle:delete"])),
-    db: AsyncSession = Depends(get_async_db)
+    service: VehicleService = Depends(get_vehicle_service)
 ):
     """删除车辆（需要权限）"""
-    service = VehicleService(db)
     success = await service.delete(vehicle_id)
     if not success:
         raise HTTPException(
@@ -126,13 +125,13 @@ async def search_vehicles(
     q: str = Query(..., min_length=1),
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
-    db: AsyncSession = Depends(get_async_db)
+    service: VehicleService = Depends(get_vehicle_service)
 ):
     """搜索车辆"""
-    service = VehicleService(db)
     skip = (page - 1) * size
     vehicles = await service.search(q, skip, size)
-    total = len(vehicles)  # 简化版本，实际应该有专门的count方法
+    # TODO: 实现专门的搜索计数方法
+    total = len(vehicles)
     
     return {
         "items": vehicles,

@@ -1,13 +1,16 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy.ext.asyncio import AsyncSession
+# 标准库
 from typing import Optional
-from ..database import get_async_db
+
+# 第三方库
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+
+# 本地应用
+from app.models.user import User
 from ..core.auth.decorators import require_permission
 from ..core.response_wrapper import api_response, paginated_api_response
-from ..services.permission import PermissionService
+from ..dependencies import get_permission_service
 from ..schemas.permission import PermissionCreate, PermissionUpdate, PermissionResponse, PermissionsResponse, ResourcesResponse, ActionsResponse
 from ..schemas.responses import SuccessResponse, PaginatedResponse
-from ..models import User
 
 router = APIRouter(prefix="/permissions")
 
@@ -21,10 +24,9 @@ async def get_permissions(
     resource: Optional[str] = Query(None),
     action: Optional[str] = Query(None),
     current_user: User = Depends(require_permission(["permission:read"])),
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_permission_service)
 ):
     """获取权限列表（需要权限）"""
-    service = PermissionService(db)
     permissions, total = await service.get_permissions_paginated(
         page=page,
         size=size,
@@ -46,10 +48,9 @@ async def get_permission(
     permission_id: int,
     request: Request,
     current_user: User = Depends(require_permission(["permission:read"])),
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_permission_service)
 ):
     """获取权限详情（需要权限）"""
-    service = PermissionService(db)
     permission = await service.get_by_id(permission_id)
     if not permission:
         raise HTTPException(status_code=404, detail="权限不存在")
@@ -62,10 +63,9 @@ async def create_permission(
     permission_data: PermissionCreate,
     request: Request,
     current_user: User = Depends(require_permission(["permission:create"])),
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_permission_service)
 ):
     """创建权限（需要权限）"""
-    service = PermissionService(db)
     permission = await service.create_permission(permission_data)
     return PermissionResponse.model_validate(permission)
 
@@ -76,10 +76,9 @@ async def update_permission(
     permission_data: PermissionUpdate,
     request: Request,
     current_user: User = Depends(require_permission(["permission:update"])),
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_permission_service)
 ):
     """更新权限（需要权限）"""
-    service = PermissionService(db)
     permission = await service.update_permission(permission_id, permission_data)
     if not permission:
         raise HTTPException(status_code=404, detail="权限不存在")
@@ -92,10 +91,9 @@ async def delete_permission(
     permission_id: int,
     request: Request,
     current_user: User = Depends(require_permission(["permission:delete"])),
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_permission_service)
 ):
     """删除权限（需要权限）"""
-    service = PermissionService(db)
     success = await service.delete_permission(permission_id)
     if not success:
         raise HTTPException(status_code=404, detail="权限不存在")
@@ -107,10 +105,9 @@ async def delete_permission(
 async def get_resources(
     request: Request,
     current_user: User = Depends(require_permission(["permission:read"])),
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_permission_service)
 ):
     """获取所有资源类型（需要权限）"""
-    service = PermissionService(db)
     resources = await service.get_all_resources()
     return ResourcesResponse(resources=resources).model_dump()
 
@@ -119,9 +116,8 @@ async def get_resources(
 async def get_actions(
     request: Request,
     current_user: User = Depends(require_permission(["permission:read"])),
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_permission_service)
 ):
     """获取所有操作类型（需要权限）"""
-    service = PermissionService(db)
     actions = await service.get_all_actions()
     return ActionsResponse(actions=actions).model_dump()

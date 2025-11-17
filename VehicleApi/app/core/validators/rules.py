@@ -1,6 +1,8 @@
+# 标准库
+import re
 from abc import ABC, abstractmethod
-from typing import Any, List, Dict
 from dataclasses import dataclass
+from typing import Any, List, Dict
 
 @dataclass
 class ValidationResult:
@@ -88,7 +90,7 @@ class RegexRule(ValidationRule):
     
     def __init__(self, field_name: str, pattern: str, error_message: str = None):
         super().__init__(field_name, error_message)
-        import re
+
         self.pattern = re.compile(pattern)
     
     def validate(self, value: Any, context: Dict[str, Any] = None) -> ValidationResult:

@@ -1,14 +1,17 @@
+# 标准库
+from typing import List, Optional, Dict, Any
+
+# 第三方库
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
-from sqlalchemy import or_, desc, and_, select, func
-from typing import List, Optional
-from ..database import get_async_db
-from ..models import SecondHandVehicle, VehicleModel
-from ..schemas.second_hand_vehicle import SecondHandVehicleCreate, SecondHandVehicleResponse
-from ..schemas.responses import SuccessResponse, PaginatedResponse
-from ..auth import get_current_user
+
+# 本地应用
+from app.models.user import User
+from app.models.second_hand_vehicle import SecondHandVehicle
+from ..core.auth.decorators import get_current_active_user
 from ..core.response_wrapper import api_response, paginated_api_response
+from ..dependencies import get_second_hand_vehicle_service
+from ..schemas.second_hand_vehicle import SecondHandVehicleCreate, SecondHandVehicleResponse, SecondHandVehicleUpdate
+from ..schemas.responses import SuccessResponse, PaginatedResponse
 
 router = APIRouter(prefix="/second-hand")
 
@@ -26,46 +29,28 @@ async def get_second_hand_vehicles(
     location: Optional[str] = Query(None),
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_second_hand_vehicle_service)
 ):
-    query = select(SecondHandVehicle).options(selectinload(SecondHandVehicle.model))
-    
-    # 只显示已发布的车辆
-    query = query.where(SecondHandVehicle.status == "published")
-    
-    # 应用筛选条件
+    # 构建筛选条件
+    filters: Dict[str, Any] = {}
     if brand:
-        query = query.join(VehicleModel).where(VehicleModel.brand.ilike(f"%{brand}%"))
-    
+        filters["brand"] = brand
     if min_price:
-        query = query.where(SecondHandVehicle.price >= min_price)
+        filters["min_price"] = min_price
     if max_price:
-        query = query.where(SecondHandVehicle.price <= max_price)
-    
+        filters["max_price"] = max_price
     if min_year:
-        query = query.where(SecondHandVehicle.year >= min_year)
+        filters["min_year"] = min_year
     if max_year:
-        query = query.where(SecondHandVehicle.year <= max_year)
-    
+        filters["max_year"] = max_year
     if max_mileage:
-        query = query.where(SecondHandVehicle.mileage <= max_mileage)
-    
+        filters["max_mileage"] = max_mileage
     if condition:
-        query = query.where(SecondHandVehicle.condition == condition)
-    
+        filters["condition"] = condition
     if location:
-        query = query.where(SecondHandVehicle.location.ilike(f"%{location}%"))
+        filters["location"] = location
     
-    query = query.order_by(desc(SecondHandVehicle.created_at))
-    
-    # 获取总数
-    count_query = select(func.count()).select_from(query.subquery())
-    total_result = await db.execute(count_query)
-    total = total_result.scalar()
-    
-    # 获取分页数据
-    vehicles_result = await db.execute(query.offset((page - 1) * size).limit(size))
-    vehicles = vehicles_result.scalars().all()
+    vehicles, total = await service.get_published_vehicles(page=page, size=size)
     
     return {
         "items": [SecondHandVehicleResponse.model_validate(v).model_dump() for v in vehicles],
@@ -79,44 +64,30 @@ async def get_second_hand_vehicles(
 async def get_second_hand_vehicle(
     vehicle_id: int, 
     request: Request,
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_second_hand_vehicle_service)
 ):
-    result = await db.execute(
-        select(SecondHandVehicle).options(selectinload(SecondHandVehicle.model)).where(
-            SecondHandVehicle.second_hand_id == vehicle_id
-        )
-    )
-    vehicle = result.scalar_one_or_none()
-    
+    vehicle = await service.get_by_id(vehicle_id)
     if not vehicle:
-        raise HTTPException(status_code=404, detail="Vehicle not found")
+        raise HTTPException(status_code=404, detail="二手车不存在")
     
-    return vehicle
+    return SecondHandVehicleResponse.model_validate(vehicle).model_dump()
 
 @router.post("/", response_model=SuccessResponse[SecondHandVehicleResponse])
 @api_response("发布二手车成功")
 async def create_second_hand_vehicle(
-    vehicle: SecondHandVehicleCreate,
+    vehicle_data: SecondHandVehicleCreate,
     request: Request,
-    db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user: User = Depends(get_current_active_user),
+    service = Depends(get_second_hand_vehicle_service)
 ):
-    # 验证车型是否存在
-    result = await db.execute(select(VehicleModel).where(VehicleModel.model_id == vehicle.model_id))
-    model = result.scalar_one_or_none()
-    if not model:
-        raise HTTPException(status_code=404, detail="Vehicle model not found")
+    # 设置用户ID
+    vehicle_dict = vehicle_data.model_dump()
+    vehicle_dict["user_id"] = current_user.id
+    vehicle_dict["status"] = "pending"  # 待审核
     
-    db_vehicle = SecondHandVehicle(
-        **vehicle.model_dump(),
-        user_id=current_user.id,
-        status="pending"  # 待审核
-    )
-    db.add(db_vehicle)
-    await db.commit()
-    await db.refresh(db_vehicle)
-    
-    return db_vehicle
+    # 创建二手车信息
+    vehicle = await service.create_with_validation(SecondHandVehicleCreate(**vehicle_dict))
+    return SecondHandVehicleResponse.model_validate(vehicle).model_dump()
 
 @router.get("/my/", response_model=PaginatedResponse[SecondHandVehicleResponse])
 @paginated_api_response("获取我的二手车成功")
@@ -124,21 +95,14 @@ async def get_my_second_hand_vehicles(
     request: Request,
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
-    db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user: User = Depends(get_current_active_user),
+    service = Depends(get_second_hand_vehicle_service)
 ):
-    query = select(SecondHandVehicle).options(selectinload(SecondHandVehicle.model)).where(
-        SecondHandVehicle.user_id == current_user.id
-    ).order_by(desc(SecondHandVehicle.created_at))
-    
-    # 获取总数
-    count_query = select(func.count()).select_from(query.subquery())
-    total_result = await db.execute(count_query)
-    total = total_result.scalar()
-    
-    # 获取分页数据
-    vehicles_result = await db.execute(query.offset((page - 1) * size).limit(size))
-    vehicles = vehicles_result.scalars().all()
+    vehicles, total = await service.get_user_vehicles(
+        user_id=current_user.id,
+        page=page,
+        size=size
+    )
     
     return {
         "items": [SecondHandVehicleResponse.model_validate(v).model_dump() for v in vehicles],
@@ -153,26 +117,27 @@ async def update_vehicle_status(
     vehicle_id: int,
     status: str,
     request: Request,
-    db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user: User = Depends(get_current_active_user),
+    service = Depends(get_second_hand_vehicle_service)
 ):
-    result = await db.execute(
-        select(SecondHandVehicle).where(SecondHandVehicle.second_hand_id == vehicle_id)
-    )
-    vehicle = result.scalar_one_or_none()
-    
+    # 验证车辆是否存在
+    vehicle = await service.get_by_id(vehicle_id)
     if not vehicle:
-        raise HTTPException(status_code=404, detail="Vehicle not found")
+        raise HTTPException(status_code=404, detail="二手车不存在")
     
     # 只有车主或管理员可以修改状态
-    if vehicle.user_id != current_user.id and current_user.role != "admin":
-        raise HTTPException(status_code=403, detail="Not enough permissions")
+    if vehicle.user_id != current_user.id:
+        # 检查是否是管理员
+        user_roles = [role.name for role in current_user.roles] if current_user.roles else []
+        if "admin" not in user_roles:
+            raise HTTPException(status_code=403, detail="权限不足")
     
     valid_statuses = ["pending", "published", "sold", "removed"]
     if status not in valid_statuses:
-        raise HTTPException(status_code=400, detail="Invalid status")
+        raise HTTPException(status_code=400, detail="无效的状态")
     
-    vehicle.status = status
-    await db.commit()
+    success = await service.update_vehicle_status(vehicle_id, status)
+    if not success:
+        raise HTTPException(status_code=500, detail="更新状态失败")
     
-    return None  # 装饰器会处理消息
+    return None

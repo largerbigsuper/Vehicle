@@ -1,6 +1,11 @@
-from .article import ArticleBase, ArticleCreate as BaseArticleCreate, ArticleUpdate, ArticleResponse
-from pydantic import BaseModel, ConfigDict
+# 标准库
 from typing import List, Optional
+
+# 第三方库
+from pydantic import BaseModel, ConfigDict
+
+# 本地应用
+from .article import ArticleBase, ArticleCreate as BaseArticleCreate, ArticleUpdate, ArticleResponse
 
 class NewsBase(ArticleBase):
     model_config = ConfigDict(protected_namespaces=())

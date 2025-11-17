@@ -1,6 +1,9 @@
-from pydantic import BaseModel, ConfigDict
+# 标准库
 from typing import Optional, List
 from datetime import datetime
+
+# 第三方库
+from pydantic import BaseModel, ConfigDict
 
 class RoleBase(BaseModel):
     model_config = ConfigDict(protected_namespaces=())

@@ -4,7 +4,11 @@ from typing import Optional, List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
-from ...models import User, UserSession, LoginLog, Role, Permission
+from app.models.user import User
+from app.models.user_session import UserSession
+from app.models.login_log import LoginLog
+from app.models.role import Role
+from app.models.permission import Permission
 from .jwt_handler import jwt_handler
 
 class SessionManager:

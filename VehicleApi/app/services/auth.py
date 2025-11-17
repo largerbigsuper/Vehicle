@@ -1,17 +1,25 @@
+# 标准库
 from typing import Optional, Dict, Any, List
 from datetime import datetime, timedelta
+
+# 第三方库
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
-from fastapi import HTTPException, status
-from ..models import User, Role, Permission, LoginLog, UserSession
+
+# 本地应用
+from app.models.user import User
+from app.models.role import Role
+from app.models.permission import Permission
+from app.models.login_log import LoginLog
+from app.models.user_session import UserSession
+from .base import BusinessService
 from ..core.auth.jwt_handler import jwt_handler
 from ..core.auth.session import SessionManager
 from ..core.auth.rbac import RBACManager
 from ..core.auth.validators import AuthValidator, LoginRequest, RegisterRequest
 from ..core.exceptions import AuthenticationError, ValidationError
 from ..core.logging import get_logger
-from .base import BusinessService
 
 logger = get_logger(__name__)
 

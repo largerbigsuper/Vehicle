@@ -1,7 +1,13 @@
 """Redis缓存使用示例"""
 
+# 标准库
 from typing import List, Optional
+
+# 第三方库
+from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
+
+# 本地应用
 from .cache import cache_result, CacheManager, invalidate_cache
 from ..models.vehicle_model import VehicleModel
 
@@ -12,7 +18,6 @@ class VehicleCacheService:
     @cache_result("popular_vehicles", expire=600)  # 缓存10分钟
     async def get_popular_vehicles(db: AsyncSession, limit: int = 10) -> List[VehicleModel]:
         """获取热门车型（带缓存）"""
-        from sqlalchemy import select
         query = select(VehicleModel).limit(limit)
         result = await db.execute(query)
         return list(result.scalars().all())
@@ -21,7 +26,7 @@ class VehicleCacheService:
     @cache_result("vehicle_stats", expire=1800)  # 缓存30分钟
     async def get_vehicle_statistics(db: AsyncSession) -> dict:
         """获取车型统计信息（带缓存）"""
-        from sqlalchemy import select, func
+
         
         # 统计各品牌车型数量
         brand_stats = await db.execute(

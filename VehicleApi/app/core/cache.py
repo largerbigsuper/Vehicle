@@ -1,10 +1,15 @@
-import json
+# 标准库
 import hashlib
-import pickle
-from typing import Any, Optional, Callable, Union
-from functools import wraps
+import json
 import logging
+import pickle
+from functools import wraps
+from typing import Any, Optional, Callable, Union
+
+# 第三方库
 import aioredis
+
+# 本地应用
 from ..config import settings
 
 logger = logging.getLogger(__name__)

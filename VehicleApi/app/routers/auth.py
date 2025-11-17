@@ -1,12 +1,16 @@
+# 标准库
 from typing import List
+
+# 第三方库
 from fastapi import APIRouter, Depends, Request
-from sqlalchemy.ext.asyncio import AsyncSession
-from ..database import get_async_db
+
+# 本地应用
+from app.models.user import User
+from app.services.auth import AuthService
 from ..core.auth.decorators import get_current_active_user, require_permission
-from ..core.response_wrapper import api_response
 from ..core.auth.validators import RegisterRequest, LoginRequest, ChangePasswordRequest
-from ..services.auth import get_auth_service
-from ..models import User
+from ..core.response_wrapper import api_response
+from ..dependencies import get_auth_service
 from ..schemas.auth import (
     LoginResponse, RefreshTokenRequest, UserSessionResponse, 
     LoginLogResponse, UserPermissionsResponse, PasswordStrengthResponse,
@@ -22,13 +26,11 @@ router = APIRouter(prefix="/auth")
 async def register(
     user_data: RegisterRequest,
     request: Request,
-    db: AsyncSession = Depends(get_async_db)
+    auth_service: AuthService = Depends(get_auth_service)
 ):
     """用户注册"""
     client_ip = getattr(request.state, 'client_ip', request.client.host)
     user_agent = request.headers.get('user-agent', '')
-    
-    auth_service = get_auth_service(db)
     result = await auth_service.register_user(user_data, client_ip, user_agent)
     user = result["user"]
     return {
@@ -47,13 +49,11 @@ async def register(
 async def login(
     login_data: LoginRequest,
     request: Request,
-    db: AsyncSession = Depends(get_async_db)
+    auth_service: AuthService = Depends(get_auth_service)
 ):
     """用户登录"""
     client_ip = getattr(request.state, 'client_ip', request.client.host)
     user_agent = request.headers.get('user-agent', '')
-    
-    auth_service = get_auth_service(db)
     result = await auth_service.login_user(login_data, client_ip, user_agent)
     
     return LoginResponse(
@@ -73,10 +73,9 @@ async def login(
 async def refresh_token(
     request: Request,
     refresh_data: RefreshTokenRequest,
-    db: AsyncSession = Depends(get_async_db)
+    auth_service: AuthService = Depends(get_auth_service)
 ):
     """刷新访问令牌"""
-    auth_service = get_auth_service(db)
     tokens = await auth_service.refresh_token(refresh_data.refresh_token)
     return TokenResponse(**tokens).model_dump()
 
@@ -85,11 +84,10 @@ async def refresh_token(
 async def logout(
     request: Request,
     current_user: User = Depends(get_current_active_user),
-    db: AsyncSession = Depends(get_async_db)
+    auth_service: AuthService = Depends(get_auth_service)
 ):
     """用户登出"""
     session_id = getattr(request.state, 'session_id', None)
-    auth_service = get_auth_service(db)
     await auth_service.logout_user(session_id, current_user.id)
     return None
 
@@ -98,12 +96,10 @@ async def logout(
 async def logout_all(
     request: Request,
     current_user: User = Depends(get_current_active_user),
-    db: AsyncSession = Depends(get_async_db)
+    auth_service: AuthService = Depends(get_auth_service)
 ):
     """登出所有会话"""
     current_session_id = getattr(request.state, 'session_id', None)
-    
-    auth_service = get_auth_service(db)
     result = await auth_service.logout_all_sessions(
         current_user.id, 
         except_session_id=current_session_id
@@ -116,10 +112,9 @@ async def logout_all(
 async def change_password(
     password_data: ChangePasswordRequest,
     current_user: User = Depends(get_current_active_user),
-    db: AsyncSession = Depends(get_async_db)
+    auth_service: AuthService = Depends(get_auth_service)
 ):
     """修改密码"""
-    auth_service = get_auth_service(db)
     await auth_service.change_password(
         current_user.id,
         password_data.old_password,
@@ -150,10 +145,9 @@ async def get_current_user_info(
 async def get_user_sessions(
     request: Request,
     current_user: User = Depends(get_current_active_user),
-    db: AsyncSession = Depends(get_async_db)
+    auth_service: AuthService = Depends(get_auth_service)
 ):
     """获取用户会话列表"""
-    auth_service = get_auth_service(db)
     sessions = await auth_service.get_user_sessions(current_user.id)
     return [UserSessionResponse.model_validate(session).model_dump() for session in sessions]
 
@@ -163,10 +157,9 @@ async def get_login_history(
     request: Request,
     limit: int = 50,
     current_user: User = Depends(get_current_active_user),
-    db: AsyncSession = Depends(get_async_db)
+    auth_service: AuthService = Depends(get_auth_service)
 ):
     """获取登录历史"""
-    auth_service = get_auth_service(db)
     history = await auth_service.get_login_history(current_user.id, limit)
     return [LoginLogResponse.model_validate(log).model_dump() for log in history]
 
@@ -175,10 +168,9 @@ async def get_login_history(
 async def get_user_permissions(
     request: Request,
     current_user: User = Depends(get_current_active_user),
-    db: AsyncSession = Depends(get_async_db)
+    auth_service: AuthService = Depends(get_auth_service)
 ):
     """获取用户权限"""
-    auth_service = get_auth_service(db)
     permissions = await auth_service.get_user_permissions(current_user.id)
     return UserPermissionsResponse(**permissions).model_dump()
 
@@ -187,10 +179,9 @@ async def get_user_permissions(
 async def validate_password_strength(
     request: Request,
     password_data: PasswordValidationRequest,
-    db: AsyncSession = Depends(get_async_db)
+    auth_service: AuthService = Depends(get_auth_service)
 ):
     """验证密码强度"""
-    auth_service = get_auth_service(db)
     result = await auth_service.validate_password_strength(password_data.password)
     
     return PasswordStrengthResponse(
@@ -207,10 +198,9 @@ async def assign_role(
     user_id: int,
     role_name: str,
     current_user: User = Depends(require_permission(["user:manage"])),
-    db: AsyncSession = Depends(get_async_db)
+    auth_service: AuthService = Depends(get_auth_service)
 ):
     """分配角色（管理员）"""
-    auth_service = get_auth_service(db)
     await auth_service.assign_role(user_id, role_name)
     return None
 
@@ -221,9 +211,8 @@ async def remove_role(
     user_id: int,
     role_name: str,
     current_user: User = Depends(require_permission(["user:manage"])),
-    db: AsyncSession = Depends(get_async_db)
+    auth_service: AuthService = Depends(get_auth_service)
 ):
     """移除角色（管理员）"""
-    auth_service = get_auth_service(db)
     await auth_service.remove_role(user_id, role_name)
     return None

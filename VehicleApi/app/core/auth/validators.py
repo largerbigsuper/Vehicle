@@ -1,7 +1,10 @@
+# 标准库
 import re
 from typing import Optional, Dict, Any
-from pydantic import BaseModel, validator
 from datetime import datetime, timedelta
+
+# 第三方库
+from pydantic import BaseModel, validator
 
 class AuthValidator:
     """认证相关验证器"""

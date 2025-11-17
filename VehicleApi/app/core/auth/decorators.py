@@ -5,8 +5,8 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
-from ...database import get_async_db
-from ...models import User
+from app.database import get_async_db
+from app.models.user import User
 from .jwt_handler import jwt_handler
 from .rbac import RBACManager
 

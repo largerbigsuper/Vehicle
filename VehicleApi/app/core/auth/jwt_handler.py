@@ -1,9 +1,15 @@
+# 标准库
+import hashlib
+import secrets
 from datetime import datetime, timedelta
 from typing import Optional, Dict, Any
+
+# 第三方库
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-import secrets
-from ...config import settings
+
+# 本地应用
+from app.config import settings
 
 class JWTHandler:
     """JWT处理器 - 支持双Token机制"""
@@ -82,7 +88,7 @@ class JWTHandler:
     
     def generate_device_fingerprint(self, user_agent: str, ip_address: str) -> str:
         """生成设备指纹"""
-        import hashlib
+
         fingerprint_data = f"{user_agent}:{ip_address}:{secrets.token_hex(8)}"
         return hashlib.sha256(fingerprint_data.encode()).hexdigest()
     

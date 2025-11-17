@@ -1,12 +1,15 @@
-from fastapi import APIRouter, Depends, Query, Request
-from sqlalchemy.ext.asyncio import AsyncSession
+# 标准库
 from typing import Optional
-from ..database import get_async_db
+
+# 第三方库
+from fastapi import APIRouter, Depends, Query, Request, HTTPException
+
+# 本地应用
+from ..core.auth.decorators import require_admin
+from ..core.response_wrapper import api_response, paginated_api_response
+from ..dependencies import get_maintenance_guide_service
 from ..schemas.maintenance_guide import MaintenanceGuideCreate, MaintenanceGuideResponse
 from ..schemas.responses import SuccessResponse, PaginatedResponse
-from ..core.auth.decorators import require_admin
-from ..services.maintenance_guide import MaintenanceGuideService
-from ..core.response_wrapper import api_response, paginated_api_response
 
 router = APIRouter(prefix="/maintenance")
 
@@ -18,36 +21,43 @@ async def get_maintenance_guides(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     sort_by: str = Query("date", regex="^(date|views)$"),
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_maintenance_guide_service)
 ):
-    service = MaintenanceGuideService(db)
-    return await service.get_guides_list(
-        category=category,
+    guides, total = await service.get_guides_paginated(
         page=page,
         size=size,
+        category=category,
         sort_by=sort_by
     )
+    
+    return {
+        "items": guides,
+        "total": total,
+        "page": page,
+        "size": size
+    }
 
 @router.get("/{guide_id}", response_model=SuccessResponse[MaintenanceGuideResponse])
 @api_response("获取维护指南详情成功")
 async def get_maintenance_guide(
     guide_id: int, 
     request: Request,
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_maintenance_guide_service)
 ):
-    service = MaintenanceGuideService(db)
-    return await service.get_guide_by_id(guide_id=guide_id)
+    guide = await service.get_by_id(guide_id)
+    if not guide:
+        raise HTTPException(status_code=404, detail="维护指南不存在")
+    return guide
 
 @router.post("/", response_model=SuccessResponse[MaintenanceGuideResponse])
 @api_response("创建维护指南成功")
 async def create_maintenance_guide(
-    guide: MaintenanceGuideCreate,
+    guide_data: MaintenanceGuideCreate,
     request: Request,
-    db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(require_admin)
+    current_user = Depends(require_admin),
+    service = Depends(get_maintenance_guide_service)
 ):
-    service = MaintenanceGuideService(db)
-    return await service.create(guide)
+    return await service.create_with_validation(guide_data)
 
 @router.get("/search/", response_model=PaginatedResponse[MaintenanceGuideResponse])
 @paginated_api_response("搜索维护指南成功")
@@ -57,12 +67,18 @@ async def search_maintenance_guides(
     category: Optional[str] = Query(None),
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
-    db: AsyncSession = Depends(get_async_db)
+    service = Depends(get_maintenance_guide_service)
 ):
-    service = MaintenanceGuideService(db)
-    return await service.search_guides(
-        query=q,
-        category=category,
+    guides, total = await service.search_guides(
+        keyword=q,
         page=page,
-        size=size
+        size=size,
+        category=category
     )
+    
+    return {
+        "items": guides,
+        "total": total,
+        "page": page,
+        "size": size
+    }

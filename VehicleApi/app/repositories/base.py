@@ -1,7 +1,12 @@
+# 标准库
 from abc import ABC, abstractmethod
 from typing import TypeVar, Generic, List, Optional, Dict, Any, Type
+
+# 第三方库
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_, func
+
+# 本地应用
 from ..database import Base
 
 T = TypeVar('T', bound=Base)
