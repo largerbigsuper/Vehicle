@@ -218,7 +218,7 @@ async def init_users_for_roles(db: AsyncSession):
     await db.commit()
     print(f"初始化了 {len(users_data)} 个测试用户")
 
-async def main():
+async def init_rbac_data():
     """主函数"""
     print("开始初始化RBAC权限数据...")
     
@@ -248,4 +248,4 @@ async def main():
             break
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(init_rbac_data())

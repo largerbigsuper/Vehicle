@@ -15,6 +15,7 @@ from .services.news import NewsService
 from .services.permission import PermissionService
 from .services.role import RoleService
 from .services.second_hand_vehicle import SecondHandVehicleService
+from .services.brand import BrandService
 from .services.user import UserService
 from .services.vehicle import VehicleService
 
@@ -44,6 +45,10 @@ def get_vehicle_service(db: AsyncSession = Depends(get_async_db)) -> VehicleServ
 def get_second_hand_vehicle_service(db: AsyncSession = Depends(get_async_db)) -> SecondHandVehicleService:
     """获取二手车服务实例"""
     return SecondHandVehicleService(db)
+
+def get_brand_service(db: AsyncSession = Depends(get_async_db)) -> BrandService:
+    """获取品牌服务实例"""
+    return BrandService(db)
 
 # 内容相关服务
 def get_news_service(db: AsyncSession = Depends(get_async_db)) -> NewsService:

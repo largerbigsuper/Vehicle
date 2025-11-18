@@ -12,7 +12,8 @@ from . import (
     news,
     second_hand,
     maintenance,
-    modification
+    modification,
+    brands
 )
 
 # Include v1 routes
@@ -25,3 +26,4 @@ v1_router.include_router(news.router)
 v1_router.include_router(second_hand.router)
 v1_router.include_router(maintenance.router)
 v1_router.include_router(modification.router)
+v1_router.include_router(brands.router)
