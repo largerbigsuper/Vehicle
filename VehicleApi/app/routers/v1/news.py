@@ -10,6 +10,7 @@ from ...core.response_wrapper import api_response, paginated_api_response
 from ...dependencies import get_news_service
 from ...schemas.news import NewsCreate, NewsResponse
 from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.exceptions import ResourceNotFoundException
 
 router = APIRouter(prefix="/news")
 
@@ -46,7 +47,7 @@ async def get_news_item(
 ):
     news_item = await news_service.get_news_by_id(news_id)
     if not news_item:
-        raise HTTPException(status_code=404, detail="新闻不存在")
+        raise ResourceNotFoundException("新闻", news_id)
     return news_item
 
 @router.post("/", response_model=SuccessResponse[NewsResponse])

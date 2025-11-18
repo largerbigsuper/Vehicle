@@ -10,6 +10,7 @@ from ...core.response_wrapper import api_response, paginated_api_response
 from ...dependencies import get_modification_knowledge_service
 from ...schemas.modification_knowledge import ModificationKnowledgeCreate, ModificationKnowledgeResponse
 from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.exceptions import ResourceNotFoundException
 
 router = APIRouter(prefix="/modification")
 
@@ -46,7 +47,7 @@ async def get_modification_item(
 ):
     knowledge = await service.get_by_id(mod_id)
     if not knowledge:
-        raise HTTPException(status_code=404, detail="改装知识不存在")
+        raise ResourceNotFoundException("改装知识", mod_id)
     return knowledge
 
 @router.post("/", response_model=SuccessResponse[ModificationKnowledgeResponse])

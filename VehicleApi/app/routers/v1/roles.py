@@ -13,6 +13,7 @@ from ...dependencies import get_role_service
 from ...schemas.role import RoleCreate, RoleUpdate, RoleResponse
 from ...schemas.responses import SuccessResponse, PaginatedResponse
 from ...schemas.permission import PermissionsResponse
+from ...core.exceptions import ResourceNotFoundException, ValidationException
 
 router = APIRouter(prefix="/roles")
 
@@ -59,7 +60,7 @@ async def get_role(
     """获取角色详情（需要权限）"""
     role = await service.get_by_id(role_id)
     if not role:
-        raise HTTPException(status_code=404, detail="角色不存在")
+        raise ResourceNotFoundException("角色", role_id)
     
     role_data = RoleResponse.model_validate(role).model_dump()
     role_data["permissions"] = [perm.code for perm in role.permissions] if role.permissions else []
@@ -91,7 +92,7 @@ async def update_role(
     """更新角色（需要权限）"""
     role = await service.update_role(role_id, role_data)
     if not role:
-        raise HTTPException(status_code=404, detail="角色不存在")
+        raise ResourceNotFoundException("角色", role_id)
     
     response_data = RoleResponse.model_validate(role).model_dump()
     response_data["permissions"] = [perm.code for perm in role.permissions] if role.permissions else []
@@ -110,11 +111,11 @@ async def delete_role(
     # 检查是否为系统角色
     role = await service.get_by_id(role_id)
     if role and role.is_system:
-        raise HTTPException(status_code=400, detail="不能删除系统角色")
+        raise ValidationException("不能删除系统角色")
     
     success = await service.delete_role(role_id)
     if not success:
-        raise HTTPException(status_code=404, detail="角色不存在")
+        raise ResourceNotFoundException("角色", role_id)
     
     return None
 
@@ -142,7 +143,7 @@ async def assign_permissions(
     """分配权限给角色（需要权限）"""
     success = await service.assign_permissions(role_id, permission_codes)
     if not success:
-        raise HTTPException(status_code=404, detail="角色不存在")
+        raise ResourceNotFoundException("角色", role_id)
     
     return None
 
@@ -158,6 +159,6 @@ async def remove_permissions(
     """移除角色权限（需要权限）"""
     success = await service.remove_permissions(role_id, permission_codes)
     if not success:
-        raise HTTPException(status_code=404, detail="角色不存在")
+        raise ResourceNotFoundException("角色", role_id)
     
     return None

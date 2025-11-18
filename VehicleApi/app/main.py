@@ -15,6 +15,7 @@ from .core.performance_monitor import PerformanceMonitorMiddleware
 from .routers import health, monitoring
 from .routers.v1 import v1_router
 from .core.routes import get_route_summary
+from .core.exception_handler import register_exception_handlers
 
 # 基础配置
 logging.basicConfig(level=logging.INFO)
@@ -59,11 +60,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 6. 请求ID中间件
+# 6. 请求ID和时间戳中间件
 @app.middleware("http")
-async def add_request_id(request: Request, call_next):
+async def add_request_metadata(request: Request, call_next):
     request_id = str(uuid.uuid4())
+    timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     request.state.request_id = request_id
+    request.state.timestamp = timestamp
     response = await call_next(request)
     response.headers["X-Request-ID"] = request_id
     return response
@@ -74,6 +77,9 @@ app.include_router(monitoring.router, prefix="/api", tags=["系统监控"])
 
 # 版本化API路由
 app.include_router(v1_router)
+
+# 注册全局异常处理器
+register_exception_handlers(app)
 
 @app.get("/")
 async def read_root():

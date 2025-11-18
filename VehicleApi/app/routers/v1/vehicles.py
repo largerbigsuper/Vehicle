@@ -12,6 +12,7 @@ from ...core.response_wrapper import api_response, paginated_api_response
 from ...dependencies import get_vehicle_service
 from ...schemas.vehicle_model import VehicleModelCreate, VehicleModelUpdate, VehicleModelResponse
 from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.exceptions import ResourceNotFoundException, ValidationException
 
 router = APIRouter(prefix="/vehicles")
 
@@ -51,10 +52,7 @@ async def get_vehicle(
     """获取车辆详情"""
     vehicle = await service.get_by_id(vehicle_id)
     if not vehicle:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="车辆不存在"
-        )
+        raise ResourceNotFoundException("车辆", vehicle_id)
     
     return VehicleModelResponse.model_validate(vehicle).model_dump()
 
@@ -71,10 +69,7 @@ async def create_vehicle(
         vehicle = await service.create_with_validation(vehicle_data)
         return VehicleModelResponse.model_validate(vehicle).model_dump()
     except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
+        raise ValidationException(str(e))
 
 @router.put("/{vehicle_id}", response_model=SuccessResponse[VehicleModelResponse])
 @api_response("车辆更新成功")
@@ -89,16 +84,10 @@ async def update_vehicle(
     try:
         vehicle = await service.update_with_validation(vehicle_id, vehicle_data)
         if not vehicle:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="车辆不存在"
-            )
+            raise ResourceNotFoundException("车辆", vehicle_id)
         return VehicleModelResponse.model_validate(vehicle).model_dump()
     except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
+        raise ValidationException(str(e))
 
 @router.delete("/{vehicle_id}", response_model=SuccessResponse[None])
 @api_response("车辆删除成功")
@@ -111,10 +100,7 @@ async def delete_vehicle(
     """删除车辆（需要权限）"""
     success = await service.delete(vehicle_id)
     if not success:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="车辆不存在"
-        )
+        raise ResourceNotFoundException("车辆", vehicle_id)
     
     return None
 

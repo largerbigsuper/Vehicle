@@ -13,6 +13,7 @@ from ...schemas.user import UserCreate, UserUpdate, UserResponse
 from ...schemas.role import RolesResponse
 from ...schemas.responses import SuccessResponse, PaginatedResponse
 from ...services.user import UserService
+from ...core.exceptions import ResourceNotFoundException, ValidationException
 
 router = APIRouter(prefix="/users")
 
@@ -67,7 +68,7 @@ async def get_user(
     """获取用户详情（需要权限）"""
     user = await service.get_by_id(user_id)
     if not user:
-        raise HTTPException(status_code=404, detail="用户不存在")
+        raise ResourceNotFoundException("用户", user_id)
     
     user_data = {
         "id": user.id,
@@ -115,7 +116,7 @@ async def update_user(
     """更新用户（需要权限）"""
     user = await service.update_user(user_id, user_data)
     if not user:
-        raise HTTPException(status_code=404, detail="用户不存在")
+        raise ResourceNotFoundException("用户", user_id)
     
     user_response = {
         "id": user.id,
@@ -139,10 +140,10 @@ async def delete_user(
 ):
     """删除用户（需要权限）"""
     if user_id == current_user.id:
-        raise HTTPException(status_code=400, detail="不能删除自己")
+        raise ValidationException("不能删除自己")
     success = await service.delete_user(user_id)
     if not success:
-        raise HTTPException(status_code=404, detail="用户不存在")
+        raise ResourceNotFoundException("用户", user_id)
     
     return None
 
@@ -157,7 +158,7 @@ async def activate_user(
     """激活用户（需要权限）"""
     success = await service.activate_user(user_id)
     if not success:
-        raise HTTPException(status_code=404, detail="用户不存在")
+        raise ResourceNotFoundException("用户", user_id)
     
     return None
 
@@ -171,10 +172,10 @@ async def deactivate_user(
 ):
     """停用用户（需要权限）"""
     if user_id == current_user.id:
-        raise HTTPException(status_code=400, detail="不能停用自己")
+        raise ValidationException("不能停用自己")
     success = await service.deactivate_user(user_id)
     if not success:
-        raise HTTPException(status_code=404, detail="用户不存在")
+        raise ResourceNotFoundException("用户", user_id)
     
     return None
 
@@ -202,7 +203,7 @@ async def assign_role(
     """分配角色（需要权限）"""
     success = await service.assign_role(user_id, role_name)
     if not success:
-        raise HTTPException(status_code=404, detail="用户或角色不存在")
+        raise ResourceNotFoundException("用户或角色")
     
     return None
 
@@ -218,6 +219,6 @@ async def remove_role(
     """移除角色（需要权限）"""
     success = await service.remove_role(user_id, role_name)
     if not success:
-        raise HTTPException(status_code=404, detail="用户或角色不存在")
+        raise ResourceNotFoundException("用户或角色")
     
     return None

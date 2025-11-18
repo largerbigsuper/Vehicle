@@ -11,6 +11,7 @@ from ...core.response_wrapper import api_response, paginated_api_response
 from ...dependencies import get_permission_service
 from ...schemas.permission import PermissionCreate, PermissionUpdate, PermissionResponse, PermissionsResponse, ResourcesResponse, ActionsResponse
 from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.exceptions import ResourceNotFoundException
 
 router = APIRouter(prefix="/permissions")
 
@@ -53,7 +54,7 @@ async def get_permission(
     """获取权限详情（需要权限）"""
     permission = await service.get_by_id(permission_id)
     if not permission:
-        raise HTTPException(status_code=404, detail="权限不存在")
+        raise ResourceNotFoundException("权限", permission_id)
     
     return PermissionResponse.model_validate(permission)
 
@@ -81,7 +82,7 @@ async def update_permission(
     """更新权限（需要权限）"""
     permission = await service.update_permission(permission_id, permission_data)
     if not permission:
-        raise HTTPException(status_code=404, detail="权限不存在")
+        raise ResourceNotFoundException("权限", permission_id)
     
     return PermissionResponse.model_validate(permission)
 
@@ -96,7 +97,7 @@ async def delete_permission(
     """删除权限（需要权限）"""
     success = await service.delete_permission(permission_id)
     if not success:
-        raise HTTPException(status_code=404, detail="权限不存在")
+        raise ResourceNotFoundException("权限", permission_id)
     
     return None
 

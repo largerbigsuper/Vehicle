@@ -81,10 +81,21 @@ class AuthService(BusinessService[User]):
             )
             default_role = result.scalar_one_or_none()
             if default_role:
-                user.roles.append(default_role)
+                # 使用SQL直接插入关联表，避免懒加载
+                from ..models.role import user_roles
+                await self.db.execute(
+                    user_roles.insert().values(user_id=user.id, role_id=default_role.id)
+                )
             
             await self.db.commit()
-            await self.db.refresh(user)
+            
+            # 重新查询用户以获取完整的关系数据
+            result = await self.db.execute(
+                select(User).options(
+                    selectinload(User.roles)
+                ).where(User.id == user.id)
+            )
+            user = result.scalar_one()
             
             # 记录注册日志
             await self.session_manager.log_login_attempt(

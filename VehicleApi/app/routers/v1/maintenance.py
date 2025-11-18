@@ -10,6 +10,7 @@ from ...core.response_wrapper import api_response, paginated_api_response
 from ...dependencies import get_maintenance_guide_service
 from ...schemas.maintenance_guide import MaintenanceGuideCreate, MaintenanceGuideResponse
 from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.exceptions import ResourceNotFoundException
 
 router = APIRouter(prefix="/maintenance")
 
@@ -46,7 +47,7 @@ async def get_maintenance_guide(
 ):
     guide = await service.get_by_id(guide_id)
     if not guide:
-        raise HTTPException(status_code=404, detail="维护指南不存在")
+        raise ResourceNotFoundException("维护指南", guide_id)
     return guide
 
 @router.post("/", response_model=SuccessResponse[MaintenanceGuideResponse])

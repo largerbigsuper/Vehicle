@@ -12,6 +12,7 @@ from ...core.response_wrapper import api_response, paginated_api_response
 from ...dependencies import get_second_hand_vehicle_service
 from ...schemas.second_hand_vehicle import SecondHandVehicleCreate, SecondHandVehicleResponse, SecondHandVehicleUpdate
 from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.exceptions import ResourceNotFoundException, PermissionException, ValidationException
 
 router = APIRouter(prefix="/second-hand")
 
@@ -68,7 +69,7 @@ async def get_second_hand_vehicle(
 ):
     vehicle = await service.get_by_id(vehicle_id)
     if not vehicle:
-        raise HTTPException(status_code=404, detail="二手车不存在")
+        raise ResourceNotFoundException("二手车", vehicle_id)
     
     return SecondHandVehicleResponse.model_validate(vehicle).model_dump()
 
@@ -123,21 +124,21 @@ async def update_vehicle_status(
     # 验证车辆是否存在
     vehicle = await service.get_by_id(vehicle_id)
     if not vehicle:
-        raise HTTPException(status_code=404, detail="二手车不存在")
+        raise ResourceNotFoundException("二手车", vehicle_id)
     
     # 只有车主或管理员可以修改状态
     if vehicle.user_id != current_user.id:
         # 检查是否是管理员
         user_roles = [role.name for role in current_user.roles] if current_user.roles else []
         if "admin" not in user_roles:
-            raise HTTPException(status_code=403, detail="权限不足")
+            raise PermissionException("权限不足")
     
     valid_statuses = ["pending", "published", "sold", "removed"]
     if status not in valid_statuses:
-        raise HTTPException(status_code=400, detail="无效的状态")
+        raise ValidationException("无效的状态")
     
     success = await service.update_vehicle_status(vehicle_id, status)
     if not success:
-        raise HTTPException(status_code=500, detail="更新状态失败")
+        raise ValidationException("更新状态失败")
     
     return None
