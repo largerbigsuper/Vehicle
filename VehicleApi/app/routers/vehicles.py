@@ -5,8 +5,8 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
 
 # 本地应用
-from app.models.user import User
-from app.services.vehicle import VehicleService
+from ..models.user import User
+from ..services.vehicle import VehicleService
 from ..core.auth.decorators import get_current_active_user, check_permissions
 from ..core.response_wrapper import api_response, paginated_api_response
 from ..dependencies import get_vehicle_service

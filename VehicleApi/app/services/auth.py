@@ -8,12 +8,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 # 本地应用
-from app.models.user import User
-from app.models.role import Role
-from app.models.permission import Permission
-from app.models.login_log import LoginLog
-from app.models.user_session import UserSession
 from .base import BusinessService
+from ..models.user import User
+from ..models.role import Role
+from ..models.permission import Permission
+from ..models.login_log import LoginLog
+from ..models.user_session import UserSession
 from ..core.auth.jwt_handler import jwt_handler
 from ..core.auth.session import SessionManager
 from ..core.auth.rbac import RBACManager

@@ -1,6 +1,6 @@
 # 标准库
-from abc import ABC, abstractmethod
 from typing import TypeVar, Generic, List, Optional, Dict, Any, Type
+from abc import ABC, abstractmethod
 
 # 第三方库
 from sqlalchemy.ext.asyncio import AsyncSession

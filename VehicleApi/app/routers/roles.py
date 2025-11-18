@@ -5,8 +5,8 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 # 本地应用
-from app.models.user import User
-from app.services.role import RoleService
+from ..models.user import User
+from ..services.role import RoleService
 from ..core.auth.decorators import require_permission
 from ..core.response_wrapper import api_response, paginated_api_response
 from ..dependencies import get_role_service

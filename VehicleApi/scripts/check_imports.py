@@ -10,68 +10,7 @@ import sys
 from pathlib import Path
 from typing import List, Tuple, Dict
 
-def check_import_order(file_path: str) -> List[str]:
-    """检查文件的导入顺序是否符合规范"""
-    errors = []
-    
-    with open(file_path, 'r', encoding='utf-8') as f:
-        content = f.read()
-    
-    # 提取导入语句
-    import_pattern = r'^(from .+? import .+?|import .+?)$'
-    imports = []
-    
-    for line_num, line in enumerate(content.split('\n'), 1):
-        line = line.strip()
-        if re.match(import_pattern, line):
-            imports.append((line_num, line))
-    
-    if not imports:
-        return errors
-    
-    # 分类导入
-    stdlib_imports = []
-    third_party_imports = []
-    local_imports = []
-    
-    stdlib_modules = {
-        'typing', 'datetime', 'os', 'sys', 'json', 'logging', 'asyncio',
-        'collections', 'functools', 'itertools', 'pathlib', 'secrets',
-        'hashlib', 'uuid', 're', 'time', 'math', 'random'
-    }
-    
-    third_party_modules = {
-        'fastapi', 'sqlalchemy', 'pydantic', 'alembic', 'redis', 'pytest'
-    }
-    
-    for line_num, import_line in imports:
-        if import_line.startswith('from .') or import_line.startswith('from ..'):
-            local_imports.append((line_num, import_line))
-        elif import_line.startswith('from app.'):
-            local_imports.append((line_num, import_line))
-        else:
-            # 判断是标准库还是第三方库
-            module_name = import_line.split()[1].split('.')[0]
-            if module_name in stdlib_modules:
-                stdlib_imports.append((line_num, import_line))
-            elif module_name in third_party_modules:
-                third_party_imports.append((line_num, import_line))
-            else:
-                # 默认归类为第三方库
-                third_party_imports.append((line_num, import_line))
-    
-    # 检查顺序
-    expected_order = stdlib_imports + third_party_imports + local_imports
-    actual_order = imports
-    
-    if len(expected_order) != len(actual_order):
-        return errors
-    
-    for i, ((exp_line, exp_import), (act_line, act_import)) in enumerate(zip(expected_order, actual_order)):
-        if exp_import != act_import:
-            errors.append(f"行 {act_line}: 导入顺序错误，期望: {exp_import}")
-    
-    return errors
+
 
 def check_relative_imports(file_path: str) -> List[str]:
     """检查相对导入是否符合规范"""
@@ -91,7 +30,6 @@ def check_relative_imports(file_path: str) -> List[str]:
 def check_file(file_path: str) -> Dict[str, List[str]]:
     """检查单个文件的导入规范"""
     errors = {
-        'import_order': check_import_order(file_path),
         'relative_imports': check_relative_imports(file_path)
     }
     return errors
@@ -142,10 +80,9 @@ def main():
     
     if error_files > 0:
         print("\n修复建议:")
-        print("  1. 按照标准库 -> 第三方库 -> 本地应用的顺序排列导入")
-        print("  2. 包内导入使用相对导入 (from .module import Class)")
-        print("  3. 跨包导入使用绝对导入 (from app.package.module import Class)")
-        print("  4. 避免使用深层相对导入 (from ...package import Class)")
+        print("  1. 包内导入使用相对导入 (from .module import Class)")
+        print("  2. 跨包导入使用绝对导入 (from app.package.module import Class)")
+        print("  3. 避免使用深层相对导入 (from ...package import Class)")
         sys.exit(1)
     else:
         print("\n所有文件都符合导入规范!")

@@ -5,8 +5,8 @@ from typing import List
 from fastapi import APIRouter, Depends, Request
 
 # 本地应用
-from app.models.user import User
-from app.services.auth import AuthService
+from ..models.user import User
+from ..services.auth import AuthService
 from ..core.auth.decorators import get_current_active_user, require_permission
 from ..core.auth.validators import RegisterRequest, LoginRequest, ChangePasswordRequest
 from ..core.response_wrapper import api_response
