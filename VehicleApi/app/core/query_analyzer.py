@@ -1,12 +1,13 @@
-"""查询性能分析工具"""
-
+"""
+查询性能分析器
+"""
 import time
 import logging
-from typing import Any, Dict, List, Optional
-from functools import wraps
+from typing import Dict, List, Any, Optional
+from datetime import datetime, timedelta
+from collections import defaultdict
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
-from ..config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -14,221 +15,201 @@ class QueryAnalyzer:
     """查询性能分析器"""
     
     def __init__(self):
-        self.slow_queries: List[Dict[str, Any]] = []
-        self.query_stats: Dict[str, Dict[str, Any]] = {}
+        self.query_stats: Dict[str, Dict[str, Any]] = defaultdict(lambda: {
+            'total_count': 0,
+            'total_time': 0.0,
+            'avg_time': 0.0,
+            'min_time': float('inf'),
+            'max_time': 0.0,
+            'slow_queries': []
+        })
+        self.slow_query_threshold = 0.1  # 100ms
+        self.max_slow_queries = 100
     
-    def analyze_query(self, query_name: str, threshold_ms: float = 100.0):
-        """查询性能分析装饰器"""
-        def decorator(func):
-            @wraps(func)
-            async def wrapper(*args, **kwargs):
-                start_time = time.time()
-                
-                try:
-                    result = await func(*args, **kwargs)
-                    execution_time = (time.time() - start_time) * 1000  # 转换为毫秒
-                    
-                    # 记录查询统计
-                    self._record_query_stats(query_name, execution_time, True)
-                    
-                    # 记录慢查询
-                    if execution_time > threshold_ms:
-                        self._record_slow_query(query_name, execution_time, args, kwargs)
-                    
-                    return result
-                    
-                except Exception as e:
-                    execution_time = (time.time() - start_time) * 1000
-                    self._record_query_stats(query_name, execution_time, False)
-                    logger.error(f"Query {query_name} failed: {str(e)}")
-                    raise
-            
-            return wrapper
-        return decorator
-    
-    def _record_query_stats(self, query_name: str, execution_time: float, success: bool):
-        """记录查询统计信息"""
-        if query_name not in self.query_stats:
-            self.query_stats[query_name] = {
-                'total_count': 0,
-                'success_count': 0,
-                'total_time': 0.0,
-                'min_time': float('inf'),
-                'max_time': 0.0,
-                'avg_time': 0.0
-            }
-        
-        stats = self.query_stats[query_name]
+    def record_query(self, query_type: str, execution_time: float, query_sql: str = None):
+        """记录查询执行时间"""
+        stats = self.query_stats[query_type]
         stats['total_count'] += 1
-        
-        if success:
-            stats['success_count'] += 1
-        
         stats['total_time'] += execution_time
+        stats['avg_time'] = stats['total_time'] / stats['total_count']
         stats['min_time'] = min(stats['min_time'], execution_time)
         stats['max_time'] = max(stats['max_time'], execution_time)
-        stats['avg_time'] = stats['total_time'] / stats['total_count']
+        
+        # 记录慢查询
+        if execution_time > self.slow_query_threshold:
+            slow_query = {
+                'query_type': query_type,
+                'execution_time': execution_time,
+                'query_sql': query_sql[:500] if query_sql else None,  # 截取前500字符
+                'timestamp': datetime.utcnow().isoformat()
+            }
+            stats['slow_queries'].append(slow_query)
+            
+            # 限制慢查询记录数量
+            if len(stats['slow_queries']) > self.max_slow_queries:
+                stats['slow_queries'] = stats['slow_queries'][-self.max_slow_queries:]
+            
+            logger.warning(f"Slow query detected: {query_type} took {execution_time:.3f}s")
     
-    def _record_slow_query(self, query_name: str, execution_time: float, args: tuple, kwargs: dict):
-        """记录慢查询"""
-        slow_query = {
-            'query_name': query_name,
-            'execution_time': execution_time,
-            'timestamp': time.time(),
-            'args': str(args),
-            'kwargs': str(kwargs)
-        }
-        
-        self.slow_queries.append(slow_query)
-        
-        # 只保留最近的100条慢查询记录
-        if len(self.slow_queries) > 100:
-            self.slow_queries = self.slow_queries[-100:]
-        
-        logger.warning(f"Slow query detected: {query_name} took {execution_time:.2f}ms")
-    
-    def get_query_stats(self) -> Dict[str, Dict[str, Any]]:
+    def get_query_stats(self) -> Dict[str, Any]:
         """获取查询统计信息"""
-        return self.query_stats.copy()
+        return dict(self.query_stats)
     
     def get_slow_queries(self, limit: int = 10) -> List[Dict[str, Any]]:
         """获取慢查询记录"""
-        return sorted(
-            self.slow_queries,
-            key=lambda x: x['execution_time'],
-            reverse=True
-        )[:limit]
+        all_slow_queries = []
+        for stats in self.query_stats.values():
+            all_slow_queries.extend(stats['slow_queries'])
+        
+        # 按执行时间排序
+        all_slow_queries.sort(key=lambda x: x['execution_time'], reverse=True)
+        return all_slow_queries[:limit]
     
     def reset_stats(self):
         """重置统计信息"""
-        self.slow_queries.clear()
         self.query_stats.clear()
+        logger.info("Query statistics reset")
 
 # 全局查询分析器实例
 query_analyzer = QueryAnalyzer()
 
+class QueryMonitorMixin:
+    """查询监控混入类"""
+    
+    async def execute_with_monitoring(self, db: AsyncSession, query, params=None, query_type: str = "unknown"):
+        """执行查询并监控性能"""
+        start_time = time.time()
+        try:
+            if hasattr(query, 'compile'):
+                # SQLAlchemy查询对象
+                result = await db.execute(query, params)
+                query_sql = str(query.compile(compile_kwargs={"literal_binds": True}))
+            else:
+                # 原生SQL字符串
+                result = await db.execute(text(query), params)
+                query_sql = str(query)
+            
+            execution_time = time.time() - start_time
+            query_analyzer.record_query(query_type, execution_time, query_sql)
+            
+            return result
+        except Exception as e:
+            execution_time = time.time() - start_time
+            query_analyzer.record_query(f"{query_type}_error", execution_time)
+            logger.error(f"Query execution failed: {query_type}, time: {execution_time:.3f}s, error: {str(e)}")
+            raise
+
 async def explain_query(db: AsyncSession, query_sql: str) -> Dict[str, Any]:
     """分析查询执行计划"""
     try:
-        # PostgreSQL EXPLAIN ANALYZE
-        explain_sql = f"EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) {query_sql}"
-        result = await db.execute(text(explain_sql))
-        explain_result = result.fetchone()
+        # 执行EXPLAIN
+        explain_result = await db.execute(text(f"EXPLAIN {query_sql}"))
+        explain_rows = explain_result.fetchall()
         
-        if explain_result:
-            return {
-                "query": query_sql,
-                "execution_plan": explain_result[0],
-                "analysis_time": time.time()
-            }
+        # 执行EXPLAIN ANALYZE（如果支持）
+        analyze_result = None
+        try:
+            analyze_result = await db.execute(text(f"EXPLAIN ANALYZE {query_sql}"))
+            analyze_rows = analyze_result.fetchall()
+        except Exception:
+            analyze_rows = None
         
-        return {"error": "No execution plan available"}
-        
+        return {
+            "query": query_sql,
+            "explain": [dict(row._mapping) for row in explain_rows],
+            "analyze": [dict(row._mapping) for row in analyze_rows] if analyze_rows else None,
+            "timestamp": datetime.utcnow().isoformat()
+        }
     except Exception as e:
         logger.error(f"Failed to explain query: {str(e)}")
-        return {"error": str(e)}
+        return {
+            "query": query_sql,
+            "error": str(e),
+            "timestamp": datetime.utcnow().isoformat()
+        }
 
 async def analyze_table_stats(db: AsyncSession, table_name: str) -> Dict[str, Any]:
     """分析表统计信息"""
     try:
-        # 获取表基本信息
-        stats_queries = {
-            "row_count": f"SELECT COUNT(*) FROM {table_name}",
-            "table_size": f"""
-                SELECT pg_size_pretty(pg_total_relation_size('{table_name}')) as size,
-                       pg_size_pretty(pg_relation_size('{table_name}')) as table_size,
-                       pg_size_pretty(pg_total_relation_size('{table_name}') - pg_relation_size('{table_name}')) as index_size
-            """,
-            "index_usage": f"""
-                SELECT schemaname, tablename, indexname, idx_tup_read, idx_tup_fetch
-                FROM pg_stat_user_indexes 
-                WHERE tablename = '{table_name}'
-            """
-        }
+        # 获取表行数
+        count_result = await db.execute(text(f"SELECT COUNT(*) as row_count FROM {table_name}"))
+        row_count = count_result.scalar()
         
-        results = {}
-        for stat_name, sql in stats_queries.items():
-            try:
-                result = await db.execute(text(sql))
-                results[stat_name] = result.fetchall()
-            except Exception as e:
-                results[stat_name] = f"Error: {str(e)}"
+        # 获取表大小信息（MySQL）
+        size_query = """
+        SELECT 
+            table_name,
+            ROUND(((data_length + index_length) / 1024 / 1024), 2) AS size_mb,
+            ROUND((data_length / 1024 / 1024), 2) AS data_mb,
+            ROUND((index_length / 1024 / 1024), 2) AS index_mb,
+            table_rows
+        FROM information_schema.tables 
+        WHERE table_schema = DATABASE() AND table_name = :table_name
+        """
+        
+        size_result = await db.execute(text(size_query), {"table_name": table_name})
+        size_info = size_result.fetchone()
         
         return {
             "table_name": table_name,
-            "statistics": results,
-            "analysis_time": time.time()
+            "row_count": row_count,
+            "size_info": dict(size_info._mapping) if size_info else None,
+            "timestamp": datetime.utcnow().isoformat()
         }
-        
     except Exception as e:
         logger.error(f"Failed to analyze table {table_name}: {str(e)}")
-        return {"error": str(e)}
+        return {
+            "table_name": table_name,
+            "error": str(e),
+            "timestamp": datetime.utcnow().isoformat()
+        }
 
 async def get_index_recommendations(db: AsyncSession) -> List[Dict[str, Any]]:
-    """获取索引建议"""
+    """获取索引优化建议"""
+    recommendations = []
+    
     try:
-        # 查找缺失索引的查询
-        missing_indexes_sql = """
-            SELECT schemaname, tablename, attname, n_distinct, correlation
-            FROM pg_stats 
-            WHERE schemaname = 'public' 
-            AND n_distinct > 100
-            ORDER BY n_distinct DESC
-            LIMIT 10
+        # 查找缺少索引的外键
+        fk_query = """
+        SELECT 
+            TABLE_NAME,
+            COLUMN_NAME,
+            REFERENCED_TABLE_NAME,
+            REFERENCED_COLUMN_NAME
+        FROM information_schema.KEY_COLUMN_USAGE 
+        WHERE REFERENCED_TABLE_SCHEMA = DATABASE()
+        AND TABLE_SCHEMA = DATABASE()
         """
         
-        result = await db.execute(text(missing_indexes_sql))
-        missing_indexes = result.fetchall()
+        fk_result = await db.execute(text(fk_query))
+        foreign_keys = fk_result.fetchall()
         
-        recommendations = []
-        for row in missing_indexes:
-            recommendations.append({
-                "table": row.tablename,
-                "column": row.attname,
-                "distinct_values": row.n_distinct,
-                "correlation": row.correlation,
-                "recommendation": f"CREATE INDEX idx_{row.tablename}_{row.attname} ON {row.tablename} ({row.attname});"
+        for fk in foreign_keys:
+            # 检查是否已有索引
+            index_query = """
+            SELECT COUNT(*) as index_count
+            FROM information_schema.STATISTICS 
+            WHERE TABLE_SCHEMA = DATABASE() 
+            AND TABLE_NAME = :table_name 
+            AND COLUMN_NAME = :column_name
+            """
+            
+            index_result = await db.execute(text(index_query), {
+                "table_name": fk.TABLE_NAME,
+                "column_name": fk.COLUMN_NAME
             })
+            index_count = index_result.scalar()
+            
+            if index_count == 0:
+                recommendations.append({
+                    "type": "missing_foreign_key_index",
+                    "table": fk.TABLE_NAME,
+                    "column": fk.COLUMN_NAME,
+                    "suggestion": f"CREATE INDEX idx_{fk.TABLE_NAME}_{fk.COLUMN_NAME} ON {fk.TABLE_NAME}({fk.COLUMN_NAME})",
+                    "reason": "Foreign key without index can cause slow JOINs"
+                })
         
         return recommendations
-        
     except Exception as e:
         logger.error(f"Failed to get index recommendations: {str(e)}")
-        return []
-
-class QueryOptimizer:
-    """查询优化器"""
-    
-    @staticmethod
-    def optimize_pagination_query(base_query: str, page: int, size: int) -> str:
-        """优化分页查询"""
-        offset = (page - 1) * size
-        
-        # 使用LIMIT和OFFSET进行分页
-        optimized_query = f"""
-            {base_query}
-            LIMIT {size} OFFSET {offset}
-        """
-        
-        return optimized_query
-    
-    @staticmethod
-    def add_query_hints(query: str, hints: List[str]) -> str:
-        """添加查询提示"""
-        if not hints:
-            return query
-        
-        hint_comment = f"/* {', '.join(hints)} */"
-        return f"{hint_comment}\n{query}"
-    
-    @staticmethod
-    def optimize_join_order(query: str, table_sizes: Dict[str, int]) -> str:
-        """优化JOIN顺序（简化实现）"""
-        # 这里可以实现更复杂的JOIN优化逻辑
-        # 简化版本：添加注释提示
-        if table_sizes:
-            sorted_tables = sorted(table_sizes.items(), key=lambda x: x[1])
-            hint = f"Join order suggestion: {' -> '.join([t[0] for t in sorted_tables])}"
-            return QueryOptimizer.add_query_hints(query, [hint])
-        
-        return query
+        return [{"error": str(e)}]

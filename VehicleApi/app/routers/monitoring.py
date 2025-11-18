@@ -7,11 +7,12 @@ from typing import Dict, List, Any
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...database import get_async_db
-from ...core.query_analyzer import query_analyzer, explain_query, analyze_table_stats, get_index_recommendations
-from ...core.response_wrapper import api_response
-from ...schemas.responses import SuccessResponse
-from ...auth import get_current_user
+from ..database import get_async_db
+from ..core.query_analyzer import query_analyzer, explain_query, analyze_table_stats, get_index_recommendations
+from ..core.response_wrapper import api_response
+from ..schemas.responses import SuccessResponse
+from ..core.auth.decorators import require_admin
+from ..models.user import User
 
 router = APIRouter(prefix="/monitoring")
 
@@ -19,14 +20,9 @@ router = APIRouter(prefix="/monitoring")
 @api_response("查询统计获取成功")
 async def get_query_statistics(
     request: Request,
-    current_user = Depends(get_current_user)
+    current_user: User = Depends(require_admin)
 ):
     """获取查询统计信息"""
-    # 只有管理员可以查看
-    if current_user.role != "admin":
-        from ..core.exceptions import PermissionException
-        raise PermissionException("只有管理员可以查看查询统计")
-    
     stats = query_analyzer.get_query_stats()
     return stats
 
@@ -35,13 +31,9 @@ async def get_query_statistics(
 async def get_slow_queries(
     request: Request,
     limit: int = 10,
-    current_user = Depends(get_current_user)
+    current_user: User = Depends(require_admin)
 ):
     """获取慢查询记录"""
-    if current_user.role != "admin":
-        from ..core.exceptions import PermissionException
-        raise PermissionException("只有管理员可以查看慢查询")
-    
     slow_queries = query_analyzer.get_slow_queries(limit)
     return slow_queries
 
@@ -51,13 +43,9 @@ async def explain_sql_query(
     request: Request,
     query_data: Dict[str, str],
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user: User = Depends(require_admin)
 ):
     """分析SQL查询执行计划"""
-    if current_user.role != "admin":
-        from ..core.exceptions import PermissionException
-        raise PermissionException("只有管理员可以执行查询分析")
-    
     query_sql = query_data.get("query", "")
     if not query_sql:
         from ..core.exceptions import ValidationException
@@ -72,13 +60,9 @@ async def get_table_statistics(
     request: Request,
     table_name: str,
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user: User = Depends(require_admin)
 ):
     """获取表统计信息"""
-    if current_user.role != "admin":
-        from ..core.exceptions import PermissionException
-        raise PermissionException("只有管理员可以查看表统计")
-    
     # 验证表名（安全检查）
     allowed_tables = [
         "vehicle_models", "users", "news", "second_hand_vehicles", 
@@ -97,13 +81,9 @@ async def get_table_statistics(
 async def get_index_suggestions(
     request: Request,
     db: AsyncSession = Depends(get_async_db),
-    current_user = Depends(get_current_user)
+    current_user: User = Depends(require_admin)
 ):
     """获取索引优化建议"""
-    if current_user.role != "admin":
-        from ..core.exceptions import PermissionException
-        raise PermissionException("只有管理员可以查看索引建议")
-    
     recommendations = await get_index_recommendations(db)
     return recommendations
 
@@ -111,13 +91,9 @@ async def get_index_suggestions(
 @api_response("查询统计已重置")
 async def reset_query_statistics(
     request: Request,
-    current_user = Depends(get_current_user)
+    current_user: User = Depends(require_admin)
 ):
     """重置查询统计信息"""
-    if current_user.role != "admin":
-        from ..core.exceptions import PermissionException
-        raise PermissionException("只有管理员可以重置统计")
-    
     query_analyzer.reset_stats()
     return None
 
@@ -125,13 +101,9 @@ async def reset_query_statistics(
 @api_response("性能摘要获取成功")
 async def get_performance_summary(
     request: Request,
-    current_user = Depends(get_current_user)
+    current_user: User = Depends(require_admin)
 ):
     """获取性能摘要"""
-    if current_user.role != "admin":
-        from ..core.exceptions import PermissionException
-        raise PermissionException("只有管理员可以查看性能摘要")
-    
     stats = query_analyzer.get_query_stats()
     slow_queries = query_analyzer.get_slow_queries(5)
     

@@ -35,8 +35,22 @@ async def get_users(
         is_active=is_active
     )
     
+    user_items = []
+    for user in users:
+        user_data = {
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "is_active": user.is_active,
+            "is_verified": user.is_verified,
+            "created_at": user.created_at,
+            "updated_at": user.updated_at,
+            "roles": [role.name for role in user.roles] if user.roles else []
+        }
+        user_items.append(user_data)
+    
     return {
-        "items": [UserResponse.model_validate(user).model_dump() for user in users],
+        "items": user_items,
         "total": total,
         "page": page,
         "size": size
@@ -55,7 +69,17 @@ async def get_user(
     if not user:
         raise HTTPException(status_code=404, detail="用户不存在")
     
-    return UserResponse.model_validate(user).model_dump()
+    user_data = {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "is_active": user.is_active,
+        "is_verified": user.is_verified,
+        "created_at": user.created_at,
+        "updated_at": user.updated_at,
+        "roles": [role.name for role in user.roles] if user.roles else []
+    }
+    return user_data
 
 @router.post("/", response_model=SuccessResponse[UserResponse])
 @api_response("创建用户成功")
@@ -67,7 +91,17 @@ async def create_user(
 ):
     """创建用户（需要权限）"""
     user = await service.create_user(user_data)
-    return UserResponse.model_validate(user).model_dump()
+    user_data = {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "is_active": user.is_active,
+        "is_verified": user.is_verified,
+        "created_at": user.created_at,
+        "updated_at": user.updated_at,
+        "roles": [role.name for role in user.roles] if user.roles else []
+    }
+    return user_data
 
 @router.put("/{user_id}", response_model=SuccessResponse[UserResponse])
 @api_response("更新用户成功")
@@ -83,7 +117,17 @@ async def update_user(
     if not user:
         raise HTTPException(status_code=404, detail="用户不存在")
     
-    return UserResponse.model_validate(user).model_dump()
+    user_response = {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "is_active": user.is_active,
+        "is_verified": user.is_verified,
+        "created_at": user.created_at,
+        "updated_at": user.updated_at,
+        "roles": [role.name for role in user.roles] if user.roles else []
+    }
+    return user_response
 
 @router.delete("/{user_id}", response_model=SuccessResponse[None])
 @api_response("删除用户成功")

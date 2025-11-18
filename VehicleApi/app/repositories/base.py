@@ -8,12 +8,13 @@ from sqlalchemy import select, and_, or_, func
 
 # 本地应用
 from ..database import Base
+from ..core.query_analyzer import QueryMonitorMixin
 
 T = TypeVar('T', bound=Base)
 CreateSchemaType = TypeVar('CreateSchemaType')
 UpdateSchemaType = TypeVar('UpdateSchemaType')
 
-class BaseRepository(Generic[T], ABC):
+class BaseRepository(Generic[T], QueryMonitorMixin, ABC):
     """基础仓储类"""
     
     def __init__(self, db: AsyncSession, model: Type[T]):
@@ -22,12 +23,14 @@ class BaseRepository(Generic[T], ABC):
     
     async def get_by_id(self, id: int) -> Optional[T]:
         """根据ID获取实体"""
-        result = await self.db.execute(select(self.model).where(self.model.id == id))
+        query = select(self.model).where(self.model.id == id)
+        result = await self.execute_with_monitoring(self.db, query, query_type=f"{self.model.__name__}_get_by_id")
         return result.scalar_one_or_none()
     
     async def get_all(self, skip: int = 0, limit: int = 100) -> List[T]:
         """获取所有实体"""
-        result = await self.db.execute(select(self.model).offset(skip).limit(limit))
+        query = select(self.model).offset(skip).limit(limit)
+        result = await self.execute_with_monitoring(self.db, query, query_type=f"{self.model.__name__}_get_all")
         return result.scalars().all()
     
     async def get_by_field(self, field_name: str, value: Any) -> Optional[T]:
@@ -102,7 +105,7 @@ class BaseRepository(Generic[T], ABC):
         query = select(func.count(self.model.id))
         if filters:
             query = self._apply_filters(query, filters)
-        result = await self.db.execute(query)
+        result = await self.execute_with_monitoring(self.db, query, query_type=f"{self.model.__name__}_count")
         return result.scalar()
     
     async def exists(self, id: int) -> bool:

@@ -10,8 +10,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 # 本地应用
 from .middleware import AuthMiddleware, SessionCleanupMiddleware, RateLimitMiddleware
+from .core.performance_monitor import PerformanceMonitorMiddleware
 
-from .routers import health
+from .routers import health, monitoring
 from .routers.v1 import v1_router
 from .core.routes import get_route_summary
 
@@ -28,20 +29,23 @@ app = FastAPI(
 )
 
 # 添加中间件
-# 1. 速率限制中间件
+# 1. 性能监控中间件
+app.add_middleware(PerformanceMonitorMiddleware, slow_request_threshold=1.0)
+
+# 2. 速率限制中间件
 app.add_middleware(RateLimitMiddleware, requests_per_minute=120)
 
-# 2. 认证中间件
+# 3. 认证中间件
 # app.add_middleware(AuthMiddleware, excluded_paths=[
 #     "/docs", "/redoc", "/openapi.json", "/", "/health", "/api/health", "/api/routes",
 #     "/api/auth/login", "/api/auth/register", "/api/auth/refresh", "/api/auth/validate-password",
 #     "/static", "/favicon.ico"
 # ])
 
-# 3. 会话清理中间件
+# 4. 会话清理中间件
 app.add_middleware(SessionCleanupMiddleware, cleanup_interval=3600)
 
-# 4. CORS中间件
+# 5. CORS中间件
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -55,7 +59,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 5. 请求ID中间件
+# 6. 请求ID中间件
 @app.middleware("http")
 async def add_request_id(request: Request, call_next):
     request_id = str(uuid.uuid4())
@@ -65,7 +69,8 @@ async def add_request_id(request: Request, call_next):
     return response
 
 # 注册路由
-app.include_router(health.router, tags=["健康检查"])
+app.include_router(health.router, prefix="/api", tags=["健康检查"])
+app.include_router(monitoring.router, prefix="/api", tags=["系统监控"])
 
 # 版本化API路由
 app.include_router(v1_router)
