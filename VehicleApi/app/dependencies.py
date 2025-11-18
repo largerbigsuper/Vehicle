@@ -6,6 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 # 本地应用
 from .database import get_async_db
+from .core.cache import get_redis
+from .core.health import HealthChecker
 from .services.auth import AuthService
 from .services.maintenance_guide import MaintenanceGuideService
 from .services.modification_knowledge import ModificationKnowledgeService
@@ -55,3 +57,11 @@ def get_maintenance_guide_service(db: AsyncSession = Depends(get_async_db)) -> M
 def get_modification_knowledge_service(db: AsyncSession = Depends(get_async_db)) -> ModificationKnowledgeService:
     """获取改装知识服务实例"""
     return ModificationKnowledgeService(db)
+
+# 健康检查服务
+async def get_health_checker(
+    db: AsyncSession = Depends(get_async_db)
+) -> HealthChecker:
+    """获取健康检查器实例"""
+    redis_client = await get_redis()
+    return HealthChecker(db, redis_client)

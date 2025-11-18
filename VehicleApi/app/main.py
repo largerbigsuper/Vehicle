@@ -21,7 +21,8 @@ from .routers import (
     second_hand, 
     maintenance, 
     modification, 
-    monitoring
+    monitoring,
+    health
 )
 from .core.routes import get_route_summary
 
@@ -85,6 +86,7 @@ app.include_router(second_hand.router, prefix="/api", tags=["二手车交易"])
 app.include_router(maintenance.router, prefix="/api", tags=["维护指南"])
 app.include_router(modification.router, prefix="/api", tags=["改装知识"])
 app.include_router(monitoring.router, prefix="/api", tags=["系统监控"])
+app.include_router(health.router, tags=["健康检查"])
 
 @app.get("/")
 async def read_root():
@@ -96,24 +98,7 @@ async def read_root():
         "status": "running"
     }
 
-@app.get("/health")
-async def health_check():
-    """健康检查"""
-    from .core.health_check import check_database, check_redis
-    
-    db_status = await check_database()
-    redis_status = await check_redis()
-    
-    overall_status = "healthy" if db_status and redis_status else "unhealthy"
-    
-    return {
-        "status": overall_status,
-        "timestamp": datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-        "services": {
-            "database": "ok" if db_status else "error",
-            "redis": "ok" if redis_status else "error"
-        }
-    }
+# 健康检查已移至 /health 路由
 
 @app.get("/api/health")
 async def api_health_check():
