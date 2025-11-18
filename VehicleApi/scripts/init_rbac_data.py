@@ -7,14 +7,50 @@ import asyncio
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, delete, text
 from sqlalchemy.orm import selectinload
 from app.database import get_async_db
 from app.models import Role, Permission, User
 from app.core.auth.jwt_handler import jwt_handler
 
-async def init_permissions(db: AsyncSession):
+async def clean_all_rbac_data(db):
+    """清理所有RBAC数据（禁用外键约束）"""
+    # 禁用外键约束检查
+    await db.execute(text("SET FOREIGN_KEY_CHECKS = 0"))
+    
+    try:
+        # 删除所有RBAC数据
+        result = await db.execute(select(User))
+        existing_users = result.scalars().all()
+        if existing_users:
+            print(f"发现 {len(existing_users)} 个已存在用户，先删除...")
+            await db.execute(delete(User))
+            print("已删除所有现有用户数据")
+        
+        result = await db.execute(select(Role))
+        existing_roles = result.scalars().all()
+        if existing_roles:
+            print(f"发现 {len(existing_roles)} 个已存在角色，先删除...")
+            await db.execute(delete(Role))
+            print("已删除所有现有角色数据")
+        
+        result = await db.execute(select(Permission))
+        existing_permissions = result.scalars().all()
+        if existing_permissions:
+            print(f"发现 {len(existing_permissions)} 个已存在权限，先删除...")
+            await db.execute(delete(Permission))
+            print("已删除所有现有权限数据")
+        
+        await db.commit()
+        
+    finally:
+        # 恢复外键约束检查
+        await db.execute(text("SET FOREIGN_KEY_CHECKS = 1"))
+        await db.commit()
+
+async def init_permissions(db):
     """初始化权限数据"""
+    print("开始创建新的权限数据...")
     permissions_data = [
         # 用户管理权限
         {"code": "user:read", "name": "查看用户", "resource": "user", "action": "read"},
@@ -62,20 +98,55 @@ async def init_permissions(db: AsyncSession):
         {"code": "permission:create", "name": "创建权限", "resource": "permission", "action": "create"},
         {"code": "permission:update", "name": "更新权限", "resource": "permission", "action": "update"},
         {"code": "permission:delete", "name": "删除权限", "resource": "permission", "action": "delete"},
+        
+        # 品牌管理权限
+        {"code": "brand:read", "name": "查看品牌", "resource": "brand", "action": "read"},
+        {"code": "brand:create", "name": "创建品牌", "resource": "brand", "action": "create"},
+        {"code": "brand:update", "name": "更新品牌", "resource": "brand", "action": "update"},
+        {"code": "brand:delete", "name": "删除品牌", "resource": "brand", "action": "delete"},
+        {"code": "brand:manage", "name": "管理品牌", "resource": "brand", "action": "manage"},
+        
+        # 新闻管理权限
+        {"code": "news:read", "name": "查看新闻", "resource": "news", "action": "read"},
+        {"code": "news:create", "name": "创建新闻", "resource": "news", "action": "create"},
+        {"code": "news:update", "name": "更新新闻", "resource": "news", "action": "update"},
+        {"code": "news:delete", "name": "删除新闻", "resource": "news", "action": "delete"},
+        {"code": "news:manage", "name": "管理新闻", "resource": "news", "action": "manage"},
+        
+        # 维护指南权限
+        {"code": "maintenance:read", "name": "查看维护指南", "resource": "maintenance", "action": "read"},
+        {"code": "maintenance:create", "name": "创建维护指南", "resource": "maintenance", "action": "create"},
+        {"code": "maintenance:update", "name": "更新维护指南", "resource": "maintenance", "action": "update"},
+        {"code": "maintenance:delete", "name": "删除维护指南", "resource": "maintenance", "action": "delete"},
+        {"code": "maintenance:manage", "name": "管理维护指南", "resource": "maintenance", "action": "manage"},
+        
+        # 改装知识权限
+        {"code": "modification:read", "name": "查看改装知识", "resource": "modification", "action": "read"},
+        {"code": "modification:create", "name": "创建改装知识", "resource": "modification", "action": "create"},
+        {"code": "modification:update", "name": "更新改装知识", "resource": "modification", "action": "update"},
+        {"code": "modification:delete", "name": "删除改装知识", "resource": "modification", "action": "delete"},
+        {"code": "modification:manage", "name": "管理改装知识", "resource": "modification", "action": "manage"},
+        
+        # 对比记录权限
+        {"code": "comparison:read", "name": "查看对比记录", "resource": "comparison", "action": "read"},
+        {"code": "comparison:create", "name": "创建对比记录", "resource": "comparison", "action": "create"},
+        {"code": "comparison:delete", "name": "删除对比记录", "resource": "comparison", "action": "delete"},
+        
+        # 监控权限
+        {"code": "monitoring:read", "name": "查看监控数据", "resource": "monitoring", "action": "read"},
+        {"code": "monitoring:manage", "name": "管理监控系统", "resource": "monitoring", "action": "manage"}
     ]
     
-    for perm_data in permissions_data:
-        result = await db.execute(select(Permission).where(Permission.code == perm_data["code"]))
-        existing = result.scalar_one_or_none()
-        if not existing:
-            permission = Permission(**perm_data)
-            db.add(permission)
+    # 批量创建权限
+    permissions = [Permission(**perm_data) for perm_data in permissions_data]
+    db.add_all(permissions)
     
     await db.commit()
     print(f"初始化了 {len(permissions_data)} 个权限")
 
-async def init_roles(db: AsyncSession):
+async def init_roles(db):
     """初始化角色数据"""
+    print("开始创建新的角色数据...")
     roles_data = [
         {
             "name": "superuser",
@@ -94,6 +165,12 @@ async def init_roles(db: AsyncSession):
                 "vehicle:read", "vehicle:create", "vehicle:update", "vehicle:delete", "vehicle:manage",
                 "secondhand:read", "secondhand:manage",
                 "article:read", "article:create", "article:update", "article:delete", "article:manage",
+                "brand:read", "brand:create", "brand:update", "brand:delete", "brand:manage",
+                "news:read", "news:create", "news:update", "news:delete", "news:manage",
+                "maintenance:read", "maintenance:create", "maintenance:update", "maintenance:delete", "maintenance:manage",
+                "modification:read", "modification:create", "modification:update", "modification:delete", "modification:manage",
+                "comparison:read", "comparison:create", "comparison:delete",
+                "monitoring:read", "monitoring:manage",
                 "system:read", "system:monitor",
                 "role:read", "role:assign"
             ]
@@ -106,7 +183,12 @@ async def init_roles(db: AsyncSession):
             "permissions": [
                 "vehicle:read", "vehicle:create", "vehicle:update",
                 "secondhand:read", "secondhand:create", "secondhand:update",
-                "article:read", "article:create", "article:update"
+                "article:read", "article:create", "article:update",
+                "brand:read",
+                "news:read", "news:create", "news:update",
+                "maintenance:read", "maintenance:create", "maintenance:update",
+                "modification:read", "modification:create", "modification:update",
+                "comparison:read", "comparison:create"
             ]
         },
         {
@@ -117,7 +199,12 @@ async def init_roles(db: AsyncSession):
             "permissions": [
                 "vehicle:read",
                 "secondhand:read", "secondhand:create", "secondhand:update",
-                "article:read"
+                "article:read",
+                "brand:read",
+                "news:read",
+                "maintenance:read",
+                "modification:read",
+                "comparison:read", "comparison:create"
             ]
         }
     ]
@@ -127,37 +214,36 @@ async def init_roles(db: AsyncSession):
     all_permissions = list(result.scalars().all())
     permission_map = {perm.code: perm for perm in all_permissions}
     
+    # 批量创建角色
     for role_data in roles_data:
-        result = await db.execute(select(Role).where(Role.name == role_data["name"]))
-        existing = result.scalar_one_or_none()
-        if not existing:
-            # 创建角色
-            role = Role(
-                name=role_data["name"],
-                display_name=role_data["display_name"],
-                description=role_data["description"],
-                is_system=role_data["is_system"]
-            )
-            
-            # 分配权限
-            if role_data["name"] == "superuser":
-                # 超级管理员拥有所有权限
-                role.permissions = all_permissions
-            else:
-                # 其他角色按配置分配权限
-                role_permissions = []
-                for perm_code in role_data["permissions"]:
-                    if perm_code in permission_map:
-                        role_permissions.append(permission_map[perm_code])
-                role.permissions = role_permissions
-            
-            db.add(role)
+        # 创建角色
+        role = Role(
+            name=role_data["name"],
+            display_name=role_data["display_name"],
+            description=role_data["description"],
+            is_system=role_data["is_system"]
+        )
+        
+        # 分配权限
+        if role_data["name"] == "superuser":
+            # 超级管理员拥有所有权限
+            role.permissions = all_permissions
+        else:
+            # 其他角色按配置分配权限
+            role_permissions = []
+            for perm_code in role_data["permissions"]:
+                if perm_code in permission_map:
+                    role_permissions.append(permission_map[perm_code])
+            role.permissions = role_permissions
+        
+        db.add(role)
     
     await db.commit()
     print(f"初始化了 {len(roles_data)} 个角色")
 
-async def init_users_for_roles(db: AsyncSession):
+async def init_users_for_roles(db):
     """为每个角色创建测试用户"""
+    print("开始创建新的用户数据...")
     users_data = [
         {
             "username": "superuser",
@@ -190,14 +276,8 @@ async def init_users_for_roles(db: AsyncSession):
     roles = list(result.scalars().all())
     role_map = {role.name: role for role in roles}
     
+    # 批量创建用户
     for user_data in users_data:
-        # 检查用户是否已存在
-        result = await db.execute(select(User).where(User.username == user_data["username"]))
-        existing_user = result.scalar_one_or_none()
-        if existing_user:
-            print(f"用户 {user_data['username']} 已存在")
-            continue
-        
         # 创建用户
         hashed_password = jwt_handler.get_password_hash(user_data["password"])
         user = User(
@@ -216,7 +296,7 @@ async def init_users_for_roles(db: AsyncSession):
         print(f"创建用户: {user_data['username']} / {user_data['password']} (角色: {user_data['role']})")
     
     await db.commit()
-    print(f"初始化了 {len(users_data)} 个测试用户")
+    print(f"成功创建 {len(users_data)} 个测试用户")
 
 async def init_rbac_data():
     """主函数"""
@@ -224,6 +304,9 @@ async def init_rbac_data():
     
     async for db in get_async_db():
         try:
+            # 先清理所有现有数据
+            await clean_all_rbac_data(db)
+            
             # 初始化权限
             await init_permissions(db)
             
@@ -239,6 +322,7 @@ async def init_rbac_data():
             print("管理员: admin / admin123456") 
             print("编辑员: editor / editor123456")
             print("普通用户: testuser / user123456")
+            print("\n注意: 脚本结束后可能出现连接清理警告，这是正常现象，不影响数据初始化结果。")
             
         except Exception as e:
             print(f"初始化失败: {str(e)}")

@@ -9,7 +9,7 @@ from datetime import datetime
 # 添加项目根目录到Python路径
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from app.database import get_async_db
 from app.models.brand import Brand
 
@@ -152,19 +152,25 @@ BRAND_DATA = [
     }
 ]
 
+async def clean_brand_data(db):
+    """清理品牌数据"""
+    result = await db.execute(select(Brand))
+    existing_brands = result.scalars().all()
+    
+    if existing_brands:
+        print(f"发现 {len(existing_brands)} 个已存在品牌，先删除...")
+        await db.execute(delete(Brand))
+        await db.commit()
+        print("已删除所有现有品牌数据")
+
 async def init_brand_data():
     """初始化品牌数据"""
     print("开始初始化品牌数据...")
     
     async for db in get_async_db():
         try:
-            # 检查是否已有数据
-            result = await db.execute(select(Brand))
-            existing_brands = result.scalars().all()
-            
-            if existing_brands:
-                print(f"数据库中已存在 {len(existing_brands)} 个品牌，跳过初始化")
-                return
+            await clean_brand_data(db)
+            print("开始创建新的品牌数据...")
             
             # 创建品牌数据
             brands = []
@@ -200,4 +206,11 @@ async def init_brand_data():
             break
 
 if __name__ == "__main__":
-    asyncio.run(init_brand_data())
+    import sys
+    if sys.platform == 'win32':
+        asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
+    
+    try:
+        asyncio.run(init_brand_data())
+    except KeyboardInterrupt:
+        pass
