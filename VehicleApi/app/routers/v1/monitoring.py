@@ -7,11 +7,11 @@ from typing import Dict, List, Any
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..database import get_async_db
-from ..core.query_analyzer import query_analyzer, explain_query, analyze_table_stats, get_index_recommendations
-from ..core.response_wrapper import api_response
-from ..schemas.responses import SuccessResponse
-from ..auth import get_current_user
+from ...database import get_async_db
+from ...core.query_analyzer import query_analyzer, explain_query, analyze_table_stats, get_index_recommendations
+from ...core.response_wrapper import api_response
+from ...schemas.responses import SuccessResponse
+from ...auth import get_current_user
 
 router = APIRouter(prefix="/monitoring")
 

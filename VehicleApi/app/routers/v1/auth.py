@@ -5,19 +5,19 @@ from typing import List
 from fastapi import APIRouter, Depends, Request
 
 # 本地应用
-from ..models.user import User
-from ..services.auth import AuthService
-from ..core.auth.decorators import get_current_active_user, require_permission
-from ..core.auth.validators import RegisterRequest, LoginRequest, ChangePasswordRequest
-from ..core.response_wrapper import api_response
-from ..dependencies import get_auth_service
-from ..schemas.auth import (
+from ...models.user import User
+from ...services.auth import AuthService
+from ...core.auth.decorators import get_current_active_user, require_permission
+from ...core.auth.validators import RegisterRequest, LoginRequest, ChangePasswordRequest
+from ...core.response_wrapper import api_response
+from ...dependencies import get_auth_service
+from ...schemas.auth import (
     LoginResponse, RefreshTokenRequest, UserSessionResponse, 
     LoginLogResponse, UserPermissionsResponse, PasswordStrengthResponse,
     PasswordValidationRequest, TokenResponse, UserInfo
 )
-from ..schemas.responses import SuccessResponse, CountResponse
-from ..schemas.user import UserResponse
+from ...schemas.responses import SuccessResponse, CountResponse
+from ...schemas.user import UserResponse
 
 router = APIRouter(prefix="/auth")
 

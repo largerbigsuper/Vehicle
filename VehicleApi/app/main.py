@@ -11,19 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 # 本地应用
 from .middleware import AuthMiddleware, SessionCleanupMiddleware, RateLimitMiddleware
 
-from .routers import (
-    auth,
-    user,
-    vehicles,
-    roles,
-    permissions,
-    news, 
-    second_hand, 
-    maintenance, 
-    modification, 
-    monitoring,
-    health
-)
+from .routers import health
+from .routers.v1 import v1_router
 from .core.routes import get_route_summary
 
 # 基础配置
@@ -76,17 +65,10 @@ async def add_request_id(request: Request, call_next):
     return response
 
 # 注册路由
-app.include_router(auth.router, prefix="/api", tags=["认证授权"])
-app.include_router(user.router, prefix="/api", tags=["用户管理"])
-app.include_router(roles.router, prefix="/api", tags=["角色管理"])
-app.include_router(permissions.router, prefix="/api", tags=["权限管理"])
-app.include_router(vehicles.router, prefix="/api", tags=["车辆管理"])
-app.include_router(news.router, prefix="/api", tags=["新闻资讯"])
-app.include_router(second_hand.router, prefix="/api", tags=["二手车交易"])
-app.include_router(maintenance.router, prefix="/api", tags=["维护指南"])
-app.include_router(modification.router, prefix="/api", tags=["改装知识"])
-app.include_router(monitoring.router, prefix="/api", tags=["系统监控"])
 app.include_router(health.router, tags=["健康检查"])
+
+# 版本化API路由
+app.include_router(v1_router)
 
 @app.get("/")
 async def read_root():
@@ -124,3 +106,9 @@ async def get_api_routes():
         "routes": get_route_summary(),
         "timestamp": datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     }
+
+@app.get("/api/version")
+async def get_version_info():
+    """获取API版本信息"""
+    from .core.versioning import version_info
+    return version_info()

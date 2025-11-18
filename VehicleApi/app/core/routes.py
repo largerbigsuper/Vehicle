@@ -114,7 +114,7 @@ def get_route_summary():
     summary = {}
     for module_name, routes in route_registry.get_all_routes().items():
         summary[module_name] = {
-            "prefix": f"/api/{module_name.replace('_', '-')}",
+            "prefix": f"/api/v1/{module_name.replace('_', '-')}",
             "total_routes": len(routes),
             "auth_required_routes": len([r for r in routes if r.auth_required]),
             "public_routes": len([r for r in routes if not r.auth_required]),

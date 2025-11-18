@@ -5,11 +5,11 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query, Request, HTTPException
 
 # 本地应用
-from ..core.auth.decorators import require_admin
-from ..core.response_wrapper import api_response, paginated_api_response
-from ..dependencies import get_news_service
-from ..schemas.news import NewsCreate, NewsResponse
-from ..schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.auth.decorators import require_admin
+from ...core.response_wrapper import api_response, paginated_api_response
+from ...dependencies import get_news_service
+from ...schemas.news import NewsCreate, NewsResponse
+from ...schemas.responses import SuccessResponse, PaginatedResponse
 
 router = APIRouter(prefix="/news")
 
