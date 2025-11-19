@@ -5,12 +5,18 @@ import { Link, useNavigate } from 'react-router-dom';
 import styles from './styles.module.css';
 
 interface UserProfile {
+  id: number;
   username: string;
+  nickname: string;
+  avatar: string;
   email: string;
   phone: string;
-  location: string;
-  registrationDate: string;
-  avatar: string;
+  is_active: boolean;
+  is_verified: boolean;
+  created_at: string;
+  updated_at: string;
+  last_login_date: string;
+  roles: string[];
 }
 
 interface Post {
@@ -48,15 +54,89 @@ const UserCenter: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [globalSearchValue, setGlobalSearchValue] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState(false);
 
-  const [userProfile, setUserProfile] = useState<UserProfile>({
-    username: '张小明',
-    email: 'zhangxiaoming@email.com',
-    phone: '138****5678',
-    location: '北京市朝阳区',
-    registrationDate: '2024年1月15日',
-    avatar: 'https://s.coze.cn/image/Xs8C8x0ZjC4/'
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [editForm, setEditForm] = useState({
+    nickname: '',
+    avatar: '',
+    email: '',
+    phone: ''
   });
+
+  // API调用函数
+  const fetchUserProfile = async () => {
+    try {
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        navigate('/login');
+        return;
+      }
+
+      const response = await fetch('http://localhost:8000/api/v1/users/me', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        setUserProfile(result.data);
+        setEditForm({
+          nickname: result.data.nickname || '',
+          avatar: result.data.avatar || '',
+          email: result.data.email || '',
+          phone: result.data.phone || ''
+        });
+      } else if (response.status === 401) {
+        localStorage.removeItem('access_token');
+        navigate('/login');
+      } else {
+        console.error('获取用户信息失败');
+      }
+    } catch (error) {
+      console.error('获取用户信息错误:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateUserProfile = async (profileData: any) => {
+    try {
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        navigate('/login');
+        return;
+      }
+
+      const response = await fetch('http://localhost:8000/api/v1/users/me', {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(profileData)
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        setUserProfile(result.data);
+        return true;
+      } else if (response.status === 401) {
+        localStorage.removeItem('access_token');
+        navigate('/login');
+      } else {
+        const error = await response.json();
+        alert(error.detail || '更新失败');
+      }
+    } catch (error) {
+      console.error('更新用户信息错误:', error);
+      alert('更新失败，请重试');
+    }
+    return false;
+  };
 
   const [posts, setPosts] = useState<Post[]>([
     {
@@ -151,6 +231,7 @@ const UserCenter: React.FC = () => {
   useEffect(() => {
     const originalTitle = document.title;
     document.title = '个人中心 - 懂摩帝';
+    fetchUserProfile();
     return () => { document.title = originalTitle; };
   }, []);
 
@@ -200,10 +281,24 @@ const UserCenter: React.FC = () => {
     setIsEditModalVisible(false);
   };
 
-  const handleEditProfileSubmit = (e: React.FormEvent) => {
+  const handleEditProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('保存个人资料');
-    setIsEditModalVisible(false);
+    setUpdating(true);
+    
+    const success = await updateUserProfile(editForm);
+    if (success) {
+      setIsEditModalVisible(false);
+      alert('个人信息更新成功');
+    }
+    
+    setUpdating(false);
+  };
+
+  const handleEditFormChange = (field: string, value: string) => {
+    setEditForm(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
 
   const handleEditPost = (postId: string) => {
@@ -320,12 +415,12 @@ const UserCenter: React.FC = () => {
             <div id="user-menu" className="relative">
               <button id="user-avatar" className="flex items-center space-x-2 p-1 rounded-lg hover:bg-gray-100">
                 <img 
-                  src={userProfile.avatar}
+                  src="https://s.coze.cn/image/wVLGyCvUepg/"
                   alt="用户头像" 
                   className="w-8 h-8 rounded-full" 
                   data-category="人物"
                 />
-                <span className="hidden md:block text-sm text-text-primary">{userProfile.username}</span>
+                <span className="hidden md:block text-sm text-text-primary">{userProfile?.username || '用户'}</span>
                 <i className="fas fa-chevron-down text-xs text-text-secondary"></i>
               </button>
             </div>
@@ -411,7 +506,7 @@ const UserCenter: React.FC = () => {
             <div className="flex items-center space-x-6">
               <div id="avatar-container" className="relative">
                 <img 
-                  src="https://s.coze.cn/image/wVLGyCvUepg/"
+                  src={userProfile?.avatar || "https://s.coze.cn/image/wVLGyCvUepg/"}
                   alt="用户头像" 
                   className="w-24 h-24 rounded-full object-cover border-4 border-border-light" 
                   data-category="人物"
@@ -421,25 +516,45 @@ const UserCenter: React.FC = () => {
                 </button>
               </div>
               <div id="profile-info" className="flex-1">
-                <h2 className="text-2xl font-bold text-text-primary mb-2">{userProfile.username}</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="flex items-center space-x-2">
-                    <i className="fas fa-envelope text-text-secondary"></i>
-                    <span className="text-text-secondary">{userProfile.email}</span>
+                {loading ? (
+                  <div className="animate-pulse">
+                    <div className="h-8 bg-gray-200 rounded mb-4 w-48"></div>
+                    <div className="space-y-3">
+                      <div className="h-4 bg-gray-200 rounded w-64"></div>
+                      <div className="h-4 bg-gray-200 rounded w-56"></div>
+                      <div className="h-4 bg-gray-200 rounded w-72"></div>
+                    </div>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <i className="fas fa-phone text-text-secondary"></i>
-                    <span className="text-text-secondary">{userProfile.phone}</span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <i className="fas fa-calendar text-text-secondary"></i>
-                    <span className="text-text-secondary">注册时间：{userProfile.registrationDate}</span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <i className="fas fa-map-marker-alt text-text-secondary"></i>
-                    <span className="text-text-secondary">{userProfile.location}</span>
-                  </div>
-                </div>
+                ) : userProfile ? (
+                  <>
+                    <h2 className="text-2xl font-bold text-text-primary mb-2">{userProfile.nickname || userProfile.username}</h2>
+                    {userProfile.nickname && (
+                      <p className="text-text-secondary mb-2">@{userProfile.username}</p>
+                    )}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="flex items-center space-x-2">
+                        <i className="fas fa-envelope text-text-secondary"></i>
+                        <span className="text-text-secondary">{userProfile.email || '未设置'}</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <i className="fas fa-phone text-text-secondary"></i>
+                        <span className="text-text-secondary">{userProfile.phone || '未设置'}</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <i className="fas fa-calendar text-text-secondary"></i>
+                        <span className="text-text-secondary">注册时间：{new Date(userProfile.created_at).toLocaleDateString('zh-CN')}</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <i className="fas fa-shield-alt text-text-secondary"></i>
+                        <span className={`text-sm px-2 py-1 rounded ${userProfile.is_verified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                          {userProfile.is_verified ? '已验证' : '未验证'}
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-center text-gray-500">加载失败</div>
+                )}
               </div>
               <div id="profile-stats" className="text-center">
                 <div className="grid grid-cols-3 gap-4">
@@ -666,12 +781,14 @@ const UserCenter: React.FC = () => {
                 <form id="edit-profile-form" className="space-y-6" onSubmit={handleEditProfileSubmit}>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <label htmlFor="edit-username" className="block text-sm font-medium text-text-primary">用户名</label>
+                      <label htmlFor="edit-nickname" className="block text-sm font-medium text-text-primary">昵称</label>
                       <input 
                         type="text" 
-                        id="edit-username" 
-                        name="username" 
-                        defaultValue={userProfile.username}
+                        id="edit-nickname" 
+                        name="nickname" 
+                        value={editForm.nickname}
+                        onChange={(e) => handleEditFormChange('nickname', e.target.value)}
+                        placeholder="设置一个好听的昵称"
                         className="w-full px-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                       />
                     </div>
@@ -681,7 +798,8 @@ const UserCenter: React.FC = () => {
                         type="tel" 
                         id="edit-phone" 
                         name="phone" 
-                        defaultValue={userProfile.phone}
+                        value={editForm.phone}
+                        onChange={(e) => handleEditFormChange('phone', e.target.value)}
                         className="w-full px-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                       />
                     </div>
@@ -691,20 +809,35 @@ const UserCenter: React.FC = () => {
                         type="email" 
                         id="edit-email" 
                         name="email" 
-                        defaultValue={userProfile.email}
+                        value={editForm.email}
+                        onChange={(e) => handleEditFormChange('email', e.target.value)}
                         className="w-full px-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                       />
                     </div>
-                    <div className="space-y-2">
-                      <label htmlFor="edit-location" className="block text-sm font-medium text-text-primary">所在地区</label>
-                      <input 
-                        type="text" 
-                        id="edit-location" 
-                        name="location" 
-                        defaultValue={userProfile.location}
-                        className="w-full px-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                      />
-                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="edit-avatar" className="block text-sm font-medium text-text-primary">头像URL</label>
+                    <input 
+                      type="url" 
+                      id="edit-avatar" 
+                      name="avatar" 
+                      value={editForm.avatar}
+                      onChange={(e) => handleEditFormChange('avatar', e.target.value)}
+                      placeholder="输入头像图片链接"
+                      className="w-full px-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                    />
+                    {editForm.avatar && (
+                      <div className="mt-2">
+                        <img 
+                          src={editForm.avatar} 
+                          alt="头像预览" 
+                          className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                   <div className="flex justify-end space-x-4 pt-4">
                     <button 
@@ -717,9 +850,17 @@ const UserCenter: React.FC = () => {
                     </button>
                     <button 
                       type="submit" 
-                      className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-secondary transition-colors"
+                      disabled={updating}
+                      className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-secondary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      保存更改
+                      {updating ? (
+                        <>
+                          <i className="fas fa-spinner fa-spin mr-2"></i>
+                          保存中...
+                        </>
+                      ) : (
+                        '保存更改'
+                      )}
                     </button>
                   </div>
                 </form>

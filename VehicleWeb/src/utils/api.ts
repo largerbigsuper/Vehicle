@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:8000/api';
+const API_BASE_URL = 'http://localhost:8000/api/v1';
 
 interface ApiResponse<T = any> {
   success: boolean;
@@ -27,7 +27,7 @@ class ApiClient {
   private async handleResponse<T>(response: Response): Promise<ApiResponse<T>> {
     const data = await response.json();
     
-    if (!response.ok) {
+    if (!response.ok || !data.success) {
       throw new Error(data.message || `HTTP error! status: ${response.status}`);
     }
     
@@ -65,6 +65,12 @@ export const authApi = {
   
   getCurrentUser: () =>
     apiClient.get('/auth/me'),
+  
+  refreshToken: (refreshToken: string) =>
+    apiClient.post('/auth/refresh', { refresh_token: refreshToken }),
+  
+  logout: () =>
+    apiClient.post('/auth/logout', {}),
 };
 
 export default apiClient;

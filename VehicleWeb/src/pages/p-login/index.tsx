@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { authApi } from '../../utils/api';
+import styles from './styles.module.css';
 
 interface LoginForm {
   username: string;
@@ -13,7 +16,7 @@ interface RegisterForm {
   confirmPassword: string;
 }
 
-const API_BASE_URL = 'http://localhost:8000/api';
+
 
 const LoginPage: React.FC = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -33,35 +36,19 @@ const LoginPage: React.FC = () => {
     confirmPassword: ''
   });
 
+  const { login } = useAuth();
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setMessage('');
 
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(loginForm),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        localStorage.setItem('access_token', data.data.access_token);
-        localStorage.setItem('refresh_token', data.data.refresh_token);
-        localStorage.setItem('user_info', JSON.stringify(data.data.user_info));
-        
-        setMessage('登录成功！');
-        setTimeout(() => navigate('/home'), 1000);
-      } else {
-        setMessage(data.message || '登录失败');
-      }
-    } catch (error) {
-      setMessage('网络错误，请稍后重试');
-      console.error('Login error:', error);
+      await login(loginForm.username, loginForm.password);
+      setMessage('登录成功！');
+      setTimeout(() => navigate('/home'), 1000);
+    } catch (error: any) {
+      setMessage(error.message || '登录失败');
     } finally {
       setLoading(false);
     }
@@ -79,21 +66,13 @@ const LoginPage: React.FC = () => {
     }
 
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/register`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: registerForm.username,
-          email: registerForm.email,
-          password: registerForm.password,
-        }),
+      const response = await authApi.register({
+        username: registerForm.username,
+        email: registerForm.email,
+        password: registerForm.password,
       });
 
-      const data = await response.json();
-
-      if (data.success) {
+      if (response.success) {
         setMessage('注册成功！请登录');
         setIsLogin(true);
         setRegisterForm({
@@ -103,10 +82,10 @@ const LoginPage: React.FC = () => {
           confirmPassword: ''
         });
       } else {
-        setMessage(data.message || '注册失败');
+        setMessage(response.message || '注册失败');
       }
-    } catch (error) {
-      setMessage('网络错误，请稍后重试');
+    } catch (error: any) {
+      setMessage(error.message || '网络错误，请稍后重试');
       console.error('Register error:', error);
     } finally {
       setLoading(false);
@@ -114,17 +93,17 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
+    <div className={styles.container}>
+      <div className={styles.formCard}>
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+          <h2 className={styles.title}>
             {isLogin ? '登录账户' : '注册账户'}
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
+          <p className={styles.subtitle}>
             {isLogin ? '还没有账户？' : '已有账户？'}
             <button
               type="button"
-              className="font-medium text-indigo-600 hover:text-indigo-500 ml-1"
+              className={styles.switchButton}
               onClick={() => {
                 setIsLogin(!isLogin);
                 setMessage('');
@@ -136,144 +115,136 @@ const LoginPage: React.FC = () => {
         </div>
 
         {message && (
-          <div className={`p-4 rounded-md ${
-            message.includes('成功') ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'
+          <div className={`${styles.message} ${
+            message.includes('成功') ? styles.messageSuccess : styles.messageError
           }`}>
             {message}
           </div>
         )}
 
         {isLogin ? (
-          <form className="mt-8 space-y-6" onSubmit={handleLogin}>
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="username" className="block text-sm font-medium text-gray-700">
-                  用户名
-                </label>
-                <input
-                  id="username"
-                  name="username"
-                  type="text"
-                  required
-                  className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                  placeholder="请输入用户名"
-                  value={loginForm.username}
-                  onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
-                />
-              </div>
-              <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                  密码
-                </label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  required
-                  className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                  placeholder="请输入密码"
-                  value={loginForm.password}
-                  onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                />
-              </div>
+          <form className={styles.form} onSubmit={handleLogin}>
+            <div className={styles.formGroup}>
+              <label htmlFor="username" className={styles.label}>
+                用户名
+              </label>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                required
+                className={styles.input}
+                placeholder="请输入用户名"
+                value={loginForm.username}
+                onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
+              />
+            </div>
+            <div className={styles.formGroup}>
+              <label htmlFor="password" className={styles.label}>
+                密码
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                className={styles.input}
+                placeholder="请输入密码"
+                value={loginForm.password}
+                onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+              />
             </div>
 
-            <div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
-              >
-                {loading ? '登录中...' : '登录'}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className={styles.submitButton}
+            >
+              {loading && <span className={styles.loading}></span>}
+              {loading ? '登录中...' : '登录'}
+            </button>
           </form>
         ) : (
-          <form className="mt-8 space-y-6" onSubmit={handleRegister}>
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="reg-username" className="block text-sm font-medium text-gray-700">
-                  用户名
-                </label>
-                <input
-                  id="reg-username"
-                  name="username"
-                  type="text"
-                  required
-                  className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                  placeholder="请输入用户名"
-                  value={registerForm.username}
-                  onChange={(e) => setRegisterForm({ ...registerForm, username: e.target.value })}
-                />
-              </div>
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                  邮箱
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                  placeholder="请输入邮箱"
-                  value={registerForm.email}
-                  onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
-                />
-              </div>
-              <div>
-                <label htmlFor="reg-password" className="block text-sm font-medium text-gray-700">
-                  密码
-                </label>
-                <input
-                  id="reg-password"
-                  name="password"
-                  type="password"
-                  required
-                  className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                  placeholder="请输入密码"
-                  value={registerForm.password}
-                  onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
-                />
-              </div>
-              <div>
-                <label htmlFor="confirm-password" className="block text-sm font-medium text-gray-700">
-                  确认密码
-                </label>
-                <input
-                  id="confirm-password"
-                  name="confirmPassword"
-                  type="password"
-                  required
-                  className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                  placeholder="请再次输入密码"
-                  value={registerForm.confirmPassword}
-                  onChange={(e) => setRegisterForm({ ...registerForm, confirmPassword: e.target.value })}
-                />
-              </div>
+          <form className={styles.form} onSubmit={handleRegister}>
+            <div className={styles.formGroup}>
+              <label htmlFor="reg-username" className={styles.label}>
+                用户名
+              </label>
+              <input
+                id="reg-username"
+                name="username"
+                type="text"
+                required
+                className={styles.input}
+                placeholder="请输入用户名"
+                value={registerForm.username}
+                onChange={(e) => setRegisterForm({ ...registerForm, username: e.target.value })}
+              />
+            </div>
+            <div className={styles.formGroup}>
+              <label htmlFor="email" className={styles.label}>
+                邮箱
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                className={styles.input}
+                placeholder="请输入邮箱"
+                value={registerForm.email}
+                onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
+              />
+            </div>
+            <div className={styles.formGroup}>
+              <label htmlFor="reg-password" className={styles.label}>
+                密码
+              </label>
+              <input
+                id="reg-password"
+                name="password"
+                type="password"
+                required
+                className={styles.input}
+                placeholder="请输入密码"
+                value={registerForm.password}
+                onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
+              />
+            </div>
+            <div className={styles.formGroup}>
+              <label htmlFor="confirm-password" className={styles.label}>
+                确认密码
+              </label>
+              <input
+                id="confirm-password"
+                name="confirmPassword"
+                type="password"
+                required
+                className={styles.input}
+                placeholder="请再次输入密码"
+                value={registerForm.confirmPassword}
+                onChange={(e) => setRegisterForm({ ...registerForm, confirmPassword: e.target.value })}
+              />
             </div>
 
-            <div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
-              >
-                {loading ? '注册中...' : '注册'}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className={styles.submitButton}
+            >
+              {loading && <span className={styles.loading}></span>}
+              {loading ? '注册中...' : '注册'}
+            </button>
           </form>
         )}
 
-        <div className="mt-6">
-          <button
-            type="button"
-            onClick={() => navigate('/home')}
-            className="w-full text-center text-sm text-gray-600 hover:text-gray-900"
-          >
-            返回首页
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/home')}
+          className={styles.backButton}
+        >
+          返回首页
+        </button>
       </div>
     </div>
   );
