@@ -7,6 +7,7 @@ import uuid
 # 第三方库
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 # 本地应用
 from .middleware import AuthMiddleware, SessionCleanupMiddleware, RateLimitMiddleware
@@ -81,6 +82,13 @@ app.include_router(v1_router)
 
 # 注册全局异常处理器
 register_exception_handlers(app)
+
+# 静态文件服务
+import os
+static_dir = "static"
+if not os.path.exists(static_dir):
+    os.makedirs(static_dir)
+app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 @app.get("/")
 async def read_root():
