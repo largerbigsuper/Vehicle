@@ -22,11 +22,9 @@ interface Model {
 
 const ComparePage: React.FC = () => {
   const navigate = useNavigate();
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [selectedModels, setSelectedModels] = useState<Model[]>([]);
   const [filteredModels, setFilteredModels] = useState<Model[]>([]);
   const [modelSearchKeyword, setModelSearchKeyword] = useState('');
-  const [globalSearchKeyword, setGlobalSearchKeyword] = useState('');
 
   // 模拟车型数据
   const allModels: Model[] = [
@@ -134,20 +132,7 @@ const ComparePage: React.FC = () => {
     setFilteredModels([...allModels]);
   }, []);
 
-  // 处理侧边栏切换
-  const handleSidebarToggle = () => {
-    setIsSidebarCollapsed(!isSidebarCollapsed);
-  };
 
-  // 处理全局搜索
-  const handleGlobalSearchKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      const keyword = globalSearchKeyword.trim();
-      if (keyword) {
-        navigate(`/search-result?q=${encodeURIComponent(keyword)}`);
-      }
-    }
-  };
 
   // 处理车型搜索
   const handleModelSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -344,144 +329,34 @@ const ComparePage: React.FC = () => {
   );
 
   return (
-    <div className={styles.pageWrapper}>
-      {/* 顶部导航栏 */}
-      <header className="fixed top-0 left-0 right-0 bg-white border-b border-border-light z-50 h-16">
-        <div className="flex items-center justify-between h-full px-4">
-          {/* 左侧：Logo和菜单切换 */}
-          <div className="flex items-center space-x-4">
-            <button 
-              onClick={handleSidebarToggle}
-              className="p-2 rounded-lg hover:bg-gray-100 lg:hidden"
-            >
-              <i className="fas fa-bars text-gray-600"></i>
-            </button>
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center">
-                <i className="fas fa-motorcycle text-white text-sm"></i>
-              </div>
-              <span className="text-xl font-bold text-text-primary">懂摩帝</span>
-            </div>
-          </div>
-          
-          {/* 中间：主导航菜单 */}
-          <nav className="hidden lg:flex items-center space-x-8">
-            <Link to="/home" className="text-text-secondary hover:text-primary py-1 transition-colors">首页</Link>
-            <Link to="/news" className="text-text-secondary hover:text-primary py-1 transition-colors">新车资讯</Link>
-            <Link to="/second-hand" className="text-text-secondary hover:text-primary py-1 transition-colors">二手车</Link>
-            <Link to="/modification" className="text-text-secondary hover:text-primary py-1 transition-colors">改装知识</Link>
-            <Link to="/compare" className="text-primary font-medium border-b-2 border-primary py-1">产品对比</Link>
-            <Link to="/maintenance" className="text-text-secondary hover:text-primary py-1 transition-colors">使用维护</Link>
-            <Link to="/database" className="text-text-secondary hover:text-primary py-1 transition-colors">车型数据库</Link>
-            <Link to="/brand" className="text-text-secondary hover:text-primary py-1 transition-colors">品牌管理</Link>
-          </nav>
-          
-          {/* 右侧：搜索、通知、用户 */}
-          <div className="flex items-center space-x-4">
-            <div className="relative hidden md:block">
-              <input 
-                type="text" 
-                placeholder="搜索车型、资讯..." 
-                value={globalSearchKeyword}
-                onChange={(e) => setGlobalSearchKeyword(e.target.value)}
-                onKeyPress={handleGlobalSearchKeyPress}
-                className="w-64 pl-10 pr-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-              />
-              <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-secondary"></i>
-            </div>
-            <button className="relative p-2 rounded-lg hover:bg-gray-100">
-              <i className="fas fa-bell text-gray-600"></i>
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-danger rounded-full"></span>
-            </button>
-            <div className="relative">
-              <button className="flex items-center space-x-2 p-1 rounded-lg hover:bg-gray-100">
-                <img 
-                  src="https://s.coze.cn/image/_4Itzs2k2m8/" 
-                  alt="用户头像" 
-                  className="w-8 h-8 rounded-full" 
-                  data-category="人物"
-                />
-                <span className="hidden md:block text-sm text-text-primary">张小明</span>
-                <i className="fas fa-chevron-down text-xs text-text-secondary"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* 左侧菜单 */}
-      <aside className={`fixed left-0 top-16 bottom-0 bg-white border-r border-border-light z-40 ${isSidebarCollapsed ? styles.sidebarCollapsed : styles.sidebarExpanded} transition-all duration-300`}>
-        <div className="p-4">
-          <nav className="space-y-2">
-            <Link to="/home" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-home w-5"></i>
-              <span className={isSidebarCollapsed ? 'hidden' : 'block'}>首页</span>
-            </Link>
-            <Link to="/news" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-newspaper w-5"></i>
-              <span className={isSidebarCollapsed ? 'hidden' : 'block'}>新车资讯</span>
-            </Link>
-            <Link to="/second-hand" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-handshake w-5"></i>
-              <span className={isSidebarCollapsed ? 'hidden' : 'block'}>二手车</span>
-            </Link>
-            <Link to="/modification" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-tools w-5"></i>
-              <span className={isSidebarCollapsed ? 'hidden' : 'block'}>改装知识</span>
-            </Link>
-            <Link to="/compare" className="flex items-center space-x-3 px-3 py-2 rounded-lg bg-primary text-white">
-              <i className="fas fa-balance-scale w-5"></i>
-              <span className={isSidebarCollapsed ? 'hidden' : 'block'}>产品对比</span>
-            </Link>
-            <Link to="/maintenance" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-wrench w-5"></i>
-              <span className={isSidebarCollapsed ? 'hidden' : 'block'}>使用维护</span>
-            </Link>
-            <Link to="/database" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-database w-5"></i>
-              <span className={isSidebarCollapsed ? 'hidden' : 'block'}>车型数据库</span>
-            </Link>
-            <Link to="/brand" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-building w-5"></i>
-              <span className={isSidebarCollapsed ? 'hidden' : 'block'}>品牌管理</span>
-            </Link>
-            <Link to="/user-center" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-user w-5"></i>
-              <span className={isSidebarCollapsed ? 'hidden' : 'block'}>个人中心</span>
-            </Link>
-          </nav>
-        </div>
-      </aside>
-
+    <div className="min-h-screen bg-gray-50">
       {/* 主内容区 */}
-      <main className={`${isSidebarCollapsed ? 'ml-14' : 'ml-60'} mt-16 p-6 transition-all duration-300`}>
+      <div>
         {/* 页面头部 */}
-        <section className="mb-8 animate-fade-in">
+        <div className="bg-gradient-to-r from-teal-600 to-cyan-600 rounded-2xl p-8 mb-8 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-text-primary mb-2">产品对比</h1>
-              <nav className="text-sm text-text-secondary">
-                <Link to="/home" className="hover:text-primary">首页</Link>
-                <span className="mx-2">/</span>
-                <span className="text-text-primary">产品对比</span>
-              </nav>
+              <h1 className="text-4xl font-bold mb-3">产品对比</h1>
+              <p className="text-teal-100 text-lg">智能对比工具，帮您找到最适合的电动车</p>
             </div>
             <div className="flex space-x-4">
               <button 
                 onClick={handleClearComparison}
-                className="px-4 py-2 border border-border-light text-text-secondary rounded-lg hover:bg-gray-50 transition-colors"
+                className="bg-white bg-opacity-20 text-white px-6 py-3 rounded-xl font-medium hover:bg-opacity-30 transition-all duration-300 flex items-center space-x-2"
               >
-                <i className="fas fa-trash mr-2"></i>清空对比
+                <i className="fas fa-trash"></i>
+                <span>清空对比</span>
               </button>
               <button 
                 onClick={handleExportReport}
-                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-secondary transition-colors"
+                className="bg-white text-teal-600 px-6 py-3 rounded-xl font-semibold hover:bg-teal-50 transition-all duration-300 flex items-center space-x-2 shadow-lg"
               >
-                <i className="fas fa-download mr-2"></i>导出报告
+                <i className="fas fa-download"></i>
+                <span>导出报告</span>
               </button>
             </div>
           </div>
-        </section>
+        </div>
 
         {/* 车型选择区 */}
         <section className="mb-8 animate-slide-up">
@@ -567,7 +442,7 @@ const ComparePage: React.FC = () => {
             </div>
           </section>
         )}
-      </main>
+      </div>
     </div>
   );
 };

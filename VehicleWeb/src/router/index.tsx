@@ -1,6 +1,8 @@
 import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { UserProvider } from '../contexts/UserContext';
+import Layout from '../components/Layout';
 
 import P_home from '../pages/p-home';
 import P_news from '../pages/p-news';
@@ -34,11 +36,26 @@ function Listener() {
     }
   }, [location]);
 
-  return <Outlet />;
+  return (
+    <UserProvider>
+      <Layout>
+        <Outlet />
+      </Layout>
+    </UserProvider>
+  );
 }
 
 // 使用 createBrowserRouter 创建路由实例
 const router = createBrowserRouter([
+  {
+    path: '/login',
+    element: (
+      <ErrorBoundary>
+        <P_login />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
   {
     path: '/',
     element: <Listener />,
@@ -164,15 +181,7 @@ const router = createBrowserRouter([
     ),
     errorElement: <ErrorPage />,
   },
-      {
-    path: '/login',
-    element: (
-      <ErrorBoundary>
-        <P_login />
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
+
       {
     path: '*',
     element: <NotFoundPage />,

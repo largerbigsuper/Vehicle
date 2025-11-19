@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useUser } from '../../contexts/UserContext';
 import styles from './styles.module.css';
 
 interface UserProfile {
@@ -51,57 +52,36 @@ interface Notification {
 
 const UserCenter: React.FC = () => {
   const navigate = useNavigate();
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const { user: userProfile, loading, fetchUser, updateUser } = useUser();
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
-  const [globalSearchValue, setGlobalSearchValue] = useState('');
-  const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
-
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [editForm, setEditForm] = useState({
     nickname: '',
     avatar: '',
     email: '',
     phone: ''
   });
+  const [uploading, setUploading] = useState(false);
+  const [toast, setToast] = useState<{message: string, type: 'success' | 'error', show: boolean}>({message: '', type: 'success', show: false});
 
-  // API调用函数
-  const fetchUserProfile = async () => {
-    try {
-      const token = localStorage.getItem('access_token');
-      if (!token) {
-        navigate('/login');
-        return;
-      }
-
-      const response = await fetch('http://localhost:8000/api/v1/users/me', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        const result = await response.json();
-        setUserProfile(result.data);
-        setEditForm({
-          nickname: result.data.nickname || '',
-          avatar: result.data.avatar || '',
-          email: result.data.email || '',
-          phone: result.data.phone || ''
-        });
-      } else if (response.status === 401) {
-        localStorage.removeItem('access_token');
-        navigate('/login');
-      } else {
-        console.error('获取用户信息失败');
-      }
-    } catch (error) {
-      console.error('获取用户信息错误:', error);
-    } finally {
-      setLoading(false);
-    }
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    setToast({message, type, show: true});
+    setTimeout(() => {
+      setToast(prev => ({...prev, show: false}));
+    }, 3000);
   };
+
+  // 初始化编辑表单
+  useEffect(() => {
+    if (userProfile) {
+      setEditForm({
+        nickname: userProfile.nickname || '',
+        avatar: userProfile.avatar || '',
+        email: userProfile.email || '',
+        phone: userProfile.phone || ''
+      });
+    }
+  }, [userProfile]);
 
   const updateUserProfile = async (profileData: any) => {
     try {
@@ -122,7 +102,7 @@ const UserCenter: React.FC = () => {
 
       if (response.ok) {
         const result = await response.json();
-        setUserProfile(result.data);
+        updateUser(result.data);
         return true;
       } else if (response.status === 401) {
         localStorage.removeItem('access_token');
@@ -231,47 +211,10 @@ const UserCenter: React.FC = () => {
   useEffect(() => {
     const originalTitle = document.title;
     document.title = '个人中心 - 懂摩帝';
-    fetchUserProfile();
     return () => { document.title = originalTitle; };
   }, []);
 
-  useEffect(() => {
-    const handleResize = () => {
-      const width = window.innerWidth;
-      const sidebar = document.querySelector('#sidebar');
-      const mainContent = document.querySelector('#main-content');
-      
-      if (width < 1024 && sidebar && mainContent) {
-        sidebar.style.transform = 'translateX(-100%)';
-        mainContent.style.marginLeft = '0';
-      } else if (sidebar && mainContent) {
-        sidebar.style.transform = 'translateX(0)';
-        if (isSidebarCollapsed) {
-          mainContent.style.marginLeft = '56px';
-        } else {
-          mainContent.style.marginLeft = '240px';
-        }
-      }
-    };
 
-    window.addEventListener('resize', handleResize);
-    handleResize();
-
-    return () => window.removeEventListener('resize', handleResize);
-  }, [isSidebarCollapsed]);
-
-  const handleSidebarToggle = () => {
-    setIsSidebarCollapsed(!isSidebarCollapsed);
-  };
-
-  const handleGlobalSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      const keyword = globalSearchValue.trim();
-      if (keyword) {
-        navigate(`/search-result?q=${encodeURIComponent(keyword)}`);
-      }
-    }
-  };
 
   const handleEditProfile = () => {
     setIsEditModalVisible(true);
@@ -288,7 +231,7 @@ const UserCenter: React.FC = () => {
     const success = await updateUserProfile(editForm);
     if (success) {
       setIsEditModalVisible(false);
-      alert('个人信息更新成功');
+      showToast('个人资料已更新 ✨', 'success');
     }
     
     setUpdating(false);
@@ -299,6 +242,60 @@ const UserCenter: React.FC = () => {
       ...prev,
       [field]: value
     }));
+  };
+
+  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // 检查文件类型
+    if (!file.type.startsWith('image/')) {
+      showToast('请选择图片文件 🖼️', 'error');
+      return;
+    }
+
+    // 检查文件大小（5MB）
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('图片大小不能超过5MB 📁', 'error');
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        navigate('/login');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('http://localhost:8000/api/v1/oss/avatar', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        const avatarUrl = `http://localhost:8000${result.data.url}`;
+        setEditForm(prev => ({
+          ...prev,
+          avatar: avatarUrl
+        }));
+      } else {
+        const error = await response.json();
+        showToast(error.detail || '上传失败 😔', 'error');
+      }
+    } catch (error) {
+      console.error('上传错误:', error);
+      showToast('上传失败，请重试 😔', 'error');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleEditPost = (postId: string) => {
@@ -362,123 +359,8 @@ const UserCenter: React.FC = () => {
 
   return (
     <div className={styles.pageWrapper}>
-      {/* 顶部导航栏 */}
-      <header id="top-nav" className="fixed top-0 left-0 right-0 bg-white border-b border-border-light z-50 h-16">
-        <div className="flex items-center justify-between h-full px-4">
-          {/* 左侧：Logo和菜单切换 */}
-          <div id="nav-left" className="flex items-center space-x-4">
-            <button 
-              id="sidebar-toggle" 
-              className="p-2 rounded-lg hover:bg-gray-100 lg:hidden"
-              onClick={handleSidebarToggle}
-            >
-              <i className="fas fa-bars text-gray-600"></i>
-            </button>
-            <div id="logo" className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center">
-                <i className="fas fa-motorcycle text-white text-sm"></i>
-              </div>
-              <span className="text-xl font-bold text-text-primary">懂摩帝</span>
-            </div>
-          </div>
-          
-          {/* 中间：主导航菜单 */}
-          <nav id="main-nav" className="hidden lg:flex items-center space-x-8">
-            <Link to="/home" id="nav-main-home" className="text-text-secondary hover:text-primary py-1 transition-colors">首页</Link>
-            <Link to="/news" id="nav-main-news" className="text-text-secondary hover:text-primary py-1 transition-colors">新车资讯</Link>
-            <Link to="/second-hand" id="nav-main-second-hand" className="text-text-secondary hover:text-primary py-1 transition-colors">二手车</Link>
-            <Link to="/modification" id="nav-main-modification" className="text-text-secondary hover:text-primary py-1 transition-colors">改装知识</Link>
-            <Link to="/compare" id="nav-main-compare" className="text-text-secondary hover:text-primary py-1 transition-colors">产品对比</Link>
-            <Link to="/maintenance" id="nav-main-maintenance" className="text-text-secondary hover:text-primary py-1 transition-colors">使用维护</Link>
-            <Link to="/database" id="nav-main-database" className="text-text-secondary hover:text-primary py-1 transition-colors">车型数据库</Link>
-            <Link to="/brand" id="nav-main-brand" className="text-text-secondary hover:text-primary py-1 transition-colors">品牌管理</Link>
-          </nav>
-          
-          {/* 右侧：搜索、通知、用户 */}
-          <div id="nav-right" className="flex items-center space-x-4">
-            <div id="search-box" className="relative hidden md:block">
-              <input 
-                type="text" 
-                id="global-search" 
-                placeholder="搜索车型、资讯..." 
-                value={globalSearchValue}
-                onChange={(e) => setGlobalSearchValue(e.target.value)}
-                onKeyPress={handleGlobalSearch}
-                className="w-64 pl-10 pr-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-              />
-              <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-secondary"></i>
-            </div>
-            <button id="notification-btn" className="relative p-2 rounded-lg hover:bg-gray-100">
-              <i className="fas fa-bell text-gray-600"></i>
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-danger rounded-full"></span>
-            </button>
-            <div id="user-menu" className="relative">
-              <button id="user-avatar" className="flex items-center space-x-2 p-1 rounded-lg hover:bg-gray-100">
-                <img 
-                  src="https://s.coze.cn/image/wVLGyCvUepg/"
-                  alt="用户头像" 
-                  className="w-8 h-8 rounded-full" 
-                  data-category="人物"
-                />
-                <span className="hidden md:block text-sm text-text-primary">{userProfile?.username || '用户'}</span>
-                <i className="fas fa-chevron-down text-xs text-text-secondary"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* 左侧菜单 */}
-      <aside 
-        id="sidebar" 
-        className={`fixed left-0 top-16 bottom-0 bg-white border-r border-border-light z-40 transition-all duration-300 ${
-          isSidebarCollapsed ? styles.sidebarCollapsed : styles.sidebarExpanded
-        }`}
-      >
-        <div id="sidebar-content" className="p-4">
-          <nav id="sidebar-nav" className="space-y-2">
-            <Link to="/home" id="nav-home" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-home w-5"></i>
-              <span className="sidebar-text" style={{ display: isSidebarCollapsed ? 'none' : 'block' }}>首页</span>
-            </Link>
-            <Link to="/news" id="nav-news" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-newspaper w-5"></i>
-              <span className="sidebar-text" style={{ display: isSidebarCollapsed ? 'none' : 'block' }}>新车资讯</span>
-            </Link>
-            <Link to="/second-hand" id="nav-second-hand" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-handshake w-5"></i>
-              <span className="sidebar-text" style={{ display: isSidebarCollapsed ? 'none' : 'block' }}>二手车</span>
-            </Link>
-            <Link to="/modification" id="nav-modification" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-tools w-5"></i>
-              <span className="sidebar-text" style={{ display: isSidebarCollapsed ? 'none' : 'block' }}>改装知识</span>
-            </Link>
-            <Link to="/compare" id="nav-compare" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-balance-scale w-5"></i>
-              <span className="sidebar-text" style={{ display: isSidebarCollapsed ? 'none' : 'block' }}>产品对比</span>
-            </Link>
-            <Link to="/maintenance" id="nav-maintenance" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-wrench w-5"></i>
-              <span className="sidebar-text" style={{ display: isSidebarCollapsed ? 'none' : 'block' }}>使用维护</span>
-            </Link>
-            <Link to="/database" id="nav-database" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-database w-5"></i>
-              <span className="sidebar-text" style={{ display: isSidebarCollapsed ? 'none' : 'block' }}>车型数据库</span>
-            </Link>
-            <Link to="/brand" id="nav-brand" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-building w-5"></i>
-              <span className="sidebar-text" style={{ display: isSidebarCollapsed ? 'none' : 'block' }}>品牌管理</span>
-            </Link>
-            <Link to="/user-center" id="nav-user-center" className="flex items-center space-x-3 px-3 py-2 rounded-lg bg-primary text-white">
-              <i className="fas fa-user w-5"></i>
-              <span className="sidebar-text" style={{ display: isSidebarCollapsed ? 'none' : 'block' }}>个人中心</span>
-            </Link>
-          </nav>
-        </div>
-      </aside>
-
       {/* 主内容区 */}
-      <main id="main-content" className="ml-60 mt-16 p-6 transition-all duration-300">
+      <div>
         {/* 页面头部 */}
         <section id="page-header" className="mb-8 animate-fade-in">
           <div className="flex items-center justify-between">
@@ -759,7 +641,7 @@ const UserCenter: React.FC = () => {
             ))}
           </div>
         </section>
-      </main>
+      </div>
 
       {/* 编辑资料模态框 */}
       {isEditModalVisible && (
@@ -779,6 +661,36 @@ const UserCenter: React.FC = () => {
                   </button>
                 </div>
                 <form id="edit-profile-form" className="space-y-6" onSubmit={handleEditProfileSubmit}>
+                  {/* 头像上传区域 - 顶部中间 */}
+                  <div className="flex justify-center mb-6">
+                    <div className="relative">
+                      <img 
+                        src={editForm.avatar || "https://s.coze.cn/image/wVLGyCvUepg/"} 
+                        alt="头像预览" 
+                        className="w-24 h-24 rounded-full object-cover border-4 border-gray-200 shadow-lg"
+                      />
+                      <input 
+                        type="file" 
+                        id="avatar-upload" 
+                        accept="image/*"
+                        onChange={handleAvatarUpload}
+                        className="hidden"
+                      />
+                      <label 
+                        htmlFor="avatar-upload" 
+                        className="absolute -bottom-1 -right-1 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center cursor-pointer hover:bg-secondary transition-colors shadow-lg"
+                        title="点击上传头像"
+                      >
+                        {uploading ? (
+                          <i className="fas fa-spinner fa-spin text-sm"></i>
+                        ) : (
+                          <i className="fas fa-camera text-sm"></i>
+                        )}
+                      </label>
+                    </div>
+                  </div>
+                  
+                  {/* 表单字段 */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <label htmlFor="edit-nickname" className="block text-sm font-medium text-text-primary">昵称</label>
@@ -803,7 +715,7 @@ const UserCenter: React.FC = () => {
                         className="w-full px-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                       />
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-2 md:col-span-2">
                       <label htmlFor="edit-email" className="block text-sm font-medium text-text-primary">邮箱</label>
                       <input 
                         type="email" 
@@ -814,30 +726,6 @@ const UserCenter: React.FC = () => {
                         className="w-full px-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                       />
                     </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="edit-avatar" className="block text-sm font-medium text-text-primary">头像URL</label>
-                    <input 
-                      type="url" 
-                      id="edit-avatar" 
-                      name="avatar" 
-                      value={editForm.avatar}
-                      onChange={(e) => handleEditFormChange('avatar', e.target.value)}
-                      placeholder="输入头像图片链接"
-                      className="w-full px-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                    />
-                    {editForm.avatar && (
-                      <div className="mt-2">
-                        <img 
-                          src={editForm.avatar} 
-                          alt="头像预览" 
-                          className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
-                      </div>
-                    )}
                   </div>
                   <div className="flex justify-end space-x-4 pt-4">
                     <button 
@@ -866,6 +754,22 @@ const UserCenter: React.FC = () => {
                 </form>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+      
+      {/* Toast 提示 */}
+      {toast.show && (
+        <div className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg transform transition-all duration-300 ${
+          toast.type === 'success' 
+            ? 'bg-green-500 text-white' 
+            : 'bg-red-500 text-white'
+        }`}>
+          <div className="flex items-center space-x-2">
+            <i className={`fas ${
+              toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'
+            }`}></i>
+            <span>{toast.message}</span>
           </div>
         </div>
       )}

@@ -19,10 +19,8 @@ interface SortOption {
 
 const SecondHandPage: React.FC = () => {
   const navigate = useNavigate();
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isGridView, setIsGridView] = useState(true);
   const [localSearchValue, setLocalSearchValue] = useState('');
-  const [globalSearchValue, setGlobalSearchValue] = useState('');
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [sortOptions, setSortOptions] = useState<SortOption[]>([
     { id: 'default', label: '默认', active: true },
@@ -40,11 +38,6 @@ const SecondHandPage: React.FC = () => {
     region: []
   });
   const mainContentRef = useRef<HTMLDivElement>(null);
-
-  // 处理侧边栏折叠/展开
-  const toggleSidebar = () => {
-    setIsSidebarCollapsed(!isSidebarCollapsed);
-  };
 
   // 处理搜索输入变化
   const handleLocalSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -155,154 +148,58 @@ const SecondHandPage: React.FC = () => {
     // 实现每页显示数量变化逻辑
   };
 
-  // 监听侧边栏状态变化，调整主内容区边距
-  useEffect(() => {
-    if (mainContentRef.current) {
-      mainContentRef.current.style.marginLeft = isSidebarCollapsed ? '80px' : '240px';
-    }
-  }, [isSidebarCollapsed]);
+
 
   return (
     <div className="min-h-screen bg-gray-50 text-text-primary">
-      {/* 顶部导航栏 */}
-      <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-border-light z-50 flex items-center justify-between px-6">
-        <div className="flex items-center">
-          <button 
-            onClick={toggleSidebar}
-            className="mr-6 text-text-secondary hover:text-primary transition-colors"
-          >
-            <i className="fas fa-bars text-xl"></i>
-          </button>
-          <div className="flex items-center">
-            <img 
-              src="https://s.coze.cn/image/8GnwvP9giFE/" 
-              alt="Logo" 
-              className="h-8 mr-3" 
-            />
-            <h1 className="text-xl font-bold">电动车交易平台</h1>
-          </div>
-        </div>
-        <div className="flex items-center space-x-6">
-          <div className="relative">
-            <input 
-              type="text" 
-              placeholder="全局搜索..." 
-              value={globalSearchValue}
-              onChange={(e) => setGlobalSearchValue(e.target.value)}
-              className="pl-10 pr-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-            />
-            <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-secondary"></i>
-          </div>
-          <div className="flex items-center space-x-4">
-            <button className="text-text-secondary hover:text-primary transition-colors">
-              <i className="fas fa-bell text-xl"></i>
-            </button>
-            <div className="flex items-center space-x-2">
-              <img 
-                src="https://s.coze.cn/image/dZke3XMboHU/" 
-                alt="User Avatar" 
-                className="w-8 h-8 rounded-full object-cover" 
-              />
-              <span className="font-medium">用户名称</span>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* 左侧菜单 */}
-      <aside className={`fixed left-0 top-16 bottom-0 bg-white border-r border-border-light z-40 transition-all duration-300 ${isSidebarCollapsed ? styles.sidebarCollapsed : styles.sidebarExpanded}`}>
-        <div className="p-4">
-          <nav className="space-y-2">
-            <Link to="/home" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-home w-5"></i>
-              {!isSidebarCollapsed && <span>首页</span>}
-            </Link>
-            <Link to="/news" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-newspaper w-5"></i>
-              {!isSidebarCollapsed && <span>新车资讯</span>}
-            </Link>
-            <Link to="/second-hand" className="flex items-center space-x-3 px-3 py-2 rounded-lg bg-primary text-white">
-              <i className="fas fa-handshake w-5"></i>
-              {!isSidebarCollapsed && <span>二手车</span>}
-            </Link>
-            <Link to="/modification" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-tools w-5"></i>
-              {!isSidebarCollapsed && <span>改装知识</span>}
-            </Link>
-            <Link to="/compare" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-balance-scale w-5"></i>
-              {!isSidebarCollapsed && <span>产品对比</span>}
-            </Link>
-            <Link to="/maintenance" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-wrench w-5"></i>
-              {!isSidebarCollapsed && <span>使用维护</span>}
-            </Link>
-            <Link to="/database" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-database w-5"></i>
-              {!isSidebarCollapsed && <span>车型数据库</span>}
-            </Link>
-            <Link to="/brand" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-building w-5"></i>
-              {!isSidebarCollapsed && <span>品牌管理</span>}
-            </Link>
-            <Link to="/user-center" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-user w-5"></i>
-              {!isSidebarCollapsed && <span>个人中心</span>}
-            </Link>
-          </nav>
-        </div>
-      </aside>
-
       {/* 主内容区 */}
-      <main ref={mainContentRef} className="ml-60 mt-16 p-6 transition-all duration-300">
+      <div ref={mainContentRef}>
         {/* 页面头部 */}
-        <section className="mb-6 animate-fade-in">
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 mb-8 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-text-primary mb-2">二手车交易</h1>
-              <nav className="text-sm text-text-secondary">
-                <Link to="/home" className="hover:text-primary">首页</Link>
-                <span className="mx-2">/</span>
-                <span className="text-text-primary">二手车交易</span>
-              </nav>
+              <h1 className="text-4xl font-bold mb-3">二手车交易市场</h1>
+              <p className="text-blue-100 text-lg">发现优质二手电动车，让出行更经济实惠</p>
             </div>
             <button 
               onClick={handlePublishSecondHandClick}
-              className="bg-primary text-white px-6 py-3 rounded-lg font-medium hover:bg-secondary transition-colors flex items-center space-x-2"
+              className="bg-white text-blue-600 px-8 py-4 rounded-xl font-semibold hover:bg-blue-50 transition-all duration-300 flex items-center space-x-3 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
             >
-              <i className="fas fa-plus"></i>
+              <i className="fas fa-plus text-lg"></i>
               <span>发布二手车</span>
             </button>
           </div>
-        </section>
+        </div>
 
         {/* 搜索和筛选工具栏 */}
-        <section className="bg-white rounded-xl shadow-card p-6 mb-6 animate-slide-up">
+        <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
           {/* 搜索框 */}
-          <div className="mb-6">
-            <div className="relative max-w-md">
+          <div className="mb-8">
+            <div className="relative max-w-2xl mx-auto">
               <input 
                 type="text" 
-                placeholder="搜索车型、品牌..." 
+                placeholder="搜索车型、品牌、地区..." 
                 value={localSearchValue}
                 onChange={handleLocalSearchChange}
-                className="w-full pl-10 pr-4 py-3 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="w-full pl-14 pr-6 py-4 text-lg border-2 border-gray-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all duration-300 shadow-sm"
               />
-              <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-secondary"></i>
+              <i className="fas fa-search absolute left-5 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg"></i>
             </div>
           </div>
 
-          {/* 筛选条件 - 平铺显示 */}
-          <div className="space-y-4" data-filter-container>
+          {/* 筛选条件 */}
+          <div className="space-y-6">
             {/* 品牌筛选 */}
-            <div className="flex flex-wrap items-center">
-              <span className="text-sm font-medium text-text-primary w-16">品牌：</span>
-              <div className="flex flex-wrap gap-2 flex-1">
+            <div className="bg-gray-50 rounded-xl p-6">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <i className="fas fa-tags text-blue-500 mr-2"></i>品牌筛选
+              </h3>
+              <div className="flex flex-wrap gap-3">
                 {['不限', '小牛', '雅迪', '九号', '爱玛', '台铃'].map((brand) => (
-                  <label key={brand} className={`px-3 py-1.5 rounded-full text-sm cursor-pointer transition-colors ${
+                  <label key={brand} className={`px-4 py-2 rounded-xl text-sm font-medium cursor-pointer transition-all duration-300 ${
                     brand === '不限' 
-                      ? (filterState.brand.length === 0 ? 'bg-primary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200')
-                      : (filterState.brand.includes(brand) ? 'bg-primary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200')
+                      ? (filterState.brand.length === 0 ? 'bg-blue-500 text-white shadow-lg' : 'bg-white text-gray-600 hover:bg-blue-50 hover:text-blue-600 shadow-sm')
+                      : (filterState.brand.includes(brand) ? 'bg-blue-500 text-white shadow-lg' : 'bg-white text-gray-600 hover:bg-blue-50 hover:text-blue-600 shadow-sm')
                   }`}>
                     <input 
                       type="checkbox" 
@@ -325,9 +222,11 @@ const SecondHandPage: React.FC = () => {
             </div>
 
             {/* 价格筛选 */}
-            <div className="flex flex-wrap items-center">
-              <span className="text-sm font-medium text-text-primary w-16">价格：</span>
-              <div className="flex flex-wrap gap-2 flex-1">
+            <div className="bg-gray-50 rounded-xl p-6">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <i className="fas fa-dollar-sign text-green-500 mr-2"></i>价格区间
+              </h3>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                 {[
                   { value: '', label: '不限' },
                   { value: '0-2000', label: '2000元以下' },
@@ -335,8 +234,8 @@ const SecondHandPage: React.FC = () => {
                   { value: '3000-5000', label: '3000-5000元' },
                   { value: '5000+', label: '5000元以上' },
                 ].map((option) => (
-                  <label key={option.value} className={`px-3 py-1.5 rounded-full text-sm cursor-pointer transition-colors ${
-                    filterState.price === option.value ? 'bg-primary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'
+                  <label key={option.value} className={`px-4 py-3 rounded-xl text-sm font-medium cursor-pointer transition-all duration-300 text-center ${
+                    filterState.price === option.value ? 'bg-green-500 text-white shadow-lg' : 'bg-white text-gray-600 hover:bg-green-50 hover:text-green-600 shadow-sm'
                   }`}>
                     <input 
                       type="radio" 
@@ -352,71 +251,78 @@ const SecondHandPage: React.FC = () => {
               </div>
             </div>
 
-            {/* 车龄筛选 */}
-            <div className="flex flex-wrap items-center">
-              <span className="text-sm font-medium text-text-primary w-16">车龄：</span>
-              <div className="flex flex-wrap gap-2 flex-1">
-                {[
-                  { value: '', label: '不限' },
-                  { value: '0-1', label: '1年以内' },
-                  { value: '1-3', label: '1-3年' },
-                  { value: '3-5', label: '3-5年' },
-                  { value: '5+', label: '5年以上' },
-                ].map((option) => (
-                  <label key={option.value} className={`px-3 py-1.5 rounded-full text-sm cursor-pointer transition-colors ${
-                    filterState.year === option.value ? 'bg-primary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'
-                  }`}>
-                    <input 
-                      type="radio" 
-                      name="year" 
-                      className="hidden"
-                      value={option.value}
-                      checked={filterState.year === option.value}
-                      onChange={() => handleYearRadioChange(option.value)}
-                    />
-                    {option.label}
-                  </label>
-                ))}
+            {/* 车龄和里程筛选 */}
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="bg-gray-50 rounded-xl p-6">
+                <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                  <i className="fas fa-calendar-alt text-orange-500 mr-2"></i>车龄
+                </h3>
+                <div className="space-y-2">
+                  {[
+                    { value: '', label: '不限' },
+                    { value: '0-1', label: '1年以内' },
+                    { value: '1-3', label: '1-3年' },
+                    { value: '3-5', label: '3-5年' },
+                    { value: '5+', label: '5年以上' },
+                  ].map((option) => (
+                    <label key={option.value} className={`flex items-center px-4 py-2 rounded-lg cursor-pointer transition-all duration-300 ${
+                      filterState.year === option.value ? 'bg-orange-500 text-white shadow-md' : 'bg-white text-gray-600 hover:bg-orange-50 hover:text-orange-600'
+                    }`}>
+                      <input 
+                        type="radio" 
+                        name="year" 
+                        className="hidden"
+                        value={option.value}
+                        checked={filterState.year === option.value}
+                        onChange={() => handleYearRadioChange(option.value)}
+                      />
+                      <span className="font-medium">{option.label}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* 里程筛选 */}
-            <div className="flex flex-wrap items-center">
-              <span className="text-sm font-medium text-text-primary w-16">里程：</span>
-              <div className="flex flex-wrap gap-2 flex-1">
-                {[
-                  { value: '', label: '不限' },
-                  { value: '0-3000', label: '3000km以下' },
-                  { value: '3000-8000', label: '3000-8000km' },
-                  { value: '8000-15000', label: '8000-15000km' },
-                  { value: '15000+', label: '15000km以上' },
-                ].map((option) => (
-                  <label key={option.value} className={`px-3 py-1.5 rounded-full text-sm cursor-pointer transition-colors ${
-                    filterState.mileage === option.value ? 'bg-primary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'
-                  }`}>
-                    <input 
-                      type="radio" 
-                      name="mileage" 
-                      className="hidden"
-                      value={option.value}
-                      checked={filterState.mileage === option.value}
-                      onChange={() => handleMileageRadioChange(option.value)}
-                    />
-                    {option.label}
-                  </label>
-                ))}
+              <div className="bg-gray-50 rounded-xl p-6">
+                <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                  <i className="fas fa-tachometer-alt text-purple-500 mr-2"></i>里程
+                </h3>
+                <div className="space-y-2">
+                  {[
+                    { value: '', label: '不限' },
+                    { value: '0-3000', label: '3000km以下' },
+                    { value: '3000-8000', label: '3000-8000km' },
+                    { value: '8000-15000', label: '8000-15000km' },
+                    { value: '15000+', label: '15000km以上' },
+                  ].map((option) => (
+                    <label key={option.value} className={`flex items-center px-4 py-2 rounded-lg cursor-pointer transition-all duration-300 ${
+                      filterState.mileage === option.value ? 'bg-purple-500 text-white shadow-md' : 'bg-white text-gray-600 hover:bg-purple-50 hover:text-purple-600'
+                    }`}>
+                      <input 
+                        type="radio" 
+                        name="mileage" 
+                        className="hidden"
+                        value={option.value}
+                        checked={filterState.mileage === option.value}
+                        onChange={() => handleMileageRadioChange(option.value)}
+                      />
+                      <span className="font-medium">{option.label}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
             </div>
 
             {/* 地区筛选 */}
-            <div className="flex flex-wrap items-center">
-              <span className="text-sm font-medium text-text-primary w-16">地区：</span>
-              <div className="flex flex-wrap gap-2 flex-1">
+            <div className="bg-gray-50 rounded-xl p-6">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <i className="fas fa-map-marker-alt text-red-500 mr-2"></i>地区筛选
+              </h3>
+              <div className="flex flex-wrap gap-3">
                 {['不限', '北京', '上海', '广州', '深圳', '杭州'].map((region) => (
-                  <label key={region} className={`px-3 py-1.5 rounded-full text-sm cursor-pointer transition-colors ${
+                  <label key={region} className={`px-4 py-2 rounded-xl text-sm font-medium cursor-pointer transition-all duration-300 ${
                     region === '不限' 
-                      ? (filterState.region.length === 0 ? 'bg-primary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200')
-                      : (filterState.region.includes(region) ? 'bg-primary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200')
+                      ? (filterState.region.length === 0 ? 'bg-red-500 text-white shadow-lg' : 'bg-white text-gray-600 hover:bg-red-50 hover:text-red-600 shadow-sm')
+                      : (filterState.region.includes(region) ? 'bg-red-500 text-white shadow-lg' : 'bg-white text-gray-600 hover:bg-red-50 hover:text-red-600 shadow-sm')
                   }`}>
                     <input 
                       type="checkbox" 
@@ -439,48 +345,67 @@ const SecondHandPage: React.FC = () => {
             </div>
 
             {/* 重置按钮 */}
-            <div className="flex justify-end">
+            <div className="flex justify-center">
               <button 
                 onClick={handleResetFilters}
-                className="px-4 py-2 border border-border-light rounded-lg hover:bg-gray-50 transition-colors"
+                className="px-8 py-3 bg-gray-100 text-gray-600 rounded-xl font-medium hover:bg-gray-200 transition-all duration-300 flex items-center space-x-2 shadow-sm hover:shadow-md"
               >
-                <i className="fas fa-undo mr-2"></i>重置
+                <i className="fas fa-undo"></i>
+                <span>重置筛选</span>
               </button>
             </div>
           </div>
 
           {/* 排序选项 */}
-          <div className="mt-6 flex items-center space-x-2">
-            <span className="text-sm text-text-secondary mr-3">排序：</span>
-            {sortOptions.map((option) => (
-              <button 
-                key={option.id}
-                onClick={() => handleSortOptionClick(option.id)}
-                className={`px-3 py-1 text-sm rounded ${option.active ? styles.sortActive : styles.sortInactive}`}
-              >
-                {option.label}
-              </button>
-            ))}
+          <div className="mt-8 pt-6 border-t border-gray-200">
+            <div className="flex items-center justify-center space-x-3">
+              <span className="text-lg font-semibold text-gray-700 mr-4">排序方式：</span>
+              {sortOptions.map((option) => (
+                <button 
+                  key={option.id}
+                  onClick={() => handleSortOptionClick(option.id)}
+                  className={`px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300 ${
+                    option.active 
+                      ? 'bg-blue-500 text-white shadow-lg transform scale-105' 
+                      : 'bg-white text-gray-600 hover:bg-blue-50 hover:text-blue-600 shadow-sm'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </section>
+        </div>
 
         {/* 二手车列表 */}
-        <section className="mb-8 animate-slide-up">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-semibold text-text-primary">找到 <span className="text-primary">156</span> 辆二手车</h2>
-            <div className="flex items-center space-x-2">
-              <button 
-                onClick={() => handleViewToggle(true)}
-                className={`p-2 rounded-lg ${isGridView ? 'bg-primary text-white' : 'hover:bg-gray-100'}`}
-              >
-                <i className="fas fa-th"></i>
-              </button>
-              <button 
-                onClick={() => handleViewToggle(false)}
-                className={`p-2 rounded-lg ${!isGridView ? 'bg-primary text-white' : 'hover:bg-gray-100'}`}
-              >
-                <i className="fas fa-list"></i>
-              </button>
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center space-x-4">
+              <h2 className="text-2xl font-bold text-gray-800">精选二手车</h2>
+              <div className="bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-semibold">
+                共 <span className="text-blue-600 font-bold">156</span> 辆
+              </div>
+            </div>
+            <div className="flex items-center space-x-3">
+              <span className="text-gray-600 font-medium">显示方式：</span>
+              <div className="bg-white rounded-xl p-1 shadow-sm border">
+                <button 
+                  onClick={() => handleViewToggle(true)}
+                  className={`p-3 rounded-lg transition-all duration-300 ${
+                    isGridView ? 'bg-blue-500 text-white shadow-md' : 'text-gray-500 hover:bg-gray-100'
+                  }`}
+                >
+                  <i className="fas fa-th"></i>
+                </button>
+                <button 
+                  onClick={() => handleViewToggle(false)}
+                  className={`p-3 rounded-lg transition-all duration-300 ${
+                    !isGridView ? 'bg-blue-500 text-white shadow-md' : 'text-gray-500 hover:bg-gray-100'
+                  }`}
+                >
+                  <i className="fas fa-list"></i>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -707,10 +632,10 @@ const SecondHandPage: React.FC = () => {
               </div>
             </div>
           </div>
-        </section>
+        </div>
 
         {/* 分页区域 */}
-        <section className="bg-white rounded-xl shadow-card p-6 animate-slide-up">
+        <div className="bg-white rounded-xl shadow-lg p-6">
           <div className="flex items-center justify-between">
             <div className="text-sm text-text-secondary">
               显示第 <span className="font-medium">1-12</span> 条，共 <span className="font-medium">156</span> 条记录
@@ -747,8 +672,8 @@ const SecondHandPage: React.FC = () => {
               </select>
             </div>
           </div>
-        </section>
-      </main>
+        </div>
+      </div>
     </div>
   );
 };
