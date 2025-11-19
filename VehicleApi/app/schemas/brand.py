@@ -1,9 +1,9 @@
 """
-品牌相关的Pydantic模型
+品牌相关的数据模型
 """
-from typing import Optional, List
+from typing import Optional
+from pydantic import BaseModel, Field
 from datetime import datetime
-from pydantic import BaseModel, Field, HttpUrl
 
 class BrandBase(BaseModel):
     """品牌基础模型"""
@@ -13,7 +13,6 @@ class BrandBase(BaseModel):
     description: Optional[str] = Field(None, description="品牌描述")
     country: Optional[str] = Field(None, max_length=50, description="品牌国家")
     website: Optional[str] = Field(None, max_length=200, description="官方网站")
-    is_active: bool = Field(True, description="是否启用")
     sort_order: int = Field(0, description="排序顺序")
 
 class BrandCreate(BrandBase):
@@ -34,24 +33,17 @@ class BrandUpdate(BaseModel):
 class BrandResponse(BrandBase):
     """品牌响应模型"""
     id: int
+    is_active: bool
     created_at: datetime
     updated_at: datetime
-    
+
     class Config:
         from_attributes = True
 
 class BrandListResponse(BaseModel):
     """品牌列表响应模型"""
-    brands: List[BrandResponse]
-
-class BrandStatsResponse(BaseModel):
-    """品牌统计响应模型"""
-    id: int
-    name: str
-    display_name: str
-    logo_url: Optional[str]
-    vehicle_count: int = Field(description="车型数量")
-    second_hand_count: int = Field(description="二手车数量")
-    
-    class Config:
-        from_attributes = True
+    items: list[BrandResponse]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int

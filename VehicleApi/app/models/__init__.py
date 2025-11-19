@@ -1,6 +1,7 @@
 # 本地应用
 from ..database import Base
 from .article import Article, ArticleModelRelation
+from .brand import Brand
 from .comparison_record import ComparisonRecord
 from .login_log import LoginLog
 from .mixins import TimestampMixin, SoftDeleteMixin
@@ -20,6 +21,7 @@ __all__ = [
     "Permission",
     "LoginLog",
     "UserSession",
+    "Brand",
     "VehicleModel", 
     "Article",
     "ArticleModelRelation",

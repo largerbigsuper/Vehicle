@@ -1,102 +1,105 @@
 """
-品牌服务
+品牌业务逻辑层
 """
-from typing import List, Optional, Tuple
+from typing import List, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .base import BusinessService
-from ..models.brand import Brand
-from ..models.vehicle_model import VehicleModel
-from ..models.second_hand_vehicle import SecondHandVehicle
+from ..core.exceptions import ResourceNotFoundException, BusinessException
+from ..core.error_codes import ErrorCode
 from ..repositories.brand import BrandRepository
-from ..schemas.brand import BrandCreate, BrandUpdate, BrandStatsResponse
-from ..core.exceptions import ValidationException, ResourceNotFoundException
+from ..schemas.brand import BrandCreate, BrandUpdate, BrandResponse, BrandListResponse
+from ..models.brand import Brand
 
-class BrandService(BusinessService[Brand]):
-    """品牌服务"""
+class BrandService:
+    """品牌服务类"""
     
     def __init__(self, db: AsyncSession):
-        super().__init__(db)
+        self.db = db
         self._repository = BrandRepository(db)
     
-    def get_repository(self):
-        return self._repository
-    
-    async def create_brand(self, brand_data: BrandCreate) -> Brand:
+    async def create_brand(self, brand_data: BrandCreate) -> BrandResponse:
         """创建品牌"""
         # 检查品牌名称是否已存在
-        existing = await self._repository.get_by_field("name", brand_data.name)
-        if existing:
-            raise ValidationException(f"品牌名称 '{brand_data.name}' 已存在")
+        existing_brand = await self._repository.get_by_name(brand_data.name)
+        if existing_brand:
+            raise BusinessException(ErrorCode.DUPLICATE_ENTRY, "品牌名称已存在")
         
-        return await self._repository.create(brand_data)
+        # 创建品牌
+        brand = await self._repository.create(brand_data)
+        return BrandResponse.model_validate(brand)
     
-    async def update_brand(self, brand_id: int, brand_data: BrandUpdate) -> Optional[Brand]:
+    async def get_brand(self, brand_id: int) -> BrandResponse:
+        """获取品牌详情"""
+        brand = await self._repository.get_by_id(brand_id)
+        if not brand:
+            raise ResourceNotFoundException("品牌", brand_id)
+        return BrandResponse.model_validate(brand)
+    
+    async def update_brand(self, brand_id: int, brand_data: BrandUpdate) -> BrandResponse:
         """更新品牌"""
         brand = await self._repository.get_by_id(brand_id)
         if not brand:
-            return None
+            raise ResourceNotFoundException("品牌", brand_id)
         
         # 如果更新名称，检查是否重复
         if brand_data.name and brand_data.name != brand.name:
-            existing = await self._repository.get_by_field("name", brand_data.name)
-            if existing:
-                raise ValidationException(f"品牌名称 '{brand_data.name}' 已存在")
+            existing_brand = await self._repository.get_by_name(brand_data.name)
+            if existing_brand:
+                raise BusinessException(ErrorCode.DUPLICATE_ENTRY, "品牌名称已存在")
         
-        return await self._repository.update(brand_id, brand_data)
+        # 更新品牌
+        updated_brand = await self._repository.update(brand_id, brand_data)
+        return BrandResponse.model_validate(updated_brand)
     
     async def delete_brand(self, brand_id: int) -> bool:
         """删除品牌"""
         brand = await self._repository.get_by_id(brand_id)
         if not brand:
-            return False
-        
-        # 检查是否有关联的车型
-        vehicle_count = await self._repository.get_brand_vehicle_count(brand_id)
-        
-        if vehicle_count > 0:
-            raise ValidationException(f"无法删除品牌，存在 {vehicle_count} 个关联车型")
+            raise ResourceNotFoundException("品牌", brand_id)
         
         return await self._repository.delete(brand_id)
     
-    async def get_brands_paginated(
-        self,
-        page: int = 1,
-        size: int = 20,
-        search: Optional[str] = None,
-        is_active: Optional[bool] = None,
-        country: Optional[str] = None
-    ) -> Tuple[List[Brand], int]:
-        """分页获取品牌列表"""
-        skip = (page - 1) * size
-        return await self._repository.get_brands_with_search(
-            search=search,
-            is_active=is_active,
+    async def get_brands(self, 
+                        page: int = 1, 
+                        page_size: int = 20,
+                        keyword: Optional[str] = None,
+                        country: Optional[str] = None,
+                        is_active: Optional[bool] = None) -> BrandListResponse:
+        """获取品牌列表"""
+        skip = (page - 1) * page_size
+        
+        brands, total = await self._repository.search_brands(
+            keyword=keyword,
             country=country,
+            is_active=is_active,
             skip=skip,
-            limit=size
+            limit=page_size
+        )
+        
+        total_pages = (total + page_size - 1) // page_size
+        
+        return BrandListResponse(
+            items=[BrandResponse.model_validate(brand) for brand in brands],
+            total=total,
+            page=page,
+            page_size=page_size,
+            total_pages=total_pages
         )
     
-    async def get_active_brands(self) -> List[Brand]:
-        """获取所有启用的品牌"""
-        return await self._repository.get_active_brands()
+    async def get_active_brands(self, page: int = 1, page_size: int = 100) -> BrandListResponse:
+        """获取启用的品牌列表"""
+        return await self.get_brands(page=page, page_size=page_size, is_active=True)
     
-    async def get_brand_stats(self) -> List[BrandStatsResponse]:
-        """获取品牌统计信息"""
-        stats_data = await self._repository.get_brand_stats_data()
-        
-        return [
-            BrandStatsResponse(
-                id=row['id'],
-                name=row['name'],
-                display_name=row['display_name'],
-                logo_url=row['logo_url'],
-                vehicle_count=row['vehicle_count'] or 0,
-                second_hand_count=row['second_hand_count'] or 0
-            )
-            for row in stats_data
-        ]
+    async def toggle_brand_status(self, brand_id: int) -> BrandResponse:
+        """切换品牌状态"""
+        brand = await self._repository.toggle_active_status(brand_id)
+        if not brand:
+            raise ResourceNotFoundException("品牌", brand_id)
+        return BrandResponse.model_validate(brand)
     
-    async def search_brands(self, keyword: str, limit: int = 10) -> List[Brand]:
-        """搜索品牌"""
-        return await self._repository.search_brands(keyword, limit)
+    async def update_brand_sort_order(self, brand_id: int, sort_order: int) -> BrandResponse:
+        """更新品牌排序"""
+        brand = await self._repository.update_sort_order(brand_id, sort_order)
+        if not brand:
+            raise ResourceNotFoundException("品牌", brand_id)
+        return BrandResponse.model_validate(brand)

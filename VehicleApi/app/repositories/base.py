@@ -60,6 +60,13 @@ class BaseRepository(Generic[T], QueryMonitorMixin, ABC):
         model_fields = {c.name for c in self.model.__table__.columns}
         filtered_data = {k: v for k, v in obj_data.items() if k in model_fields}
         
+        # 添加时间戳字段
+        from datetime import datetime
+        if hasattr(self.model, 'created_at') and 'created_at' not in filtered_data:
+            filtered_data['created_at'] = datetime.utcnow()
+        if hasattr(self.model, 'updated_at') and 'updated_at' not in filtered_data:
+            filtered_data['updated_at'] = datetime.utcnow()
+        
         db_obj = self.model(**filtered_data)
         self.db.add(db_obj)
         await self.db.commit()

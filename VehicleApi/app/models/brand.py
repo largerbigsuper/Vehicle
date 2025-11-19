@@ -20,7 +20,7 @@ class Brand(Base, TimestampMixin):
     id: Mapped[int] = mapped_column(primary_key=True, index=True, comment="品牌ID")
     name: Mapped[str] = mapped_column(String(100), unique=True, index=True, comment="品牌名称")
     display_name: Mapped[str] = mapped_column(String(100), comment="显示名称")
-    logo_url: Mapped[Optional[str]] = mapped_column(String(500), comment="品牌Logo URL")
+    logo_url: Mapped[Optional[str]] = mapped_column(Text, comment="品牌Logo URL")
     description: Mapped[Optional[str]] = mapped_column(Text, comment="品牌描述")
     country: Mapped[Optional[str]] = mapped_column(String(50), comment="品牌国家")
     website: Mapped[Optional[str]] = mapped_column(String(200), comment="官方网站")

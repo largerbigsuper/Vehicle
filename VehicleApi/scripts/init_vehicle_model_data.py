@@ -4,7 +4,6 @@
 import asyncio
 import sys
 import os
-from datetime import datetime
 
 # 添加项目根目录到Python路径
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -116,9 +115,7 @@ async def init_vehicle_model_data():
                     weight=model_data["weight"],
                     dimensions=model_data["dimensions"],
                     release_year=model_data["release_year"],
-                    description=model_data["description"],
-                    created_at=datetime.utcnow(),
-                    updated_at=datetime.utcnow()
+                    description=model_data["description"]
                 )
                 models.append(model)
             

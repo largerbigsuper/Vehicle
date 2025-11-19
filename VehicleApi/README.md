@@ -583,3 +583,6 @@ ab -n 10000 -c 100 http://localhost:8000/health
 ---
 
 *构建现代化、高性能的电动车平台API* 🚗⚡
+
+本地开发python解释器位置
+E:\zz_projects\Vehicle\VehicleApi\.venv\Scripts\python.exe

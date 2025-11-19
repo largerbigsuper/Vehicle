@@ -1,121 +1,105 @@
 """
-品牌仓储
+品牌数据访问层
 """
 from typing import List, Optional, Tuple
-from sqlalchemy import select, func, and_, or_
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import desc, asc, func, select
 
 from .base import BaseRepository
 from ..models.brand import Brand
-from ..models.vehicle_model import VehicleModel
-from ..models.second_hand_vehicle import SecondHandVehicle
+from ..schemas.brand import BrandCreate, BrandUpdate
 
 class BrandRepository(BaseRepository[Brand]):
-    """品牌仓储"""
+    """品牌仓储类"""
     
     def __init__(self, db: AsyncSession):
         super().__init__(db, Brand)
     
-    async def get_active_brands(self) -> List[Brand]:
-        """获取所有启用的品牌"""
+    async def get_by_name(self, name: str) -> Optional[Brand]:
+        """根据品牌名称获取品牌"""
+        result = await self.db.execute(select(Brand).where(Brand.name == name))
+        return result.scalar_one_or_none()
+    
+    async def get_active_brands(self, skip: int = 0, limit: int = 100) -> List[Brand]:
+        """获取启用的品牌列表"""
         result = await self.db.execute(
             select(Brand)
             .where(Brand.is_active == True)
-            .order_by(Brand.sort_order, Brand.name)
-        )
-        return result.scalars().all()
-    
-    async def search_brands(self, keyword: str, limit: int = 10) -> List[Brand]:
-        """搜索品牌"""
-        result = await self.db.execute(
-            select(Brand)
-            .where(
-                and_(
-                    Brand.is_active == True,
-                    or_(
-                        Brand.name.contains(keyword),
-                        Brand.display_name.contains(keyword)
-                    )
-                )
-            )
-            .order_by(Brand.sort_order, Brand.name)
+            .order_by(asc(Brand.sort_order), asc(Brand.name))
+            .offset(skip)
             .limit(limit)
         )
         return result.scalars().all()
     
-    async def get_brands_with_search(
-        self,
-        search: Optional[str] = None,
-        is_active: Optional[bool] = None,
-        country: Optional[str] = None,
-        skip: int = 0,
-        limit: int = 20
-    ) -> Tuple[List[Brand], int]:
-        """带搜索条件的品牌列表"""
-        conditions = []
+    async def search_brands(self, 
+                           keyword: Optional[str] = None,
+                           country: Optional[str] = None,
+                           is_active: Optional[bool] = None,
+                           skip: int = 0, 
+                           limit: int = 100) -> Tuple[List[Brand], int]:
+        """搜索品牌"""
+        query = select(Brand)
         
-        if search:
-            conditions.append(
-                or_(
-                    Brand.name.contains(search),
-                    Brand.display_name.contains(search)
-                )
+        # 关键词搜索
+        if keyword:
+            query = query.where(
+                Brand.name.contains(keyword) | 
+                Brand.display_name.contains(keyword) |
+                Brand.description.contains(keyword)
             )
         
-        if is_active is not None:
-            conditions.append(Brand.is_active == is_active)
-        
+        # 国家筛选
         if country:
-            conditions.append(Brand.country == country)
+            query = query.where(Brand.country == country)
         
-        # 构建查询
-        query = select(Brand)
+        # 状态筛选
+        if is_active is not None:
+            query = query.where(Brand.is_active == is_active)
+        
+        # 获取总数
         count_query = select(func.count(Brand.id))
         
-        if conditions:
-            where_clause = and_(*conditions)
-            query = query.where(where_clause)
-            count_query = count_query.where(where_clause)
+        # 应用相同的筛选条件
+        if keyword:
+            count_query = count_query.where(
+                Brand.name.contains(keyword) | 
+                Brand.display_name.contains(keyword) |
+                Brand.description.contains(keyword)
+            )
         
-        query = query.order_by(Brand.sort_order, Brand.name).offset(skip).limit(limit)
+        if country:
+            count_query = count_query.where(Brand.country == country)
         
-        # 执行查询
-        result = await self.db.execute(query)
-        brands = result.scalars().all()
+        if is_active is not None:
+            count_query = count_query.where(Brand.is_active == is_active)
         
         count_result = await self.db.execute(count_query)
         total = count_result.scalar()
         
-        return brands, total
-    
-    async def get_brand_vehicle_count(self, brand_id: int) -> int:
-        """获取品牌下的车型数量"""
-        result = await self.db.execute(
-            select(func.count(VehicleModel.id))
-            .where(VehicleModel.brand_id == brand_id)
+        # 分页和排序
+        items_result = await self.db.execute(
+            query.order_by(asc(Brand.sort_order), asc(Brand.name))
+            .offset(skip)
+            .limit(limit)
         )
-        return result.scalar() or 0
-    
-    async def get_brand_stats_data(self) -> List[dict]:
-        """获取品牌统计数据"""
-        query = select(
-            Brand.id,
-            Brand.name,
-            Brand.display_name,
-            Brand.logo_url,
-            func.count(VehicleModel.id).label('vehicle_count'),
-            func.count(SecondHandVehicle.id).label('second_hand_count')
-        ).select_from(
-            Brand
-            .outerjoin(VehicleModel, Brand.id == VehicleModel.brand_id)
-            .outerjoin(SecondHandVehicle, Brand.id == SecondHandVehicle.brand_id)
-        ).where(
-            Brand.is_active == True
-        ).group_by(
-            Brand.id, Brand.name, Brand.display_name, Brand.logo_url
-        ).order_by(
-            Brand.sort_order, Brand.name
-        )
+        items = items_result.scalars().all()
         
-        result = await self.db.execute(query)
-        return [dict(row._mapping) for row in result.all()]
+        return items, total
+    
+    async def update_sort_order(self, brand_id: int, sort_order: int) -> Optional[Brand]:
+        """更新品牌排序"""
+        brand = await self.get_by_id(brand_id)
+        if brand:
+            brand.sort_order = sort_order
+            await self.db.commit()
+            await self.db.refresh(brand)
+        return brand
+    
+    async def toggle_active_status(self, brand_id: int) -> Optional[Brand]:
+        """切换品牌启用状态"""
+        brand = await self.get_by_id(brand_id)
+        if brand:
+            brand.is_active = not brand.is_active
+            await self.db.commit()
+            await self.db.refresh(brand)
+        return brand
