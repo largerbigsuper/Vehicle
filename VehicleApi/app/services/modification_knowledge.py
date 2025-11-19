@@ -14,6 +14,22 @@ class ModificationKnowledgeService(BusinessService[Article]):
     def get_repository(self):
         return self._repository
 
+    async def get_knowledge_paginated(
+        self,
+        page: int = 1,
+        size: int = 20,
+        category: Optional[str] = None,
+        sort_by: str = "date"
+    ):
+        """分页获取改装知识列表"""
+        skip = (page - 1) * size
+        return await self._repository.get_articles_paginated(
+            skip=skip,
+            limit=size,
+            category=category,
+            sort_by=sort_by
+        )
+    
     async def get_knowledge_list(
         self,
         *,
@@ -30,7 +46,7 @@ class ModificationKnowledgeService(BusinessService[Article]):
             total = await self._repository.count()
         
         return {
-            "items": [ModificationKnowledgeResponse.from_orm(item).dict() for item in items],
+            "items": [ModificationKnowledgeResponse.model_validate(item).model_dump() for item in items],
             "total": total,
             "page": page,
             "size": size
@@ -57,7 +73,7 @@ class ModificationKnowledgeService(BusinessService[Article]):
         total = len(items)
         
         return {
-            "items": [ModificationKnowledgeResponse.from_orm(item).dict() for item in items],
+            "items": [ModificationKnowledgeResponse.model_validate(item).model_dump() for item in items],
             "total": total,
             "page": page,
             "size": size

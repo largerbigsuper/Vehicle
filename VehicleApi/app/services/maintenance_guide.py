@@ -30,7 +30,7 @@ class MaintenanceGuideService(BusinessService[Article]):
             total = await self._repository.count()
         
         return {
-            "items": [MaintenanceGuideResponse.from_orm(guide).dict() for guide in guides],
+            "items": [MaintenanceGuideResponse.model_validate(guide).model_dump() for guide in guides],
             "total": total,
             "page": page,
             "size": size
@@ -57,7 +57,7 @@ class MaintenanceGuideService(BusinessService[Article]):
         total = len(guides)
         
         return {
-            "items": [MaintenanceGuideResponse.from_orm(guide).dict() for guide in guides],
+            "items": [MaintenanceGuideResponse.model_validate(guide).model_dump() for guide in guides],
             "total": total,
             "page": page,
             "size": size

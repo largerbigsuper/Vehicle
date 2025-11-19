@@ -4,7 +4,9 @@ from typing import Optional
 # 第三方库
 from fastapi import APIRouter, Depends, Query, Request, HTTPException
 
+
 # 本地应用
+from ...services.news import NewsService
 from ...core.auth.decorators import require_admin
 from ...core.response_wrapper import api_response, paginated_api_response
 from ...dependencies import get_news_service
@@ -22,7 +24,7 @@ async def get_news(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     sort_by: str = Query("date", regex="^(date|views)$"),
-    news_service = Depends(get_news_service)
+    news_service: NewsService = Depends(get_news_service)
 ):
     news_items, total = await news_service.get_news_paginated(
         page=page,
@@ -43,7 +45,7 @@ async def get_news(
 async def get_news_item(
     news_id: int, 
     request: Request,
-    news_service = Depends(get_news_service)
+    news_service: NewsService = Depends(get_news_service)
 ):
     news_item = await news_service.get_news_by_id(news_id)
     if not news_item:
@@ -56,7 +58,7 @@ async def create_news(
     news_data: NewsCreate,
     request: Request,
     current_user = Depends(require_admin),
-    news_service = Depends(get_news_service)
+    news_service: NewsService = Depends(get_news_service)
 ):
     return await news_service.create_with_validation(news_data)
 
@@ -68,7 +70,7 @@ async def search_news(
     category: Optional[str] = Query(None),
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
-    news_service = Depends(get_news_service)
+    news_service: NewsService = Depends(get_news_service)
 ):
     news_items, total = await news_service.search_news(
         keyword=q,

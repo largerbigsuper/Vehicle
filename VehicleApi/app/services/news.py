@@ -26,7 +26,7 @@ class NewsService(BusinessService[Article]):
     ) -> Tuple[List[Article], int]:
         """分页获取新闻列表"""
         skip = (page - 1) * size
-        return await self._repository.get_news_paginated(
+        return await self._repository.get_articles_paginated(
             skip=skip,
             limit=size,
             category=category,
@@ -85,11 +85,12 @@ class NewsService(BusinessService[Article]):
 
     async def _create_temp_entity(self, obj_in: NewsCreate) -> Article:
         """创建临时实体用于验证"""
-        return Article(**obj_in.model_dump())
+        data = obj_in.model_dump(exclude={"related_model_ids"})
+        return Article(**data)
 
     async def _create_temp_entity_for_update(self, existing: Article, obj_in: NewsUpdate) -> Article:
         """创建更新后的临时实体"""
-        update_data = obj_in.model_dump(exclude_unset=True)
+        update_data = obj_in.model_dump(exclude_unset=True, exclude={"related_model_ids"})
         temp_entity = Article(**existing.__dict__)
         for field, value in update_data.items():
             setattr(temp_entity, field, value)

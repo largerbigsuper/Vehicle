@@ -61,3 +61,65 @@ class ArticleRepository(BaseRepository[Article]):
             await self.db.commit()
             return True
         return False
+    
+    async def get_articles_paginated(self, skip: int = 0, limit: int = 20, category: Optional[str] = None, sort_by: str = "date") -> tuple[List[Article], int]:
+        """分页获取文章"""
+        from sqlalchemy import func
+        
+        # 构建查询条件
+        conditions = [Article.article_type == self.article_type]
+        if category:
+            conditions.append(Article.category == category)
+        
+        # 排序条件
+        if sort_by == "views":
+            order_by = desc(Article.views)
+        else:  # 默认按日期排序
+            order_by = desc(Article.created_at)
+        
+        # 获取数据
+        result = await self.db.execute(
+            select(Article).where(*conditions).order_by(order_by).offset(skip).limit(limit)
+        )
+        articles = list(result.scalars().all())
+        
+        # 获取总数
+        count_result = await self.db.execute(
+            select(func.count(Article.id)).where(*conditions)
+        )
+        total = count_result.scalar()
+        
+        return articles, total
+    
+    async def get_by_category_paginated(self, category: str, skip: int = 0, limit: int = 20) -> tuple[List[Article], int]:
+        """按分类分页获取文章"""
+        return await self.get_articles_paginated(skip=skip, limit=limit, category=category)
+    
+    async def search_news(self, keyword: str, skip: int = 0, limit: int = 20, category: Optional[str] = None) -> tuple[List[Article], int]:
+        """搜索文章"""
+        from sqlalchemy import func
+        
+        # 构建查询条件
+        conditions = [
+            Article.article_type == self.article_type,
+            or_(
+                Article.title.contains(keyword),
+                Article.content.contains(keyword)
+            )
+        ]
+        if category:
+            conditions.append(Article.category == category)
+        
+        # 获取数据
+        result = await self.db.execute(
+            select(Article).where(*conditions).order_by(desc(Article.created_at)).offset(skip).limit(limit)
+        )
+        articles = list(result.scalars().all())
+        
+        # 获取总数
+        count_result = await self.db.execute(
+            select(func.count(Article.id)).where(*conditions)
+        )
+        total = count_result.scalar()
+        
+        return articles, total
