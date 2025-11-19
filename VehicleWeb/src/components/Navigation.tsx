@@ -82,7 +82,7 @@ const Navigation: React.FC<NavigationProps> = ({
             <Link to="/compare" className={getNavLinkClass('compare')}>产品对比</Link>
             <Link to="/maintenance" className={getNavLinkClass('maintenance')}>使用维护</Link>
             <Link to="/database" className={getNavLinkClass('database')}>车型数据库</Link>
-            <Link to="/brand" className={getNavLinkClass('brand')}>品牌管理</Link>
+            <Link to="/brand" className={getNavLinkClass('brand')}>品牌数据库</Link>
           </nav>
           
           {/* 右侧：搜索、通知、用户 */}
@@ -209,7 +209,7 @@ const Navigation: React.FC<NavigationProps> = ({
               currentPage === 'brand' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
             } transition-colors`}>
               <i className="fas fa-building w-5"></i>
-              {!isSidebarCollapsed && <span>品牌管理</span>}
+              {!isSidebarCollapsed && <span>品牌数据库</span>}
             </Link>
             <Link to="/user-center" className={`flex items-center space-x-3 px-3 py-2 rounded-lg ${
               currentPage === 'user-center' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'

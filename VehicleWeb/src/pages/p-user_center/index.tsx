@@ -479,13 +479,49 @@ const UserCenter: React.FC = () => {
           </div>
         </section>
 
+        {/* 管理功能区 */}
+        <section className="mb-8 animate-slide-up">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Link to="/article-manage" className="bg-white rounded-xl shadow-card p-6 hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1">
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                  <i className="fas fa-edit text-purple-600 text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">文章管理</h3>
+                  <p className="text-gray-600 text-sm">管理新车资讯、维护指南和改装知识</p>
+                </div>
+              </div>
+            </Link>
+            <Link to="/second-hand-publish" className="bg-white rounded-xl shadow-card p-6 hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1">
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                  <i className="fas fa-car text-green-600 text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">发布二手车</h3>
+                  <p className="text-gray-600 text-sm">发布二手车信息</p>
+                </div>
+              </div>
+            </Link>
+            <Link to="/brand-manage" className="bg-white rounded-xl shadow-card p-6 hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1">
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <i className="fas fa-building text-blue-600 text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">品牌管理</h3>
+                  <p className="text-gray-600 text-sm">管理车辆品牌信息</p>
+                </div>
+              </div>
+            </Link>
+          </div>
+        </section>
+
         {/* 我的发布区 */}
         <section id="my-posts-section" className="mb-8 animate-slide-up">
           <div className="flex items-center justify-between mb-6">
             <h2 id="posts-title" className="text-2xl font-bold text-text-primary">我的发布</h2>
-            <Link to="/second-hand-publish" id="publish-new-btn" className="bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary transition-colors">
-              <i className="fas fa-plus mr-2"></i>发布二手车
-            </Link>
           </div>
           <div id="posts-table-container" className="bg-white rounded-xl shadow-card overflow-hidden">
             <div className="overflow-x-auto">

@@ -526,16 +526,10 @@ const BrandManagementPage: React.FC = () => {
         <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl p-8 mb-8 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-4xl font-bold mb-3">品牌管理</h1>
-              <p className="text-purple-100 text-lg">管理电动车品牌信息，构建完整品牌生态</p>
+              <h1 className="text-4xl font-bold mb-3">品牌数据库</h1>
+              <p className="text-purple-100 text-lg">浏览电动车品牌信息，了解品牌历史与产品</p>
             </div>
-            <button 
-              className="bg-white text-purple-600 px-8 py-4 rounded-xl font-semibold hover:bg-purple-50 transition-all duration-300 flex items-center space-x-3 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
-              onClick={() => navigate('/brand-edit')}
-            >
-              <i className="fas fa-plus text-lg"></i>
-              <span>添加品牌</span>
-            </button>
+
           </div>
         </div>
 
@@ -643,25 +637,10 @@ const BrandManagementPage: React.FC = () => {
                     </div>
                     <div className="flex items-center space-x-2">
                       <button 
-                        className="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/brand-edit?id=${brand.id}`);
-                        }}
-                      >
-                        <i className="fas fa-edit mr-1"></i>编辑
-                      </button>
-                      <button 
-                        className="px-3 py-1 text-xs bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors"
-                        onClick={(e) => handleDeleteBrand(e, brand.id)}
-                      >
-                        <i className="fas fa-trash mr-1"></i>删除
-                      </button>
-                      <button 
                         className="px-3 py-1 text-xs bg-primary text-white rounded-lg hover:bg-secondary transition-colors"
                         onClick={(e) => handleViewBrand(e, brand.id)}
                       >
-                        <i className="fas fa-eye mr-1"></i>查看
+                        <i className="fas fa-eye mr-1"></i>查看详情
                       </button>
                     </div>
                   </div>
