@@ -23,6 +23,8 @@ class User(Base, TimestampMixin):
     
     id: Mapped[int] = mapped_column(primary_key=True, index=True, comment="用户ID")
     username: Mapped[str] = mapped_column(String(50), unique=True, index=True, comment="用户名")
+    nickname: Mapped[Optional[str]] = mapped_column(String(50), comment="昵称")
+    avatar: Mapped[Optional[str]] = mapped_column(String(500), comment="头像URL")
     password_hash: Mapped[str] = mapped_column(String(255), comment="密码哈希")
     email: Mapped[str] = mapped_column(String(100), unique=True, index=True, comment="邮箱地址")
     phone: Mapped[Optional[str]] = mapped_column(String(20), index=True, comment="手机号码")

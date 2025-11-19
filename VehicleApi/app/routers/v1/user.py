@@ -9,7 +9,7 @@ from ...models.user import User
 from ...core.auth.decorators import get_current_active_user, require_permission
 from ...core.response_wrapper import api_response, paginated_api_response
 from ...dependencies import get_user_service
-from ...schemas.user import UserCreate, UserUpdate, UserResponse
+from ...schemas.user import UserCreate, UserUpdate, UserResponse, UserProfileUpdate
 from ...schemas.role import RolesResponse
 from ...schemas.responses import SuccessResponse, PaginatedResponse
 from ...services.user import UserService
@@ -56,6 +56,60 @@ async def get_users(
         "page": page,
         "size": size
     }
+
+# 个人中心相关接口（必须在/{user_id}之前）
+@router.get("/me", response_model=SuccessResponse[UserResponse])
+@api_response("获取个人信息成功")
+async def get_my_profile(
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    service: UserService = Depends(get_user_service)
+):
+    """获取当前用户个人信息"""
+    user_data = {
+        "id": current_user.id,
+        "username": current_user.username,
+        "nickname": current_user.nickname,
+        "avatar": current_user.avatar,
+        "email": current_user.email,
+        "phone": current_user.phone,
+        "is_active": current_user.is_active,
+        "is_verified": current_user.is_verified,
+        "created_at": current_user.created_at,
+        "updated_at": current_user.updated_at,
+        "last_login_date": current_user.last_login_date,
+        "roles": [role.name for role in current_user.roles] if current_user.roles else []
+    }
+    return user_data
+
+@router.put("/me", response_model=SuccessResponse[UserResponse])
+@api_response("更新个人信息成功")
+async def update_my_profile(
+    profile_data: UserProfileUpdate,
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+    service: UserService = Depends(get_user_service)
+):
+    """更新当前用户个人信息"""
+    user = await service.update_profile(current_user.id, profile_data)
+    if not user:
+        raise ResourceNotFoundException("用户", current_user.id)
+    
+    user_data = {
+        "id": user.id,
+        "username": user.username,
+        "nickname": user.nickname,
+        "avatar": user.avatar,
+        "email": user.email,
+        "phone": user.phone,
+        "is_active": user.is_active,
+        "is_verified": user.is_verified,
+        "created_at": user.created_at,
+        "updated_at": user.updated_at,
+        "last_login_date": user.last_login_date,
+        "roles": [role.name for role in user.roles] if user.roles else []
+    }
+    return user_data
 
 @router.get("/{user_id}", response_model=SuccessResponse[UserResponse])
 @api_response("获取用户详情成功")

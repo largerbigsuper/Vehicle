@@ -14,6 +14,8 @@ from ..models.role import Role
 from ..models.permission import Permission
 from ..models.login_log import LoginLog
 from ..models.user_session import UserSession
+from ..repositories.user import UserRepository
+from ..repositories.role import RoleRepository
 from ..core.auth.jwt_handler import jwt_handler
 from ..core.auth.session import SessionManager
 from ..core.auth.rbac import RBACManager
@@ -28,12 +30,13 @@ class AuthService(BusinessService[User]):
     
     def __init__(self, db: AsyncSession):
         super().__init__(db)
+        self.user_repository = UserRepository(db)
+        self.role_repository = RoleRepository(db)
         self.session_manager = SessionManager(db)
         self.rbac_manager = RBACManager(db)
     
     def get_repository(self):
-        """AuthService不使用标准仓储模式"""
-        return None
+        return self.user_repository
     
     async def register_user(
         self, 
@@ -44,58 +47,28 @@ class AuthService(BusinessService[User]):
         """用户注册"""
         try:
             # 检查用户名是否已存在
-            result = await self.db.execute(
-                select(User).where(User.username == user_data.username)
-            )
-            existing_user = result.scalar_one_or_none()
-            
+            existing_user = await self.user_repository.get_by_username(user_data.username)
             if existing_user:
                 raise ValidationError("用户名已存在")
             
             # 检查邮箱是否已存在
-            result = await self.db.execute(
-                select(User).where(User.email == user_data.email)
-            )
-            existing_email = result.scalar_one_or_none()
-            
+            existing_email = await self.user_repository.get_by_email(user_data.email)
             if existing_email:
                 raise ValidationError("邮箱已被注册")
             
             # 创建用户
             hashed_password = jwt_handler.get_password_hash(user_data.password)
-            user = User(
-                username=user_data.username,
-                email=user_data.email,
-                phone=user_data.phone,
-                password_hash=hashed_password,
-                is_active=True,
-                is_verified=False
-            )
+            user_dict = {
+                "username": user_data.username,
+                "email": user_data.email,
+                "phone": user_data.phone,
+                "password_hash": hashed_password,
+                "is_active": True,
+                "is_verified": False
+            }
             
-            self.db.add(user)
-            await self.db.flush()  # 获取用户ID
-            
-            # 分配默认角色
-            result = await self.db.execute(
-                select(Role).where(Role.name == "user")
-            )
-            default_role = result.scalar_one_or_none()
-            if default_role:
-                # 使用SQL直接插入关联表，避免懒加载
-                from ..models.role import user_roles
-                await self.db.execute(
-                    user_roles.insert().values(user_id=user.id, role_id=default_role.id)
-                )
-            
+            user = await self.user_repository.create_user_with_role(user_dict, "user")
             await self.db.commit()
-            
-            # 重新查询用户以获取完整的关系数据
-            result = await self.db.execute(
-                select(User).options(
-                    selectinload(User.roles)
-                ).where(User.id == user.id)
-            )
-            user = result.scalar_one()
             
             # 记录注册日志
             await self.session_manager.log_login_attempt(
@@ -128,13 +101,9 @@ class AuthService(BusinessService[User]):
         """用户登录"""
         try:
             # 获取最近的登录尝试记录
-            result = await self.db.execute(
-                select(LoginLog).where(
-                    LoginLog.username == login_data.username,
-                    LoginLog.login_time > datetime.utcnow() - timedelta(minutes=15)
-                )
+            recent_attempts = await self.session_manager.get_recent_login_attempts(
+                login_data.username, minutes=15
             )
-            recent_attempts = result.scalars().all()
             
             # 验证登录尝试
             attempt_validation = AuthValidator.validate_login_attempt(
@@ -145,12 +114,7 @@ class AuthService(BusinessService[User]):
                 raise AuthenticationError("; ".join(attempt_validation["errors"]))
             
             # 查找用户并预加载角色权限
-            result = await self.db.execute(
-                select(User).options(
-                    selectinload(User.roles).selectinload(Role.permissions)
-                ).where(User.username == login_data.username)
-            )
-            user = result.scalar_one_or_none()
+            user = await self.user_repository.get_by_username_with_roles(login_data.username)
             
             # 验证用户和密码
             if not user or not jwt_handler.verify_password(login_data.password, user.password_hash):
@@ -271,10 +235,7 @@ class AuthService(BusinessService[User]):
     ) -> Dict[str, Any]:
         """修改密码"""
         try:
-            result = await self.db.execute(
-                select(User).where(User.id == user_id)
-            )
-            user = result.scalar_one_or_none()
+            user = await self.user_repository.get_by_id(user_id)
             if not user:
                 raise AuthenticationError("用户不存在")
             
@@ -288,7 +249,7 @@ class AuthService(BusinessService[User]):
                 raise ValidationError("; ".join(password_validation["errors"]))
             
             # 更新密码
-            user.password_hash = jwt_handler.get_password_hash(new_password)
+            await self.user_repository.update_password(user_id, jwt_handler.get_password_hash(new_password))
             await self.db.commit()
             
             # 登出所有其他会话

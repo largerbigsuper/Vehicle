@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException
 from .base import BusinessService
 from ..repositories.user import UserRepository
-from ..schemas.user import UserCreate, UserUpdate
+from ..schemas.user import UserCreate, UserUpdate, UserProfileUpdate
 from ..models import User
 from ..core.auth.jwt_handler import jwt_handler
 
@@ -118,3 +118,19 @@ class UserService(BusinessService[User]):
     async def remove_role(self, user_id: int, role_name: str) -> bool:
         """移除角色"""
         return await self._repository.remove_role(user_id, role_name)
+    
+    async def update_profile(self, user_id: int, profile_data: UserProfileUpdate) -> Optional[User]:
+        """更新个人资料"""
+        user = await self._repository.get_by_id(user_id)
+        if not user:
+            return None
+        
+        # 检查邮箱冲突
+        if profile_data.email and profile_data.email != user.email:
+            existing_email = await self._repository.get_by_email(profile_data.email)
+            if existing_email:
+                raise HTTPException(status_code=400, detail="邮箱已存在")
+        
+        # 更新个人资料
+        update_dict = profile_data.model_dump(exclude_unset=True)
+        return await self._repository.update(user_id, update_dict)

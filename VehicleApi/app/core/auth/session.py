@@ -260,3 +260,13 @@ class SessionManager:
                 return True
         
         return False
+    
+    async def get_recent_login_attempts(self, username: str, minutes: int = 15) -> List[LoginLog]:
+        """获取最近的登录尝试记录"""
+        result = await self.db.execute(
+            select(LoginLog).where(
+                LoginLog.username == username,
+                LoginLog.login_time > datetime.utcnow() - timedelta(minutes=minutes)
+            )
+        )
+        return result.scalars().all()

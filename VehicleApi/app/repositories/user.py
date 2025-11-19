@@ -126,3 +126,48 @@ class UserRepository(BaseRepository[User]):
                 return True
         
         return False
+    
+    async def get_by_username_with_roles(self, username: str) -> Optional[User]:
+        """根据用户名获取用户（预加载角色和权限）"""
+        result = await self.db.execute(
+            select(User).where(User.username == username)
+            .options(
+                selectinload(User.roles).selectinload(Role.permissions)
+            )
+        )
+        return result.scalar_one_or_none()
+    
+    async def create_user_with_role(self, user_data: dict, role_name: str) -> User:
+        """创建用户并分配角色"""
+        # 创建用户
+        user = User(**user_data)
+        self.db.add(user)
+        await self.db.flush()  # 获取用户ID
+        
+        # 分配默认角色
+        role_result = await self.db.execute(
+            select(Role).where(Role.name == role_name)
+        )
+        default_role = role_result.scalar_one_or_none()
+        if default_role:
+            from ..models.role import user_roles
+            await self.db.execute(
+                user_roles.insert().values(user_id=user.id, role_id=default_role.id)
+            )
+        
+        # 重新查询用户以获取完整的关系数据
+        result = await self.db.execute(
+            select(User).options(
+                selectinload(User.roles)
+            ).where(User.id == user.id)
+        )
+        return result.scalar_one()
+    
+    async def update_password(self, user_id: int, password_hash: str) -> bool:
+        """更新用户密码"""
+        user = await self.get_by_id(user_id)
+        if not user:
+            return False
+        
+        user.password_hash = password_hash
+        return True

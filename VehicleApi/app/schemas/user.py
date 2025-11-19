@@ -9,6 +9,8 @@ class UserBase(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
     
     username: str
+    nickname: Optional[str] = None
+    avatar: Optional[str] = None
     email: Optional[EmailStr] = None
     phone: Optional[str] = None
 
@@ -20,6 +22,8 @@ class UserUpdate(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
     
     username: Optional[str] = None
+    nickname: Optional[str] = None
+    avatar: Optional[str] = None
     email: Optional[EmailStr] = None
     phone: Optional[str] = None
     password: Optional[str] = None
@@ -45,3 +49,11 @@ class UserListResponse(BaseModel):
     is_active: bool
     created_at: datetime
     roles: Optional[List[str]] = []
+
+class UserProfileUpdate(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+    
+    nickname: Optional[str] = None
+    avatar: Optional[str] = None
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = None
