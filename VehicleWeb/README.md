@@ -207,12 +207,205 @@ npm run build
 npx tsc --noEmit
 ```
 
+## 🎨 全局UI组件规范
+
+### 导航栏 (Navigation)
+
+**组件位置**: `src/components/Navigation.tsx`
+
+**使用规范**:
+- 所有页面（除登录页）必须使用Layout组件包裹，自动包含导航栏
+- 导航栏会自动处理登录状态显示
+- 登录用户显示用户菜单，未登录显示登录按钮
+
+```tsx
+// 页面组件标准结构
+const MyPage: React.FC = () => {
+  return (
+    <Layout>
+      {/* 页面内容 */}
+    </Layout>
+  );
+};
+```
+
+### 确认提示 (ConfirmDialog)
+
+**组件位置**: `src/components/ConfirmDialog.tsx`  
+**Hook位置**: `src/hooks/useConfirm.ts`
+
+**使用规范**:
+- 所有删除操作必须使用ConfirmDialog，禁用原生confirm()
+- 支持三种类型：danger（删除）、warning（警告）、info（信息）
+- 使用Promise-based API，支持async/await
+
+```tsx
+// 标准使用方式
+const { confirmState, confirm } = useConfirm();
+
+const handleDelete = async () => {
+  const confirmed = await confirm({
+    title: '删除确认',
+    message: '确定要删除吗？此操作不可恢复。',
+    confirmText: '删除',
+    cancelText: '取消',
+    type: 'danger'
+  });
+  
+  if (confirmed) {
+    // 执行删除操作
+  }
+};
+
+// 在JSX中添加
+<ConfirmDialog {...confirmState} />
+```
+
+### 操作结果提示 (Toast)
+
+**组件位置**: `src/components/Toast.tsx`  
+**Hook位置**: `src/hooks/useToast.ts`
+
+**使用规范**:
+- 所有操作反馈必须使用Toast，禁用alert()
+- 成功提示使用绿色，带🎉表情符号
+- 错误提示使用红色
+- 自动3秒消失，右上角显示
+
+```tsx
+// 标准使用方式
+const { toast, showToast, hideToast } = useToast();
+
+// 成功提示
+showToast('🎉 操作成功', 'success');
+
+// 错误提示
+showToast('操作失败，请重试', 'error');
+
+// 在JSX中添加
+<Toast {...toast} onClose={hideToast} />
+```
+
+### 富文本编辑器 (RichTextEditor)
+
+**组件位置**: `src/components/RichTextEditor.tsx`
+
+**使用规范**:
+- 用于需要富文本编辑的场景（如品牌描述、文章内容）
+- 支持基本格式化：粗体、斜体、下划线、列表、对齐
+- 显示时使用dangerouslySetInnerHTML渲染HTML内容
+
+```tsx
+// 编辑时使用
+<RichTextEditor
+  value={description}
+  onChange={setDescription}
+  placeholder="请输入描述..."
+/>
+
+// 显示时使用
+<div 
+  className="prose prose-sm max-w-none"
+  dangerouslySetInnerHTML={{ __html: description }}
+/>
+```
+
+## 📋 开发规范
+
+### 页面开发标准流程
+
+1. **页面结构**:
+   ```tsx
+   import Layout from '../components/Layout';
+   import Toast from '../components/Toast';
+   import ConfirmDialog from '../components/ConfirmDialog';
+   import { useToast } from '../hooks/useToast';
+   import { useConfirm } from '../hooks/useConfirm';
+   
+   const MyPage: React.FC = () => {
+     const { toast, showToast, hideToast } = useToast();
+     const { confirmState, confirm } = useConfirm();
+     
+     return (
+       <Layout>
+         {/* 页面内容 */}
+         
+         {/* 必需的全局组件 */}
+         <ConfirmDialog {...confirmState} />
+         <Toast {...toast} onClose={hideToast} />
+       </Layout>
+     );
+   };
+   ```
+
+2. **API请求处理**:
+   ```tsx
+   try {
+     const result = await apiRequest('/api/endpoint');
+     showToast('🎉 操作成功', 'success');
+   } catch (error: any) {
+     showToast(error.message || '操作失败', 'error');
+   }
+   ```
+
+3. **删除操作处理**:
+   ```tsx
+   const handleDelete = async (id: string, name: string) => {
+     const confirmed = await confirm({
+       title: '删除确认',
+       message: `确定要删除"${name}"吗？此操作不可恢复。`,
+       confirmText: '删除',
+       type: 'danger'
+     });
+     
+     if (!confirmed) return;
+     
+     try {
+       await apiRequest(`/api/items/${id}`, { method: 'DELETE' });
+       showToast('🎉 删除成功', 'success');
+       // 刷新列表
+     } catch (error: any) {
+       showToast(error.message || '删除失败', 'error');
+     }
+   };
+   ```
+
+### 强制性规范
+
+❌ **禁止使用**:
+- `alert()` - 使用Toast替代
+- `confirm()` - 使用ConfirmDialog替代
+- 直接在页面中写导航栏 - 使用Layout组件
+
+✅ **必须使用**:
+- Layout组件包裹所有页面（除登录页）
+- Toast组件处理所有操作反馈
+- ConfirmDialog组件处理所有确认操作
+- 成功提示必须带🎉表情符号
+
+### 样式规范
+
+- 使用Tailwind CSS类名
+- 动画样式已定义在`src/styles/animations.css`
+- 主色调：primary（紫色）、secondary（粉色）
+- 圆角：`rounded-xl`（12px）
+- 阴影：`shadow-card`、`shadow-card-hover`
+
 ## 贡献指南
 
 1. Fork 项目
 2. 创建功能分支: `git checkout -b feature/new-feature`
-3. 提交更改: `git commit -am 'Add new feature'`
-4. 推送分支: `git push origin feature/new-feature`
-5. 提交 Pull Request
+3. **遵循上述UI组件规范开发**
+4. 提交更改: `git commit -am 'Add new feature'`
+5. 推送分支: `git push origin feature/new-feature`
+6. 提交 Pull Request
+
+### Code Review检查点
+
+- [ ] 是否使用Layout组件
+- [ ] 是否正确使用Toast替代alert
+- [ ] 是否正确使用ConfirmDialog替代confirm
+- [ ] 成功提示是否包含🎉表情符号
+- [ ] 是否遵循Tailwind CSS规范
 
 

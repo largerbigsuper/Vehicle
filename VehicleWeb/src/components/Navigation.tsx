@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../contexts/UserContext';
 
 interface NavigationProps {
@@ -19,7 +19,32 @@ const Navigation: React.FC<NavigationProps> = ({
   onSearchChange,
   onSearchKeyPress
 }) => {
-  const { user } = useUser();
+  const { user, loading, logout } = useUser();
+  const navigate = useNavigate();
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+  
+  // 点击外部关闭下拉菜单
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setShowUserMenu(false);
+      }
+    };
+    
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+  
+  const handleLogin = () => {
+    navigate('/login');
+  };
+  
+  const handleLogout = () => {
+    logout();
+    setShowUserMenu(false);
+    navigate('/home');
+  };
 
   const getNavLinkClass = (page: string) => {
     return currentPage === page
@@ -77,16 +102,56 @@ const Navigation: React.FC<NavigationProps> = ({
               <i className="fas fa-bell text-gray-600"></i>
               <span className="absolute -top-1 -right-1 w-3 h-3 bg-danger rounded-full"></span>
             </button>
-            <div className="relative">
-              <Link to="/user-center" className="flex items-center space-x-2 p-1 rounded-lg hover:bg-gray-100">
-                <img 
-                  src={user?.avatar || "https://s.coze.cn/image/xo0RFWm68lM/"} 
-                  alt="用户头像" 
-                  className="w-8 h-8 rounded-full" 
-                />
-                <span className="hidden md:block text-sm text-text-primary">{user?.nickname || user?.username || '用户'}</span>
-                <i className="fas fa-chevron-down text-xs text-text-secondary"></i>
-              </Link>
+            <div className="relative" ref={userMenuRef}>
+              {loading ? (
+                <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+              ) : user ? (
+                <>
+                  <button 
+                    onClick={() => setShowUserMenu(!showUserMenu)}
+                    className="flex items-center space-x-2 p-1 rounded-lg hover:bg-gray-100"
+                  >
+                    <img 
+                      src={user.avatar || "https://s.coze.cn/image/xo0RFWm68lM/"} 
+                      alt="用户头像" 
+                      className="w-8 h-8 rounded-full" 
+                    />
+                    <span className="hidden md:block text-sm text-text-primary">{user.nickname || user.username}</span>
+                    <i className="fas fa-chevron-down text-xs text-text-secondary"></i>
+                  </button>
+                  
+                  {/* 用户下拉菜单 */}
+                  {showUserMenu && (
+                    <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+                      <div className="py-2">
+                        <Link 
+                          to="/user-center" 
+                          className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                          onClick={() => setShowUserMenu(false)}
+                        >
+                          <i className="fas fa-user mr-3"></i>
+                          个人中心
+                        </Link>
+                        <button 
+                          onClick={handleLogout}
+                          className="w-full flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        >
+                          <i className="fas fa-sign-out-alt mr-3"></i>
+                          退出登录
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <button 
+                  onClick={handleLogin}
+                  className="flex items-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-secondary transition-colors"
+                >
+                  <i className="fas fa-sign-in-alt"></i>
+                  <span className="hidden md:block">登录</span>
+                </button>
+              )}
             </div>
           </div>
         </div>

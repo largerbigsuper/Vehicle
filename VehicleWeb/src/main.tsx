@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import App from './App';
 import './index.css';
+import './styles/animations.css';
 
 window.onerror = function(message, source, lineno, colno, error) {
   console.log('全局 onerror 捕获到错误:', {
