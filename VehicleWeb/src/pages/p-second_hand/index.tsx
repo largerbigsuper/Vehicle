@@ -1,7 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import styles from './styles.module.css';
 
 interface FilterState {
   brand: string[];
@@ -153,7 +152,7 @@ const SecondHandPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 text-text-primary">
       {/* 主内容区 */}
-      <div ref={mainContentRef}>
+      <div className="p-6" ref={mainContentRef}>
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 mb-8 text-white">
           <div className="flex items-center justify-between">
@@ -413,7 +412,7 @@ const SecondHandPage: React.FC = () => {
             {/* 二手车卡片1 */}
             <div 
               onClick={() => handleSecondHandCardClick('sh001')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <div className="relative">
                 <img 
@@ -450,7 +449,7 @@ const SecondHandPage: React.FC = () => {
             {/* 二手车卡片2 */}
             <div 
               onClick={() => handleSecondHandCardClick('sh002')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <div className="relative">
                 <img 
@@ -487,7 +486,7 @@ const SecondHandPage: React.FC = () => {
             {/* 二手车卡片3 */}
             <div 
               onClick={() => handleSecondHandCardClick('sh003')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <div className="relative">
                 <img 
@@ -524,7 +523,7 @@ const SecondHandPage: React.FC = () => {
             {/* 二手车卡片4 */}
             <div 
               onClick={() => handleSecondHandCardClick('sh004')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <div className="relative">
                 <img 
@@ -561,7 +560,7 @@ const SecondHandPage: React.FC = () => {
             {/* 二手车卡片5 */}
             <div 
               onClick={() => handleSecondHandCardClick('sh005')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <div className="relative">
                 <img 
@@ -598,7 +597,7 @@ const SecondHandPage: React.FC = () => {
             {/* 二手车卡片6 */}
             <div 
               onClick={() => handleSecondHandCardClick('sh006')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <div className="relative">
                 <img 

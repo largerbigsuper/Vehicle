@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import styles from './styles.module.css';
 
 interface ModelData {
   id: string;
@@ -385,7 +384,7 @@ const DatabasePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* 主内容区 */}
-      <div>
+      <div className="p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-8 mb-8 text-white">
           <div className="flex items-center justify-between">
@@ -525,7 +524,7 @@ const DatabasePage: React.FC = () => {
                   <button 
                     onClick={() => handleSortChange('default')}
                     className={`px-3 py-1 text-sm rounded-lg ${
-                      currentSortType === 'default' ? styles.sortActive : styles.sortInactive
+                      currentSortType === 'default' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'
                     } hover:bg-gray-100`}
                   >
                     默认
@@ -533,7 +532,7 @@ const DatabasePage: React.FC = () => {
                   <button 
                     onClick={() => handleSortChange('price-asc')}
                     className={`px-3 py-1 text-sm rounded-lg ${
-                      currentSortType === 'price-asc' ? styles.sortActive : styles.sortInactive
+                      currentSortType === 'price-asc' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'
                     } hover:bg-gray-100`}
                   >
                     价格↑
@@ -541,7 +540,7 @@ const DatabasePage: React.FC = () => {
                   <button 
                     onClick={() => handleSortChange('price-desc')}
                     className={`px-3 py-1 text-sm rounded-lg ${
-                      currentSortType === 'price-desc' ? styles.sortActive : styles.sortInactive
+                      currentSortType === 'price-desc' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'
                     } hover:bg-gray-100`}
                   >
                     价格↓
@@ -549,7 +548,7 @@ const DatabasePage: React.FC = () => {
                   <button 
                     onClick={() => handleSortChange('range-asc')}
                     className={`px-3 py-1 text-sm rounded-lg ${
-                      currentSortType === 'range-asc' ? styles.sortActive : styles.sortInactive
+                      currentSortType === 'range-asc' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'
                     } hover:bg-gray-100`}
                   >
                     续航↑
@@ -557,7 +556,7 @@ const DatabasePage: React.FC = () => {
                   <button 
                     onClick={() => handleSortChange('range-desc')}
                     className={`px-3 py-1 text-sm rounded-lg ${
-                      currentSortType === 'range-desc' ? styles.sortActive : styles.sortInactive
+                      currentSortType === 'range-desc' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'
                     } hover:bg-gray-100`}
                   >
                     续航↓
@@ -575,7 +574,7 @@ const DatabasePage: React.FC = () => {
               <div 
                 key={model.id}
                 onClick={() => handleModelCardClick(model.id)}
-                className={`bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer ${styles.cardHoverEffect}`}
+                className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
               >
                 <img 
                   src={model.image} 

@@ -142,7 +142,8 @@ const BrandDetailPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div>
+      {/* 主内容区 */}
+      <div className="p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 mb-8 text-white">
           <div className="flex items-center justify-between">

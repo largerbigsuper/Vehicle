@@ -3,41 +3,95 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import styles from './styles.module.css';
+import Layout from '../../components/Layout';
+import Toast from '../../components/Toast';
+import { useToast } from '../../hooks/useToast';
 
 interface NewsItem {
-  id: string;
-  category: string;
-  categoryColor: string;
-  timeAgo: string;
+  id: number;
   title: string;
-  summary: string;
+  content: string;
   author: string;
-  views: string;
-  comments: string;
-  likes: string;
-  imageUrl: string;
-  isLiked: boolean;
+  article_type: string;
+  category: string;
+  tags?: string[];
+  image_urls?: string[];
+  views: number;
+  created_at: string;
+  updated_at?: string;
 }
 
 const NewsPage: React.FC = () => {
   const navigate = useNavigate();
+  const { toast, showToast, hideToast } = useToast();
   const [activeFilter, setActiveFilter] = useState('all');
   const [sortBy, setSortBy] = useState('time');
   const [newsSearchValue, setNewsSearchValue] = useState('');
-  const [newsItems, setNewsItems] = useState<NewsItem[]>([
+  const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  
+  // API基础URL
+  const API_BASE_URL = 'http://localhost:8000/api/v1';
+  
+  // API请求封装
+  const apiRequest = async (url: string, options: RequestInit = {}) => {
+    const response = await fetch(`${API_BASE_URL}${url}`, {
+      'Content-Type': 'application/json',
+      ...options.headers,
+      ...options
+    });
+    
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ detail: '请求失败' }));
+      throw new Error(error.detail || '请求失败');
+    }
+    
+    return response.json();
+  };
+  
+  // 获取新闻列表
+  const fetchNews = async (page = 1, category?: string, keyword?: string) => {
+    try {
+      setLoading(true);
+      const params = new URLSearchParams();
+      params.append('page', page.toString());
+      params.append('page_size', '10');
+      if (category && category !== 'all') {
+        params.append('category', category);
+      }
+      if (keyword) {
+        params.append('keyword', keyword);
+      }
+      
+      const response = await apiRequest(`/articles/news?${params.toString()}`);
+      setNewsItems(response.data.items);
+      setTotalPages(response.data.total_pages);
+      setTotal(response.data.total);
+    } catch (error: any) {
+      showToast(error.message || '获取新闻失败', 'error');
+      // 使用模拟数据作为后备
+      setNewsItems(getMockNews());
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  // 模拟新闻数据
+  const getMockNews = (): NewsItem[] => [
     {
-      id: 'news-001',
-      category: '新车评测',
-      categoryColor: 'bg-primary',
-      timeAgo: '2小时前',
+      id: 1,
       title: '2024年最新电动车技术趋势深度解析',
-      summary: '从电池技术到智能驾驶，全面解读今年电动车行业的最新发展趋势。本文将深入分析固态电池、快充技术、智能化配置等关键领域的突破，为消费者提供专业的购车参考...',
+      content: '从电池技术到智能驾驶，全面解读今年电动车行业的最新发展趋势。本文将深入分析固态电池、快充技术、智能化配置等关键领域的突破，为消费者提供专业的购车参考...',
       author: '电动车专家',
-      views: '1.2k',
-      comments: '23',
-      likes: '89',
-      imageUrl: 'https://s.coze.cn/image/WEy3mJNexqY/',
-      isLiked: false
+      article_type: 'news',
+      category: '新车评测',
+      tags: ['电动车', '技术趋势', '2024'],
+      image_urls: ['https://s.coze.cn/image/WEy3mJNexqY/'],
+      views: 1200,
+      created_at: '2024-01-15T10:00:00Z'
     },
     {
       id: 'news-002',
@@ -109,13 +163,20 @@ const NewsPage: React.FC = () => {
       imageUrl: 'https://s.coze.cn/image/oFFfmv-onX0/',
       isLiked: false
     }
-  ]);
-
+  ];
+  
   useEffect(() => {
     const originalTitle = document.title;
     document.title = '新车资讯 - 懂摩帝';
+    fetchNews(1);
     return () => { document.title = originalTitle; };
   }, []);
+  
+  useEffect(() => {
+    const category = activeFilter === 'all' ? undefined : activeFilter;
+    fetchNews(1, category, newsSearchValue || undefined);
+    setCurrentPage(1);
+  }, [activeFilter, newsSearchValue]);
 
 
 
@@ -139,8 +200,36 @@ const NewsPage: React.FC = () => {
     console.log('排序方式:', sortValue);
   };
 
-  const handleNewsItemClick = (newsId: string) => {
+  const handleNewsItemClick = (newsId: number) => {
     navigate(`/detail?type=news&newsId=${newsId}`);
+  };
+  
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    const category = activeFilter === 'all' ? undefined : activeFilter;
+    fetchNews(page, category, newsSearchValue || undefined);
+  };
+  
+  const formatTimeAgo = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) return '刚刚';
+    if (diffInHours < 24) return `${diffInHours}小时前`;
+    const diffInDays = Math.floor(diffInHours / 24);
+    if (diffInDays < 7) return `${diffInDays}天前`;
+    return date.toLocaleDateString();
+  };
+  
+  const getCategoryColor = (category: string) => {
+    const colors: Record<string, string> = {
+      '新车评测': 'bg-primary',
+      '车型导购': 'bg-secondary', 
+      '行业新闻': 'bg-tertiary',
+      '市场分析': 'bg-green-500'
+    };
+    return colors[category] || 'bg-gray-500';
   };
 
   const handleLikeToggle = (newsId: string, e: React.MouseEvent) => {
@@ -168,7 +257,7 @@ const NewsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* 主内容区 */}
-      <div>
+      <div className="p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-green-600 to-blue-600 rounded-2xl p-8 mb-8 text-white">
           <div className="flex items-center justify-between">
@@ -248,90 +337,106 @@ const NewsPage: React.FC = () => {
 
         {/* 内容展示区域 */}
         <section className="mb-8 animate-slide-up">
-          <div className="space-y-6">
-            {newsItems.map((item) => (
-              <article 
-                key={item.id}
-                onClick={() => handleNewsItemClick(item.id)}
-                className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
-              >
-                <div className="flex flex-col lg:flex-row">
-                  <div className="lg:w-1/3">
-                    <img 
-                      src={item.imageUrl}
-                      alt={item.title}
-                      className="w-full h-48 object-cover rounded-t-xl lg:rounded-t-none lg:rounded-l-xl"
-                    />
-                  </div>
-                  <div className="lg:w-2/3 p-6">
-                    <div className="flex items-center space-x-2 mb-3">
-                      <span className={`${item.categoryColor} text-white text-xs px-2 py-1 rounded`}>
-                        {item.category}
-                      </span>
-                      <span className="text-text-secondary text-sm">{item.timeAgo}</span>
+          {loading ? (
+            <div className="flex justify-center items-center py-20">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+              <span className="ml-3 text-text-secondary">加载中...</span>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {newsItems.map((item) => (
+                <article 
+                  key={item.id}
+                  onClick={() => handleNewsItemClick(item.id)}
+                  className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+                >
+                  <div className="flex flex-col lg:flex-row">
+                    <div className="lg:w-1/3">
+                      <img 
+                        src={item.image_urls?.[0] || 'https://via.placeholder.com/400x200'}
+                        alt={item.title}
+                        className="w-full h-48 object-cover rounded-t-xl lg:rounded-t-none lg:rounded-l-xl"
+                      />
                     </div>
-                    <h3 className="text-xl font-semibold text-text-primary mb-3 hover:text-primary transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="text-text-secondary text-sm mb-4 line-clamp-3">
-                      {item.summary}
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-4 text-text-secondary text-sm">
-                        <span><i className="fas fa-user mr-1"></i>{item.author}</span>
-                        <span><i className="fas fa-eye mr-1"></i>{item.views}</span>
-                        <span><i className="fas fa-comment mr-1"></i>{item.comments}</span>
-                        <span><i className="fas fa-heart mr-1"></i>{item.likes}</span>
+                    <div className="lg:w-2/3 p-6">
+                      <div className="flex items-center space-x-2 mb-3">
+                        <span className={`${getCategoryColor(item.category)} text-white text-xs px-2 py-1 rounded`}>
+                          {item.category}
+                        </span>
+                        <span className="text-text-secondary text-sm">{formatTimeAgo(item.created_at)}</span>
                       </div>
-                      <div className="flex items-center space-x-2">
-                        <button 
-                          onClick={(e) => handleLikeToggle(item.id, e)}
-                          className={`transition-colors ${item.isLiked ? 'text-danger' : 'text-text-secondary hover:text-danger'}`}
-                        >
-                          <i className={`${item.isLiked ? 'fas' : 'far'} fa-heart`}></i>
-                        </button>
-                        <button 
-                          onClick={handleShareClick}
-                          className="text-text-secondary hover:text-primary transition-colors"
-                        >
-                          <i className="fas fa-share"></i>
-                        </button>
+                      <h3 className="text-xl font-semibold text-text-primary mb-3 hover:text-primary transition-colors">
+                        {item.title}
+                      </h3>
+                      <p className="text-text-secondary text-sm mb-4 line-clamp-3">
+                        {item.content.substring(0, 200)}...
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-4 text-text-secondary text-sm">
+                          <span><i className="fas fa-user mr-1"></i>{item.author}</span>
+                          <span><i className="fas fa-eye mr-1"></i>{item.views}</span>
+                          {item.tags && (
+                            <div className="flex space-x-1">
+                              {item.tags.slice(0, 2).map((tag, index) => (
+                                <span key={index} className="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs">
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
-        {/* 分页区域 */}
-        <section className="flex items-center justify-between bg-white rounded-xl shadow-card p-6 animate-slide-up">
-          <div className="text-sm text-text-secondary">
-            显示第 <span className="font-medium text-text-primary">1-6</span> 条，共 <span className="font-medium text-text-primary">156</span> 条记录
-          </div>
-          <div className="flex items-center space-x-2">
-            <button 
-              onClick={handlePrevPage}
-              disabled
-              className="px-3 py-2 text-sm border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <i className="fas fa-chevron-left mr-1"></i>上一页
-            </button>
-            <button className="px-3 py-2 text-sm bg-primary text-white rounded-lg">1</button>
-            <button className="px-3 py-2 text-sm border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors">2</button>
-            <button className="px-3 py-2 text-sm border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors">3</button>
-            <span className="px-3 py-2 text-sm text-text-secondary">...</span>
-            <button className="px-3 py-2 text-sm border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors">26</button>
-            <button 
-              onClick={handleNextPage}
-              className="px-3 py-2 text-sm border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors"
-            >
-              下一页<i className="fas fa-chevron-right ml-1"></i>
-            </button>
-          </div>
-        </section>
+      {/* 分页区域 */}
+      <section className="flex items-center justify-between bg-white rounded-xl shadow-card p-6 animate-slide-up">
+        <div className="text-sm text-text-secondary">
+          显示第 <span className="font-medium text-text-primary">{(currentPage - 1) * 10 + 1}-{Math.min(currentPage * 10, total)}</span> 条，共 <span className="font-medium text-text-primary">{total}</span> 条记录
+        </div>
+        <div className="flex items-center space-x-2">
+          <button 
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage <= 1}
+            className="px-3 py-2 text-sm border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <i className="fas fa-chevron-left mr-1"></i>上一页
+          </button>
+          {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+            const page = i + 1;
+            return (
+              <button 
+                key={page}
+                onClick={() => handlePageChange(page)}
+                className={`px-3 py-2 text-sm rounded-lg ${
+                  page === currentPage 
+                    ? 'bg-primary text-white' 
+                    : 'border border-border-light text-text-secondary hover:bg-gray-50'
+                } transition-colors`}
+              >
+                {page}
+              </button>
+            );
+          })}
+          <button 
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage >= totalPages}
+            className="px-3 py-2 text-sm border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            下一页<i className="fas fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+      </section>
+      
       </div>
+      
+      {/* Toast 通知 */}
+      <Toast {...toast} onClose={hideToast} />
     </div>
   );
 };

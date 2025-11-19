@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import styles from './styles.module.css';
 
 interface Model {
   id: string;
@@ -208,7 +207,7 @@ const ComparePage: React.FC = () => {
   const renderModelCard = (model: Model, isSelected: boolean) => (
     <div 
       key={model.id}
-      className={`${styles.modelCard} bg-white rounded-lg border ${isSelected ? styles.selectedModel : 'border-border-light'} p-4 cursor-pointer`}
+      className={`bg-white rounded-lg border ${isSelected ? 'border-primary bg-primary bg-opacity-5' : 'border-border-light'} p-4 cursor-pointer transform hover:-translate-y-1 transition-all duration-300`}
       onClick={() => handleModelCardClick(model.id)}
     >
       <div className="flex items-center space-x-3 mb-3">
@@ -239,7 +238,7 @@ const ComparePage: React.FC = () => {
       </div>
       <div className="mt-4">
         <button 
-          className={`${isSelected ? styles.removeButton : styles.addButton} w-full py-2 px-4 border rounded-lg text-sm font-medium transition-colors`}
+          className={`w-full py-2 px-4 border rounded-lg text-sm font-medium transition-colors ${isSelected ? 'bg-red-500 text-white border-red-500 hover:bg-red-600' : 'bg-primary text-white border-primary hover:bg-secondary'}`}
           onClick={(e) => {
             e.stopPropagation();
             if (isSelected) {
@@ -281,7 +280,7 @@ const ComparePage: React.FC = () => {
     ];
 
     return (
-      <div className={styles.comparisonTable}>
+      <div className="overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
             <tr>
@@ -331,7 +330,7 @@ const ComparePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* 主内容区 */}
-      <div>
+      <div className="p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-teal-600 to-cyan-600 rounded-2xl p-8 mb-8 text-white">
           <div className="flex items-center justify-between">

@@ -3,7 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../../contexts/UserContext';
-import styles from './styles.module.css';
+import Toast from '../../components/Toast';
+import ConfirmDialog from '../../components/ConfirmDialog';
+import { useToast } from '../../hooks/useToast';
+import { useConfirm } from '../../hooks/useConfirm';
+
 
 interface UserProfile {
   id: number;
@@ -62,14 +66,8 @@ const UserCenter: React.FC = () => {
     phone: ''
   });
   const [uploading, setUploading] = useState(false);
-  const [toast, setToast] = useState<{message: string, type: 'success' | 'error', show: boolean}>({message: '', type: 'success', show: false});
-
-  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
-    setToast({message, type, show: true});
-    setTimeout(() => {
-      setToast(prev => ({...prev, show: false}));
-    }, 3000);
-  };
+  const { toast, showToast, hideToast } = useToast();
+  const { confirmState, confirm } = useConfirm();
 
   // 初始化编辑表单
   useEffect(() => {
@@ -306,17 +304,36 @@ const UserCenter: React.FC = () => {
     navigate(`/detail?type=secondhand&secondHandId=${postId}`);
   };
 
-  const handleDeletePost = (postId: string) => {
-    if (confirm('确定要下架/删除这条信息吗？')) {
+  const handleDeletePost = async (postId: string) => {
+    const post = posts.find(p => p.id === postId);
+    if (!post) return;
+    
+    const confirmed = await confirm({
+      title: '删除确认',
+      message: `确定要${post.status === '在售' ? '下架' : '删除'}"${post.title}"吗？此操作不可恢复。`,
+      confirmText: post.status === '在售' ? '下架' : '删除',
+      type: 'danger'
+    });
+    
+    if (confirmed) {
       console.log('下架/删除二手车信息:', postId);
       setPosts(posts.filter(post => post.id !== postId));
+      showToast('🎉 操作成功', 'success');
     }
   };
 
-  const handleUnfavorite = (favoriteId: string) => {
-    if (confirm('确定要取消收藏吗？')) {
+  const handleUnfavorite = async (favoriteId: string) => {
+    const confirmed = await confirm({
+      title: '取消收藏',
+      message: '确定要取消收藏吗？',
+      confirmText: '取消收藏',
+      type: 'warning'
+    });
+    
+    if (confirmed) {
       console.log('取消收藏:', favoriteId);
       setFavorites(favorites.filter(fav => fav.id !== favoriteId));
+      showToast('🎉 已取消收藏', 'success');
     }
   };
 
@@ -324,10 +341,18 @@ const UserCenter: React.FC = () => {
     navigate(`/detail?type=favorite&favoriteId=${favoriteId}`);
   };
 
-  const handleClearFavorites = () => {
-    if (confirm('确定要清空所有收藏吗？')) {
+  const handleClearFavorites = async () => {
+    const confirmed = await confirm({
+      title: '清空收藏',
+      message: '确定要清空所有收藏吗？此操作不可恢复。',
+      confirmText: '清空',
+      type: 'danger'
+    });
+    
+    if (confirmed) {
       console.log('清空收藏');
       setFavorites([]);
+      showToast('🎉 收藏已清空', 'success');
     }
   };
 
@@ -358,29 +383,25 @@ const UserCenter: React.FC = () => {
   };
 
   return (
-    <div className={styles.pageWrapper}>
+    <div className="min-h-screen bg-gray-50">
       {/* 主内容区 */}
-      <div>
+      <div className="p-6">
         {/* 页面头部 */}
-        <section id="page-header" className="mb-8 animate-fade-in">
+        <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl p-8 mb-8 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <h1 id="page-title" className="text-3xl font-bold text-text-primary">个人中心</h1>
-              <nav id="breadcrumb" className="flex items-center space-x-2 mt-2 text-text-secondary">
-                <Link to="/home" className="hover:text-primary transition-colors">首页</Link>
-                <i className="fas fa-chevron-right text-xs"></i>
-                <span>个人中心</span>
-              </nav>
+              <h1 className="text-4xl font-bold mb-3">个人中心</h1>
+              <p className="text-purple-100 text-lg">管理个人信息和内容</p>
             </div>
             <button 
-              id="edit-profile-btn" 
-              className="bg-primary text-white px-6 py-2 rounded-lg hover:bg-secondary transition-colors"
+              className="bg-white text-purple-600 px-8 py-4 rounded-xl font-semibold hover:bg-purple-50 transition-all duration-300 flex items-center space-x-3 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
               onClick={handleEditProfile}
             >
-              <i className="fas fa-edit mr-2"></i>编辑资料
+              <i className="fas fa-edit text-lg"></i>
+              <span>编辑资料</span>
             </button>
           </div>
-        </section>
+        </div>
 
         {/* 个人资料区 */}
         <section id="profile-section" className="mb-8 animate-slide-up">
@@ -553,7 +574,7 @@ const UserCenter: React.FC = () => {
             {favorites.map((favorite) => (
               <div 
                 key={favorite.id}
-                className={`bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 ${styles.cardHoverEffect}`}
+                className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1"
               >
                 <img 
                   src={favorite.image}
@@ -646,9 +667,9 @@ const UserCenter: React.FC = () => {
       {/* 编辑资料模态框 */}
       {isEditModalVisible && (
         <div id="edit-profile-modal" className="fixed inset-0 z-50">
-          <div className={`${styles.modalOverlay} absolute inset-0`} onClick={handleCloseEditModal}></div>
+          <div className="absolute inset-0 bg-black bg-opacity-50" onClick={handleCloseEditModal}></div>
           <div className="relative flex items-center justify-center min-h-screen p-4">
-            <div className={`${styles.modalContent} bg-white rounded-xl shadow-card max-w-2xl w-full`}>
+            <div className="bg-white rounded-xl shadow-card max-w-2xl w-full max-h-[90vh] overflow-y-auto">
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-2xl font-bold text-text-primary">编辑个人资料</h2>
@@ -758,21 +779,9 @@ const UserCenter: React.FC = () => {
         </div>
       )}
       
-      {/* Toast 提示 */}
-      {toast.show && (
-        <div className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg transform transition-all duration-300 ${
-          toast.type === 'success' 
-            ? 'bg-green-500 text-white' 
-            : 'bg-red-500 text-white'
-        }`}>
-          <div className="flex items-center space-x-2">
-            <i className={`fas ${
-              toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'
-            }`}></i>
-            <span>{toast.message}</span>
-          </div>
-        </div>
-      )}
+      {/* 必需的全局组件 */}
+      <ConfirmDialog {...confirmState} />
+      <Toast {...toast} onClose={hideToast} />
     </div>
   );
 };

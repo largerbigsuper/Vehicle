@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../../contexts/UserContext';
-import styles from './styles.module.css';
 
 const HomePage: React.FC = () => {
   const { user } = useUser();
@@ -47,12 +46,11 @@ const HomePage: React.FC = () => {
   };
 
   return (
-    <div className={styles.pageWrapper}>
+    <div className="min-h-screen bg-gray-50">
       {/* 主内容区 */}
-      <div>
+      <div className="p-6">
         {/* 页面头部 */}
-        <section className="mb-8 animate-fade-in">
-          <div className={`${styles.gradientBg} rounded-2xl p-8 text-white relative overflow-hidden`}>
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 mb-8 text-white relative overflow-hidden">
             <div className="absolute inset-0 bg-black bg-opacity-20"></div>
             <div className="relative z-10">
               <h1 className="text-3xl font-bold mb-2">欢迎来到懂摩帝</h1>
@@ -76,7 +74,6 @@ const HomePage: React.FC = () => {
               <i className="fas fa-motorcycle text-6xl"></i>
             </div>
           </div>
-        </section>
 
         {/* 最新资讯区 */}
         <section className="mb-8 animate-slide-up">
@@ -89,7 +86,7 @@ const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <article 
               onClick={() => handleNewsCardClick('news1')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <img 
                 src="https://s.coze.cn/image/FrGnyaaa0_w/" 
@@ -117,7 +114,7 @@ const HomePage: React.FC = () => {
 
             <article 
               onClick={() => handleNewsCardClick('news2')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <img 
                 src="https://s.coze.cn/image/-fGdaq2dZgw/" 
@@ -145,7 +142,7 @@ const HomePage: React.FC = () => {
 
             <article 
               onClick={() => handleNewsCardClick('news3')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <img 
                 src="https://s.coze.cn/image/pyCO3sysppo/" 
@@ -174,7 +171,7 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* 热门车型推荐区 */}
-        <section className="mb-8 animate-slide-up">
+        <section className="mb-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-text-primary">热门车型</h2>
             <Link to="/database" className="text-primary hover:text-secondary transition-colors">
@@ -184,7 +181,7 @@ const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div 
               onClick={() => handleModelCardClick('model1')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <img 
                 src="https://s.coze.cn/image/RCieaQ-Un3c/" 
@@ -210,7 +207,7 @@ const HomePage: React.FC = () => {
 
             <div 
               onClick={() => handleModelCardClick('model2')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <img 
                 src="https://s.coze.cn/image/J_5FPVHOFk0/" 
@@ -236,7 +233,7 @@ const HomePage: React.FC = () => {
 
             <div 
               onClick={() => handleModelCardClick('model3')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <img 
                 src="https://s.coze.cn/image/L2-PsyegaBQ/" 
@@ -262,7 +259,7 @@ const HomePage: React.FC = () => {
 
             <div 
               onClick={() => handleModelCardClick('model4')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <img 
                 src="https://s.coze.cn/image/Ec0tZK0ByuY/" 
@@ -289,7 +286,7 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* 二手车精选区 */}
-        <section className="mb-8 animate-slide-up">
+        <section className="mb-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-text-primary">二手车精选</h2>
             <Link to="/second-hand" className="text-primary hover:text-secondary transition-colors">
@@ -299,7 +296,7 @@ const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div 
               onClick={() => handleSecondHandCardClick('second1')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <div className="relative">
                 <img 
@@ -334,7 +331,7 @@ const HomePage: React.FC = () => {
 
             <div 
               onClick={() => handleSecondHandCardClick('second2')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <div className="relative">
                 <img 
@@ -369,7 +366,7 @@ const HomePage: React.FC = () => {
 
             <div 
               onClick={() => handleSecondHandCardClick('second3')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <div className="relative">
                 <img 
@@ -405,7 +402,7 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* 改装案例展示区 */}
-        <section className="mb-8 animate-slide-up">
+        <section className="mb-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-text-primary">改装案例</h2>
             <Link to="/modification" className="text-primary hover:text-secondary transition-colors">
@@ -415,7 +412,7 @@ const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div 
               onClick={() => handleModificationCardClick('mod1')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <img 
                 src="https://s.coze.cn/image/7OD2vS2IBOM/" 
@@ -443,7 +440,7 @@ const HomePage: React.FC = () => {
 
             <div 
               onClick={() => handleModificationCardClick('mod2')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <img 
                 src="https://s.coze.cn/image/1l9-BEdxI6s/" 
@@ -471,7 +468,7 @@ const HomePage: React.FC = () => {
 
             <div 
               onClick={() => handleModificationCardClick('mod3')}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
             >
               <img 
                 src="https://s.coze.cn/image/uCWGbOq5O6U/" 
@@ -500,13 +497,13 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* 功能入口区 */}
-        <section className="mb-8 animate-slide-up">
+        <section className="mb-8">
           <h2 className="text-2xl font-bold text-text-primary mb-6">快速入口</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
             <a 
               href="#" 
               onClick={handlePublishSecondHand}
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 p-6 text-center`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 p-6 text-center transform hover:-translate-y-1"
             >
               <div className="w-12 h-12 bg-primary bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <i className="fas fa-plus text-primary text-xl"></i>
@@ -516,7 +513,7 @@ const HomePage: React.FC = () => {
 
             <Link 
               to="/compare" 
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 p-6 text-center`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 p-6 text-center transform hover:-translate-y-1"
             >
               <div className="w-12 h-12 bg-secondary bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <i className="fas fa-balance-scale text-secondary text-xl"></i>
@@ -526,7 +523,7 @@ const HomePage: React.FC = () => {
 
             <Link 
               to="/maintenance" 
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 p-6 text-center`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 p-6 text-center transform hover:-translate-y-1"
             >
               <div className="w-12 h-12 bg-tertiary bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <i className="fas fa-wrench text-tertiary text-xl"></i>
@@ -536,7 +533,7 @@ const HomePage: React.FC = () => {
 
             <Link 
               to="/database" 
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 p-6 text-center`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 p-6 text-center transform hover:-translate-y-1"
             >
               <div className="w-12 h-12 bg-success bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <i className="fas fa-database text-success text-xl"></i>
@@ -546,7 +543,7 @@ const HomePage: React.FC = () => {
 
             <Link 
               to="/modification" 
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 p-6 text-center`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 p-6 text-center transform hover:-translate-y-1"
             >
               <div className="w-12 h-12 bg-warning bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <i className="fas fa-tools text-warning text-xl"></i>
@@ -556,7 +553,7 @@ const HomePage: React.FC = () => {
 
             <Link 
               to="/search-result" 
-              className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 p-6 text-center`}
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 p-6 text-center transform hover:-translate-y-1"
             >
               <div className="w-12 h-12 bg-info bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <i className="fas fa-search text-info text-xl"></i>

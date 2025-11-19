@@ -3,6 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import styles from './styles.module.css';
+import Layout from '../../components/Layout';
+import Toast from '../../components/Toast';
+import { useToast } from '../../hooks/useToast';
 
 interface GuideCard {
   id: string;
@@ -19,14 +22,36 @@ interface GuideCard {
 
 const PMaintenance: React.FC = () => {
   const navigate = useNavigate();
+  const { toast, showToast, hideToast } = useToast();
   const [guideSearchValue, setGuideSearchValue] = useState('');
   const [currentCategory, setCurrentCategory] = useState('all');
   const [currentSort, setCurrentSort] = useState('latest');
+  const [loading, setLoading] = useState(false);
+  const [articles, setArticles] = useState<any[]>([]);
+  
+  // API基础URL
+  const API_BASE_URL = 'http://localhost:8000/api/v1';
+  
+  // 获取维护指南
+  const fetchMaintenanceArticles = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(`${API_BASE_URL}/articles/maintenance?page=1&page_size=20`);
+      if (!response.ok) throw new Error('获取数据失败');
+      const data = await response.json();
+      setArticles(data.data.items);
+    } catch (error: any) {
+      showToast(error.message || '获取维护指南失败', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // 设置页面标题
   useEffect(() => {
     const originalTitle = document.title;
     document.title = '使用维护指南 - 懂摩帝';
+    fetchMaintenanceArticles();
     return () => { document.title = originalTitle; };
   }, []);
 
@@ -214,7 +239,7 @@ const PMaintenance: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* 主内容区 */}
-      <div>
+      <div className="p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-8 mb-8 text-white">
           <div className="flex items-center justify-between">
@@ -354,28 +379,32 @@ const PMaintenance: React.FC = () => {
           </div>
         </section>
 
-        {/* 分页区域 */}
-        <section className="flex items-center justify-between bg-white rounded-xl shadow-card p-4 animate-slide-up">
-          <div className="text-sm text-text-secondary">
-            显示第 <span>1</span> - <span>{filteredGuides.length}</span> 条，共 <span>156</span> 条记录
+      {/* 分页区域 */}
+      <section className="flex items-center justify-between bg-white rounded-xl shadow-card p-4 animate-slide-up">
+        <div className="text-sm text-text-secondary">
+          显示第 <span>1</span> - <span>{filteredGuides.length}</span> 条，共 <span>156</span> 条记录
+        </div>
+        <div className="flex items-center space-x-2">
+          <button className="px-3 py-1 text-sm border border-border-light rounded-lg hover:bg-gray-50 disabled:opacity-50" disabled>
+            <i className="fas fa-chevron-left mr-1"></i>上一页
+          </button>
+          <div className="flex space-x-1">
+            <button className="px-3 py-1 text-sm bg-primary text-white rounded-lg">1</button>
+            <button className="px-3 py-1 text-sm border border-border-light rounded-lg hover:bg-gray-50">2</button>
+            <button className="px-3 py-1 text-sm border border-border-light rounded-lg hover:bg-gray-50">3</button>
+            <span className="px-2 py-1 text-sm text-text-secondary">...</span>
+            <button className="px-3 py-1 text-sm border border-border-light rounded-lg hover:bg-gray-50">18</button>
           </div>
-          <div className="flex items-center space-x-2">
-            <button className="px-3 py-1 text-sm border border-border-light rounded-lg hover:bg-gray-50 disabled:opacity-50" disabled>
-              <i className="fas fa-chevron-left mr-1"></i>上一页
-            </button>
-            <div className="flex space-x-1">
-              <button className="px-3 py-1 text-sm bg-primary text-white rounded-lg">1</button>
-              <button className="px-3 py-1 text-sm border border-border-light rounded-lg hover:bg-gray-50">2</button>
-              <button className="px-3 py-1 text-sm border border-border-light rounded-lg hover:bg-gray-50">3</button>
-              <span className="px-2 py-1 text-sm text-text-secondary">...</span>
-              <button className="px-3 py-1 text-sm border border-border-light rounded-lg hover:bg-gray-50">18</button>
-            </div>
-            <button className="px-3 py-1 text-sm border border-border-light rounded-lg hover:bg-gray-50">
-              下一页<i className="fas fa-chevron-right ml-1"></i>
-            </button>
-          </div>
-        </section>
+          <button className="px-3 py-1 text-sm border border-border-light rounded-lg hover:bg-gray-50">
+            下一页<i className="fas fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+      </section>
+      
       </div>
+      
+      {/* Toast 通知 */}
+      <Toast {...toast} onClose={hideToast} />
     </div>
   );
 };

@@ -1,125 +1,107 @@
-from typing import List, Optional
+"""
+文章数据访问层
+"""
+from typing import List, Optional, Tuple
+from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import desc, or_, select
-from .base import BaseRepository
-from ..models.article import Article
 
-class ArticleRepository(BaseRepository[Article]):
-    """文章仓储基类"""
+from ..models.article import Article
+from ..schemas.article import ArticleCreate, ArticleUpdate
+
+class ArticleRepository:
+    """文章仓储类"""
     
-    def __init__(self, db: AsyncSession, article_type: str):
-        super().__init__(db, Article)
-        self.article_type = article_type
+    def __init__(self, db: AsyncSession):
+        self.db = db
+    
+    async def create(self, article_data: ArticleCreate) -> Article:
+        """创建文章"""
+        article = Article(**article_data.model_dump())
+        self.db.add(article)
+        await self.db.commit()
+        await self.db.refresh(article)
+        return article
     
     async def get_by_id(self, article_id: int) -> Optional[Article]:
         """根据ID获取文章"""
         result = await self.db.execute(
-            select(Article).where(
-                Article.id == article_id,
-                Article.article_type == self.article_type
-            )
+            select(Article).where(Article.id == article_id)
         )
         return result.scalar_one_or_none()
     
-    async def get_by_category(self, category: str, skip: int = 0, limit: int = 100) -> List[Article]:
-        """根据分类获取文章"""
-        result = await self.db.execute(
-            select(Article).where(
-                Article.category == category,
-                Article.article_type == self.article_type
-            ).order_by(desc(Article.created_at)).offset(skip).limit(limit)
-        )
-        return list(result.scalars().all())
+    async def update(self, article_id: int, article_data: ArticleUpdate) -> Optional[Article]:
+        """更新文章"""
+        article = await self.get_by_id(article_id)
+        if not article:
+            return None
+        
+        update_data = article_data.model_dump(exclude_unset=True)
+        for field, value in update_data.items():
+            setattr(article, field, value)
+        
+        await self.db.commit()
+        await self.db.refresh(article)
+        return article
     
-    async def search_by_keyword(self, keyword: str, skip: int = 0, limit: int = 100) -> List[Article]:
-        """关键词搜索文章"""
-        result = await self.db.execute(
-            select(Article).where(
+    async def delete(self, article_id: int) -> bool:
+        """删除文章"""
+        article = await self.get_by_id(article_id)
+        if not article:
+            return False
+        
+        await self.db.delete(article)
+        await self.db.commit()
+        return True
+    
+    async def get_articles(
+        self,
+        article_type: Optional[str] = None,
+        category: Optional[str] = None,
+        keyword: Optional[str] = None,
+        skip: int = 0,
+        limit: int = 20
+    ) -> Tuple[List[Article], int]:
+        """获取文章列表"""
+        query = select(Article)
+        count_query = select(func.count(Article.id))
+        
+        # 构建过滤条件
+        conditions = []
+        if article_type:
+            conditions.append(Article.article_type == article_type)
+        if category:
+            conditions.append(Article.category == category)
+        if keyword:
+            conditions.append(
                 or_(
                     Article.title.contains(keyword),
-                    Article.content.contains(keyword)
-                ),
-                Article.article_type == self.article_type
-            ).order_by(desc(Article.created_at)).offset(skip).limit(limit)
-        )
-        return list(result.scalars().all())
-    
-    async def get_latest(self, limit: int = 10) -> List[Article]:
-        """获取最新文章"""
-        result = await self.db.execute(
-            select(Article).where(
-                Article.article_type == self.article_type
-            ).order_by(desc(Article.created_at)).limit(limit)
-        )
-        return list(result.scalars().all())
+                    Article.content.contains(keyword),
+                    Article.author.contains(keyword)
+                )
+            )
+        
+        if conditions:
+            query = query.where(*conditions)
+            count_query = count_query.where(*conditions)
+        
+        # 排序和分页
+        query = query.order_by(Article.created_at.desc()).offset(skip).limit(limit)
+        
+        # 执行查询
+        result = await self.db.execute(query)
+        articles = result.scalars().all()
+        
+        count_result = await self.db.execute(count_query)
+        total = count_result.scalar()
+        
+        return list(articles), total
     
     async def increment_views(self, article_id: int) -> bool:
-        """增加浏览量"""
+        """增加文章浏览量"""
         article = await self.get_by_id(article_id)
-        if article:
-            article.views += 1
-            await self.db.commit()
-            return True
-        return False
-    
-    async def get_articles_paginated(self, skip: int = 0, limit: int = 20, category: Optional[str] = None, sort_by: str = "date") -> tuple[List[Article], int]:
-        """分页获取文章"""
-        from sqlalchemy import func
+        if not article:
+            return False
         
-        # 构建查询条件
-        conditions = [Article.article_type == self.article_type]
-        if category:
-            conditions.append(Article.category == category)
-        
-        # 排序条件
-        if sort_by == "views":
-            order_by = desc(Article.views)
-        else:  # 默认按日期排序
-            order_by = desc(Article.created_at)
-        
-        # 获取数据
-        result = await self.db.execute(
-            select(Article).where(*conditions).order_by(order_by).offset(skip).limit(limit)
-        )
-        articles = list(result.scalars().all())
-        
-        # 获取总数
-        count_result = await self.db.execute(
-            select(func.count(Article.id)).where(*conditions)
-        )
-        total = count_result.scalar()
-        
-        return articles, total
-    
-    async def get_by_category_paginated(self, category: str, skip: int = 0, limit: int = 20) -> tuple[List[Article], int]:
-        """按分类分页获取文章"""
-        return await self.get_articles_paginated(skip=skip, limit=limit, category=category)
-    
-    async def search_news(self, keyword: str, skip: int = 0, limit: int = 20, category: Optional[str] = None) -> tuple[List[Article], int]:
-        """搜索文章"""
-        from sqlalchemy import func
-        
-        # 构建查询条件
-        conditions = [
-            Article.article_type == self.article_type,
-            or_(
-                Article.title.contains(keyword),
-                Article.content.contains(keyword)
-            )
-        ]
-        if category:
-            conditions.append(Article.category == category)
-        
-        # 获取数据
-        result = await self.db.execute(
-            select(Article).where(*conditions).order_by(desc(Article.created_at)).offset(skip).limit(limit)
-        )
-        articles = list(result.scalars().all())
-        
-        # 获取总数
-        count_result = await self.db.execute(
-            select(func.count(Article.id)).where(*conditions)
-        )
-        total = count_result.scalar()
-        
-        return articles, total
+        article.views += 1
+        await self.db.commit()
+        return True

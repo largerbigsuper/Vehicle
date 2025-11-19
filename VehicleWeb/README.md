@@ -310,6 +310,106 @@ showToast('操作失败，请重试', 'error');
 />
 ```
 
+## 🏠 全局布局规范
+
+### 布局结构说明
+
+本项目采用两种布局模式：
+
+#### 1. Layout组件模式（推荐）
+适用于需要导航栏的页面（如用户中心、设置页面等）：
+
+```tsx
+import Layout from '../components/Layout';
+import Toast from '../components/Toast';
+import ConfirmDialog from '../components/ConfirmDialog';
+import { useToast } from '../hooks/useToast';
+import { useConfirm } from '../hooks/useConfirm';
+
+const MyPage: React.FC = () => {
+  const { toast, showToast, hideToast } = useToast();
+  const { confirmState, confirm } = useConfirm();
+  
+  return (
+    <Layout>
+      {/* 页面内容直接放在这里，Layout会提供容器和内边距 */}
+      <div className="bg-gradient-to-r...">页面头部</div>
+      <section>工具栏</section>
+      <section>内容区域</section>
+      
+      {/* 必需的全局组件 */}
+      <ConfirmDialog {...confirmState} />
+      <Toast {...toast} onClose={hideToast} />
+    </Layout>
+  );
+};
+```
+
+#### 2. 独立布局模式
+适用于不需要导航栏的页面（如登录页、主要内容页面等）：
+
+```tsx
+import Toast from '../components/Toast';
+import ConfirmDialog from '../components/ConfirmDialog';
+import { useToast } from '../hooks/useToast';
+import { useConfirm } from '../hooks/useConfirm';
+
+const MyPage: React.FC = () => {
+  const { toast, showToast, hideToast } = useToast();
+  const { confirmState, confirm } = useConfirm();
+  
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* 主内容区 */}
+      <div className="p-6">
+        {/* 页面头部 */}
+        <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl p-8 mb-8 text-white">
+          <h1 className="text-4xl font-bold mb-3">页面标题</h1>
+          <p className="text-lg">页面描述</p>
+        </div>
+
+        {/* 工具栏区域 */}
+        <section className="bg-white rounded-xl shadow-card p-6 mb-6 animate-slide-up">
+          {/* 搜索、筛选等工具 */}
+        </section>
+
+        {/* 内容展示区域 */}
+        <section className="mb-8 animate-slide-up">
+          {/* 主要内容 */}
+        </section>
+
+        {/* 分页区域 */}
+        <section className="flex items-center justify-between bg-white rounded-xl shadow-card p-6 animate-slide-up">
+          {/* 分页组件 */}
+        </section>
+      </div>
+      
+      {/* 必需的全局组件 */}
+      <ConfirmDialog {...confirmState} />
+      <Toast {...toast} onClose={hideToast} />
+    </div>
+  );
+};
+```
+
+### 布局选择指南
+
+- **使用Layout组件**：用户中心、设置页面、管理后台等需要导航栏的页面
+- **使用独立布局**：登录页、主要内容页面（新车资讯、改装知识、维护指南等）
+
+### 布局组件说明
+
+#### Layout组件特性
+- 自动包含导航栏（Navigation组件）
+- 提供响应式侧边栏支持
+- 自动处理页面内边距（`p-6`）
+- 支持全局搜索功能
+
+#### 独立布局特性
+- 全屏幕展示，无导航栏干扰
+- 手动控制内边距和间距
+- 适合内容展示类页面
+
 ## 📋 开发规范
 
 ### 页面开发标准流程
@@ -375,13 +475,15 @@ showToast('操作失败，请重试', 'error');
 ❌ **禁止使用**:
 - `alert()` - 使用Toast替代
 - `confirm()` - 使用ConfirmDialog替代
-- 直接在页面中写导航栏 - 使用Layout组件
+- 直接在页面中写导航栏 - 根据页面类型选择合适的布局模式
+- 在Layout组件内部再次创建容器包装 - Layout已提供容器
 
 ✅ **必须使用**:
-- Layout组件包裹所有页面（除登录页）
+- 根据页面类型选择正确的布局模式（Layout组件 vs 独立布局）
 - Toast组件处理所有操作反馈
 - ConfirmDialog组件处理所有确认操作
 - 成功提示必须带🎉表情符号
+- 独立布局必须使用标准结构：`min-h-screen bg-gray-50` + `p-6` 容器
 
 ### 样式规范
 
@@ -402,10 +504,12 @@ showToast('操作失败，请重试', 'error');
 
 ### Code Review检查点
 
-- [ ] 是否使用Layout组件
+- [ ] 是否选择了正确的布局模式（Layout组件 vs 独立布局）
+- [ ] 独立布局是否使用标准结构（`min-h-screen bg-gray-50` + `p-6`）
 - [ ] 是否正确使用Toast替代alert
 - [ ] 是否正确使用ConfirmDialog替代confirm
 - [ ] 成功提示是否包含🎉表情符号
 - [ ] 是否遵循Tailwind CSS规范
+- [ ] 页面结构是否包含：页面头部、工具栏、内容区域、分页区域
 
 

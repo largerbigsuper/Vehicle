@@ -9,6 +9,7 @@ from .database import get_async_db
 from .core.cache import get_redis
 from .core.health import HealthChecker
 from .services.auth import AuthService
+from .services.article import ArticleService
 from .services.maintenance_guide import MaintenanceGuideService
 from .services.modification_knowledge import ModificationKnowledgeService
 from .services.news import NewsService
@@ -62,6 +63,10 @@ def get_maintenance_guide_service(db: AsyncSession = Depends(get_async_db)) -> M
 def get_modification_knowledge_service(db: AsyncSession = Depends(get_async_db)) -> ModificationKnowledgeService:
     """获取改装知识服务实例"""
     return ModificationKnowledgeService(db)
+
+def get_article_service(db: AsyncSession = Depends(get_async_db)) -> ArticleService:
+    """获取文章服务实例"""
+    return ArticleService(db)
 
 # 健康检查服务
 async def get_health_checker(

@@ -9,6 +9,7 @@ from . import (
     vehicles,
     roles,
     permissions,
+    articles,
     news,
     second_hand,
     maintenance,
@@ -23,6 +24,7 @@ v1_router.include_router(user.router)
 v1_router.include_router(vehicles.router)
 v1_router.include_router(roles.router)
 v1_router.include_router(permissions.router)
+v1_router.include_router(articles.router)
 v1_router.include_router(news.router)
 v1_router.include_router(second_hand.router)
 v1_router.include_router(maintenance.router)
