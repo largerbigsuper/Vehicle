@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { UserProvider } from '../contexts/UserContext';
 import Layout from '../components/Layout';
+import ProtectedRoute from '../components/ProtectedRoute';
 
 import P_home from '../pages/p-home';
 import P_news from '../pages/p-news';
@@ -99,7 +100,9 @@ const router = createBrowserRouter([
     path: '/second-hand-publish',
     element: (
       <ErrorBoundary>
-        <P_second_hand_publish />
+        <ProtectedRoute>
+          <P_second_hand_publish />
+        </ProtectedRoute>
       </ErrorBoundary>
     ),
     errorElement: <ErrorPage />,
@@ -162,7 +165,9 @@ const router = createBrowserRouter([
     path: '/user-center',
     element: (
       <ErrorBoundary>
-        <P_user_center />
+        <ProtectedRoute>
+          <P_user_center />
+        </ProtectedRoute>
       </ErrorBoundary>
     ),
     errorElement: <ErrorPage />,
@@ -189,7 +194,9 @@ const router = createBrowserRouter([
     path: '/brand-edit',
     element: (
       <ErrorBoundary>
-        <P_brand_edit />
+        <ProtectedRoute>
+          <P_brand_edit />
+        </ProtectedRoute>
       </ErrorBoundary>
     ),
     errorElement: <ErrorPage />,
@@ -198,7 +205,9 @@ const router = createBrowserRouter([
     path: '/brand-manage',
     element: (
       <ErrorBoundary>
-        <P_brand_manage />
+        <ProtectedRoute>
+          <P_brand_manage />
+        </ProtectedRoute>
       </ErrorBoundary>
     ),
     errorElement: <ErrorPage />,
@@ -207,7 +216,9 @@ const router = createBrowserRouter([
     path: '/article-manage',
     element: (
       <ErrorBoundary>
-        <P_article_manage />
+        <ProtectedRoute>
+          <P_article_manage />
+        </ProtectedRoute>
       </ErrorBoundary>
     ),
     errorElement: <ErrorPage />,
@@ -216,7 +227,9 @@ const router = createBrowserRouter([
     path: '/article-edit',
     element: (
       <ErrorBoundary>
-        <P_article_edit />
+        <ProtectedRoute>
+          <P_article_edit />
+        </ProtectedRoute>
       </ErrorBoundary>
     ),
     errorElement: <ErrorPage />,
@@ -225,7 +238,9 @@ const router = createBrowserRouter([
     path: '/article-edit/:id',
     element: (
       <ErrorBoundary>
-        <P_article_edit />
+        <ProtectedRoute>
+          <P_article_edit />
+        </ProtectedRoute>
       </ErrorBoundary>
     ),
     errorElement: <ErrorPage />,

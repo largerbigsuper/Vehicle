@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { authApi } from '../../utils/api';
 import styles from './styles.module.css';
@@ -23,6 +23,10 @@ const LoginPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
+  
+  // 获取重定向目标页面
+  const from = (location.state as any)?.from?.pathname || '/home';
 
   const [loginForm, setLoginForm] = useState<LoginForm>({
     username: '',
@@ -46,7 +50,7 @@ const LoginPage: React.FC = () => {
     try {
       await login(loginForm.username, loginForm.password);
       setMessage('登录成功！');
-      setTimeout(() => navigate('/home'), 1000);
+      setTimeout(() => navigate(from, { replace: true }), 1000);
     } catch (error: any) {
       setMessage(error.message || '登录失败');
     } finally {
