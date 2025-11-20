@@ -4,6 +4,8 @@
 import asyncio
 import sys
 import os
+import uuid
+from datetime import datetime
 
 # 添加项目根目录到Python路径
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -29,8 +31,7 @@ ARTICLE_DATA = [
         "author": "电动车观察",
         "article_type": "news",
         "category": "市场分析",
-        "tags": ["智能化", "市场趋势", "2024", "电动车"],
-        "views": 1250
+        "tags": ["智能化", "市场趋势", "2024", "电动车"]
     },
     {
         "title": "九号电动车发布全新智能系列，续航突破100公里",
@@ -46,8 +47,7 @@ ARTICLE_DATA = [
         "author": "科技日报",
         "article_type": "news",
         "category": "新品发布",
-        "tags": ["九号", "智能电动车", "新品发布", "续航"],
-        "views": 890
+        "tags": ["九号", "智能电动车", "新品发布", "续航"]
     },
     {
         "title": "电动车新国标实施两年，行业规范化程度显著提升",
@@ -63,8 +63,7 @@ ARTICLE_DATA = [
         "author": "交通安全网",
         "article_type": "news",
         "category": "政策解读",
-        "tags": ["新国标", "行业规范", "安全标准", "政策"],
-        "views": 675
+        "tags": ["新国标", "行业规范", "安全标准", "政策"]
     },
     
     # 保养维修
@@ -87,8 +86,7 @@ ARTICLE_DATA = [
         "author": "维修专家",
         "article_type": "maintenance",
         "category": "电池保养",
-        "tags": ["电池保养", "使用寿命", "充电技巧", "维护"],
-        "views": 2100
+        "tags": ["电池保养", "使用寿命", "充电技巧", "维护"]
     },
     {
         "title": "电动车刹车系统维护：安全行驶的重要保障",
@@ -111,8 +109,7 @@ ARTICLE_DATA = [
         "author": "安全专家",
         "article_type": "maintenance",
         "category": "刹车维护",
-        "tags": ["刹车系统", "安全维护", "定期检查", "行驶安全"],
-        "views": 1560
+        "tags": ["刹车系统", "安全维护", "定期检查", "行驶安全"]
     },
     {
         "title": "电动车轮胎保养指南：提升行驶舒适性和安全性",
@@ -134,8 +131,7 @@ ARTICLE_DATA = [
         "author": "轮胎专家",
         "article_type": "maintenance",
         "category": "轮胎保养",
-        "tags": ["轮胎保养", "胎压检查", "安全行驶", "续航"],
-        "views": 1320
+        "tags": ["轮胎保养", "胎压检查", "安全行驶", "续航"]
     },
     
     # 改装升级
@@ -160,8 +156,7 @@ ARTICLE_DATA = [
         "author": "改装达人",
         "article_type": "modification",
         "category": "智能改装",
-        "tags": ["智能改装", "GPS定位", "智能锁", "行车记录仪"],
-        "views": 1890
+        "tags": ["智能改装", "GPS定位", "智能锁", "行车记录仪"]
     },
     {
         "title": "电动车性能升级：电池和电机改装要点",
@@ -189,8 +184,7 @@ ARTICLE_DATA = [
         "author": "性能专家",
         "article_type": "modification",
         "category": "性能升级",
-        "tags": ["性能升级", "电池改装", "电机升级", "续航提升"],
-        "views": 1650
+        "tags": ["性能升级", "电池改装", "电机升级", "续航提升"]
     },
     {
         "title": "电动车外观改装：个性化定制让你与众不同",
@@ -219,8 +213,7 @@ ARTICLE_DATA = [
         "author": "设计师",
         "article_type": "modification",
         "category": "外观改装",
-        "tags": ["外观改装", "个性定制", "车身贴纸", "灯光升级"],
-        "views": 1420
+        "tags": ["外观改装", "个性定制", "车身贴纸", "灯光升级"]
     }
 ]
 
@@ -246,15 +239,26 @@ async def init_article_data():
             
             # 创建文章数据
             articles = []
-            for article_data in ARTICLE_DATA:
+            for i, article_data in enumerate(ARTICLE_DATA):
                 article = Article(
+                    id=str(uuid.uuid4()),
                     title=article_data["title"],
                     content=article_data["content"],
                     author=article_data["author"],
                     article_type=article_data["article_type"],
                     category=article_data["category"],
                     tags=article_data["tags"],
-                    views=article_data["views"]
+                    status="published",
+                    audit_status="approved",
+                    publish_status="published",
+                    published_at=datetime.now(),
+                    view_count=1000 + i * 100,
+                    share_count=50 + i * 10,
+                    like_count=100 + i * 20,
+                    comment_count=20 + i * 5,
+                    sort_order=i,
+                    is_top=i < 2,
+                    is_recommended=i < 3
                 )
                 articles.append(article)
             

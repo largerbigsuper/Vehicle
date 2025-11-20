@@ -8,7 +8,10 @@ from ...core.auth.decorators import get_current_active_user
 from ...core.response_wrapper import api_response
 from ...dependencies import get_article_service
 from ...models.user import User
-from ...schemas.article import ArticleCreate, ArticleUpdate, ArticleResponse, ArticleListResponse
+from ...schemas.article import (
+    ArticleCreate, ArticleUpdate, ArticleResponse, ArticleListResponse,
+    ArticleStatusUpdate, ArticlePublish, ArticleStatsResponse
+)
 from ...schemas.responses import SuccessResponse
 from ...services.article import ArticleService
 
@@ -97,7 +100,7 @@ async def get_modification_articles(
 @router.get("/{article_id}", response_model=SuccessResponse[ArticleResponse])
 @api_response("获取文章详情成功")
 async def get_article(
-    article_id: int,
+    article_id: str,
     article_service: ArticleService = Depends(get_article_service)
 ):
     """获取文章详情"""
@@ -106,7 +109,7 @@ async def get_article(
 @router.put("/{article_id}", response_model=SuccessResponse[ArticleResponse])
 @api_response("文章更新成功")
 async def update_article(
-    article_id: int,
+    article_id: str,
     article_data: ArticleUpdate,
     current_user: User = Depends(get_current_active_user),
     article_service: ArticleService = Depends(get_article_service)
@@ -117,9 +120,58 @@ async def update_article(
 @router.delete("/{article_id}", response_model=SuccessResponse[bool])
 @api_response("文章删除成功")
 async def delete_article(
-    article_id: int,
+    article_id: str,
     current_user: User = Depends(get_current_active_user),
     article_service: ArticleService = Depends(get_article_service)
 ):
-    """删除文章"""
+    """软删除文章"""
     return await article_service.delete_article(article_id)
+
+@router.patch("/{article_id}/status", response_model=SuccessResponse[ArticleResponse])
+@api_response("文章状态更新成功")
+async def update_article_status(
+    article_id: str,
+    status_data: ArticleStatusUpdate,
+    current_user: User = Depends(get_current_active_user),
+    article_service: ArticleService = Depends(get_article_service)
+):
+    """更新文章状态"""
+    return await article_service.update_article_status(article_id, status_data, current_user.username)
+
+@router.post("/{article_id}/publish", response_model=SuccessResponse[ArticleResponse])
+@api_response("文章发布成功")
+async def publish_article(
+    article_id: str,
+    publish_data: ArticlePublish,
+    current_user: User = Depends(get_current_active_user),
+    article_service: ArticleService = Depends(get_article_service)
+):
+    """发布文章"""
+    return await article_service.publish_article(article_id, publish_data)
+
+@router.post("/{article_id}/view", response_model=SuccessResponse[bool])
+@api_response("浏览数更新成功")
+async def increment_view_count(
+    article_id: str,
+    article_service: ArticleService = Depends(get_article_service)
+):
+    """增加浏览数"""
+    return await article_service.increment_view_count(article_id)
+
+@router.post("/{article_id}/share", response_model=SuccessResponse[bool])
+@api_response("分享数更新成功")
+async def increment_share_count(
+    article_id: str,
+    article_service: ArticleService = Depends(get_article_service)
+):
+    """增加分享数"""
+    return await article_service.increment_share_count(article_id)
+
+@router.get("/stats/overview", response_model=SuccessResponse[ArticleStatsResponse])
+@api_response("获取文章统计成功")
+async def get_article_stats(
+    current_user: User = Depends(get_current_active_user),
+    article_service: ArticleService = Depends(get_article_service)
+):
+    """获取文章统计数据"""
+    return await article_service.get_article_stats()

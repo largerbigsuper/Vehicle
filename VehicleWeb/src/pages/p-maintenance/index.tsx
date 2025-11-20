@@ -10,14 +10,20 @@ import { useToast } from '../../hooks/useToast';
 interface GuideCard {
   id: string;
   title: string;
-  summary: string;
-  category: 'maintenance' | 'troubleshoot' | 'battery' | 'safety' | 'cleaning';
+  content: string;
   author: string;
-  timeAgo: string;
-  views: string;
-  comments: string;
-  imageUrl: string;
-  guideId: string;
+  article_type: string;
+  category: string;
+  tags?: string[];
+  view_count: number;
+  share_count: number;
+  like_count: number;
+  comment_count: number;
+  is_top: boolean;
+  is_recommended: boolean;
+  created_at: string;
+  updated_at?: string;
+  published_at?: string;
 }
 
 const PMaintenance: React.FC = () => {
@@ -39,9 +45,10 @@ const PMaintenance: React.FC = () => {
       const response = await fetch(`${API_BASE_URL}/articles/maintenance?page=1&page_size=20`);
       if (!response.ok) throw new Error('获取数据失败');
       const data = await response.json();
-      setArticles(data.data.items);
+      setArticles(data.data.items || []);
     } catch (error: any) {
       showToast(error.message || '获取维护指南失败', 'error');
+      setArticles([]);
     } finally {
       setLoading(false);
     }

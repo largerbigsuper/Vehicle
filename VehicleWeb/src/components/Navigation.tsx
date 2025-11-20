@@ -92,12 +92,12 @@ const Navigation: React.FC<NavigationProps> = ({
           <nav className="hidden lg:flex items-center space-x-8">
             <Link to="/home" className={getNavLinkClass('home')}>首页</Link>
             <Link to="/news" className={getNavLinkClass('news')}>新车资讯</Link>
-            <Link to="/second-hand" className={getNavLinkClass('second-hand')}>二手车</Link>
-            <Link to="/modification" className={getNavLinkClass('modification')}>改装知识</Link>
-            <Link to="/compare" className={getNavLinkClass('compare')}>产品对比</Link>
             <Link to="/maintenance" className={getNavLinkClass('maintenance')}>使用维护</Link>
-            <Link to="/database" className={getNavLinkClass('database')}>车型数据库</Link>
+            <Link to="/modification" className={getNavLinkClass('modification')}>改装知识</Link>
             <Link to="/brand" className={getNavLinkClass('brand')}>品牌数据库</Link>
+            <Link to="/database" className={getNavLinkClass('database')}>车型数据库</Link>
+            <Link to="/compare" className={getNavLinkClass('compare')}>产品对比</Link>
+            <Link to="/second-hand" className={getNavLinkClass('second-hand')}>二手车</Link>
           </nav>
           
           {/* 右侧：搜索、通知、用户 */}
@@ -207,11 +207,11 @@ const Navigation: React.FC<NavigationProps> = ({
               <i className="fas fa-newspaper w-5 text-center"></i>
               {!isSidebarCollapsed && <span>新车资讯</span>}
             </Link>
-            <Link to="/second-hand" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
-              currentPage === 'second-hand' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
+            <Link to="/maintenance" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
+              currentPage === 'maintenance' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
             } ${isSidebarCollapsed ? 'justify-center' : 'space-x-3'}`}>
-              <i className="fas fa-handshake w-5 text-center"></i>
-              {!isSidebarCollapsed && <span>二手车</span>}
+              <i className="fas fa-wrench w-5 text-center"></i>
+              {!isSidebarCollapsed && <span>使用维护</span>}
             </Link>
             <Link to="/modification" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
               currentPage === 'modification' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
@@ -219,17 +219,11 @@ const Navigation: React.FC<NavigationProps> = ({
               <i className="fas fa-tools w-5 text-center"></i>
               {!isSidebarCollapsed && <span>改装知识</span>}
             </Link>
-            <Link to="/compare" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
-              currentPage === 'compare' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
+            <Link to="/brand" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
+              currentPage === 'brand' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
             } ${isSidebarCollapsed ? 'justify-center' : 'space-x-3'}`}>
-              <i className="fas fa-balance-scale w-5 text-center"></i>
-              {!isSidebarCollapsed && <span>产品对比</span>}
-            </Link>
-            <Link to="/maintenance" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
-              currentPage === 'maintenance' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
-            } ${isSidebarCollapsed ? 'justify-center' : 'space-x-3'}`}>
-              <i className="fas fa-wrench w-5 text-center"></i>
-              {!isSidebarCollapsed && <span>使用维护</span>}
+              <i className="fas fa-building w-5 text-center"></i>
+              {!isSidebarCollapsed && <span>品牌数据库</span>}
             </Link>
             <Link to="/database" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
               currentPage === 'database' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
@@ -237,11 +231,17 @@ const Navigation: React.FC<NavigationProps> = ({
               <i className="fas fa-database w-5 text-center"></i>
               {!isSidebarCollapsed && <span>车型数据库</span>}
             </Link>
-            <Link to="/brand" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
-              currentPage === 'brand' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
+            <Link to="/compare" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
+              currentPage === 'compare' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
             } ${isSidebarCollapsed ? 'justify-center' : 'space-x-3'}`}>
-              <i className="fas fa-building w-5 text-center"></i>
-              {!isSidebarCollapsed && <span>品牌数据库</span>}
+              <i className="fas fa-balance-scale w-5 text-center"></i>
+              {!isSidebarCollapsed && <span>产品对比</span>}
+            </Link>
+            <Link to="/second-hand" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
+              currentPage === 'second-hand' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
+            } ${isSidebarCollapsed ? 'justify-center' : 'space-x-3'}`}>
+              <i className="fas fa-handshake w-5 text-center"></i>
+              {!isSidebarCollapsed && <span>二手车</span>}
             </Link>
             <Link to="/user-center" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
               currentPage === 'user-center' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'

@@ -42,9 +42,10 @@ const ModificationPage: React.FC = () => {
       const response = await fetch(`${API_BASE_URL}/articles/modification?page=1&page_size=20`);
       if (!response.ok) throw new Error('获取数据失败');
       const data = await response.json();
-      setArticles(data.data.items);
+      setArticles(data.data.items || []);
     } catch (error: any) {
       showToast(error.message || '获取改装知识失败', 'error');
+      setArticles([]);
     } finally {
       setLoading(false);
     }

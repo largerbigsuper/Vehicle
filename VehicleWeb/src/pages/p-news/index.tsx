@@ -8,17 +8,22 @@ import Toast from '../../components/Toast';
 import { useToast } from '../../hooks/useToast';
 
 interface NewsItem {
-  id: number;
+  id: string;
   title: string;
   content: string;
   author: string;
   article_type: string;
   category: string;
   tags?: string[];
-  image_urls?: string[];
-  views: number;
+  view_count: number;
+  share_count: number;
+  like_count: number;
+  comment_count: number;
+  is_top: boolean;
+  is_recommended: boolean;
   created_at: string;
   updated_at?: string;
+  published_at?: string;
 }
 
 const NewsPage: React.FC = () => {
@@ -200,7 +205,7 @@ const NewsPage: React.FC = () => {
     console.log('排序方式:', sortValue);
   };
 
-  const handleNewsItemClick = (newsId: number) => {
+  const handleNewsItemClick = (newsId: string) => {
     navigate(`/detail?type=news&newsId=${newsId}`);
   };
   
@@ -369,12 +374,12 @@ const NewsPage: React.FC = () => {
                         {item.title}
                       </h3>
                       <p className="text-text-secondary text-xs md:text-sm mb-3 md:mb-4 line-clamp-2 md:line-clamp-3">
-                        {item.content.substring(0, 150)}...
+                        {item.content ? item.content.substring(0, 150) + '...' : '暂无内容'}
                       </p>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-2 md:space-x-4 text-text-secondary text-xs md:text-sm">
                           <span className="truncate"><i className="fas fa-user mr-1"></i>{item.author}</span>
-                          <span><i className="fas fa-eye mr-1"></i>{item.views}</span>
+                          <span><i className="fas fa-eye mr-1"></i>{item.view_count}</span>
                           {item.tags && (
                             <div className="hidden md:flex space-x-1">
                               {item.tags.slice(0, 2).map((tag, index) => (

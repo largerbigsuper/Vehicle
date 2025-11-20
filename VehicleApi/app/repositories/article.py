@@ -1,9 +1,10 @@
 """
 文章数据访问层
 """
-from typing import List, Optional, Tuple
-from sqlalchemy import select, func, or_
+from typing import List, Optional, Tuple, Dict, Any
+from sqlalchemy import select, func, or_, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from datetime import datetime
 
 from ..models.article import Article
 from ..schemas.article import ArticleCreate, ArticleUpdate
@@ -22,20 +23,25 @@ class ArticleRepository:
         await self.db.refresh(article)
         return article
     
-    async def get_by_id(self, article_id: int) -> Optional[Article]:
+    async def get_by_id(self, article_id: str) -> Optional[Article]:
         """根据ID获取文章"""
         result = await self.db.execute(
-            select(Article).where(Article.id == article_id)
+            select(Article).where(
+                Article.id == article_id,
+                Article.is_deleted == False
+            )
         )
         return result.scalar_one_or_none()
     
-    async def update(self, article_id: int, article_data: ArticleUpdate) -> Optional[Article]:
+    async def update(self, article_id: str, article_data: ArticleUpdate) -> Optional[Article]:
         """更新文章"""
         article = await self.get_by_id(article_id)
         if not article:
             return None
         
         update_data = article_data.model_dump(exclude_unset=True)
+        update_data['updated_at'] = datetime.utcnow()
+        
         for field, value in update_data.items():
             setattr(article, field, value)
         
@@ -43,13 +49,14 @@ class ArticleRepository:
         await self.db.refresh(article)
         return article
     
-    async def delete(self, article_id: int) -> bool:
-        """删除文章"""
+    async def soft_delete(self, article_id: str) -> bool:
+        """软删除文章"""
         article = await self.get_by_id(article_id)
         if not article:
             return False
         
-        await self.db.delete(article)
+        article.is_deleted = True
+        article.deleted_at = datetime.utcnow()
         await self.db.commit()
         return True
     
@@ -66,7 +73,7 @@ class ArticleRepository:
         count_query = select(func.count(Article.id))
         
         # 构建过滤条件
-        conditions = []
+        conditions = [Article.is_deleted == False]
         if article_type:
             conditions.append(Article.article_type == article_type)
         if category:
@@ -85,7 +92,11 @@ class ArticleRepository:
             count_query = count_query.where(*conditions)
         
         # 排序和分页
-        query = query.order_by(Article.created_at.desc()).offset(skip).limit(limit)
+        query = query.order_by(
+            Article.is_top.desc(),
+            Article.sort_order.desc(),
+            Article.created_at.desc()
+        ).offset(skip).limit(limit)
         
         # 执行查询
         result = await self.db.execute(query)
@@ -96,12 +107,91 @@ class ArticleRepository:
         
         return list(articles), total
     
-    async def increment_views(self, article_id: int) -> bool:
+    async def increment_view_count(self, article_id: str) -> bool:
         """增加文章浏览量"""
+        result = await self.db.execute(
+            update(Article)
+            .where(Article.id == article_id, Article.is_deleted == False)
+            .values(view_count=Article.view_count + 1)
+        )
+        await self.db.commit()
+        return result.rowcount > 0
+    
+    async def increment_share_count(self, article_id: str) -> bool:
+        """增加文章分享量"""
+        result = await self.db.execute(
+            update(Article)
+            .where(Article.id == article_id, Article.is_deleted == False)
+            .values(share_count=Article.share_count + 1)
+        )
+        await self.db.commit()
+        return result.rowcount > 0
+    
+    async def update_status(self, article_id: str, status_data: Dict[str, Any]) -> Optional[Article]:
+        """更新文章状态"""
         article = await self.get_by_id(article_id)
         if not article:
-            return False
+            return None
         
-        article.views += 1
+        status_data['updated_at'] = datetime.utcnow()
+        for field, value in status_data.items():
+            setattr(article, field, value)
+        
         await self.db.commit()
-        return True
+        await self.db.refresh(article)
+        return article
+    
+    async def get_stats(self) -> Dict[str, int]:
+        """获取文章统计数据"""
+        # 总数统计
+        total_result = await self.db.execute(
+            select(func.count(Article.id)).where(Article.is_deleted == False)
+        )
+        total_articles = total_result.scalar() or 0
+        
+        # 已发布数量
+        published_result = await self.db.execute(
+            select(func.count(Article.id)).where(
+                Article.is_deleted == False,
+                Article.publish_status == 'published'
+            )
+        )
+        published_articles = published_result.scalar() or 0
+        
+        # 草稿数量
+        draft_result = await self.db.execute(
+            select(func.count(Article.id)).where(
+                Article.is_deleted == False,
+                Article.status == 'draft'
+            )
+        )
+        draft_articles = draft_result.scalar() or 0
+        
+        # 待审核数量
+        pending_result = await self.db.execute(
+            select(func.count(Article.id)).where(
+                Article.is_deleted == False,
+                Article.audit_status == 'pending'
+            )
+        )
+        pending_articles = pending_result.scalar() or 0
+        
+        # 统计数据
+        stats_result = await self.db.execute(
+            select(
+                func.sum(Article.view_count),
+                func.sum(Article.share_count),
+                func.sum(Article.like_count)
+            ).where(Article.is_deleted == False)
+        )
+        stats = stats_result.first()
+        
+        return {
+            'total_articles': total_articles,
+            'published_articles': published_articles,
+            'draft_articles': draft_articles,
+            'pending_articles': pending_articles,
+            'total_views': stats[0] or 0,
+            'total_shares': stats[1] or 0,
+            'total_likes': stats[2] or 0
+        }
