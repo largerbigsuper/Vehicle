@@ -15,12 +15,12 @@ from ...core.exceptions import ResourceNotFoundException
 
 router = APIRouter(prefix="/permissions")
 
-@router.get("/", response_model=PaginatedResponse[PermissionResponse])
-@paginated_api_response("获取权限列表成功")
+@router.get("/")
+@api_response("获取权限列表成功")
 async def get_permissions(
     request: Request,
-    page: int = Query(1, ge=1),
-    size: int = Query(20, ge=1, le=100),
+    page: Optional[int] = Query(None, ge=1),
+    size: Optional[int] = Query(None, ge=1, le=100),
     search: Optional[str] = Query(None),
     resource: Optional[str] = Query(None),
     action: Optional[str] = Query(None),
@@ -28,20 +28,29 @@ async def get_permissions(
     service = Depends(get_permission_service)
 ):
     """获取权限列表（需要权限）"""
-    permissions, total = await service.get_permissions_paginated(
-        page=page,
-        size=size,
-        search=search,
-        resource=resource,
-        action=action
-    )
-    
-    return {
-        "items": [PermissionResponse.model_validate(perm) for perm in permissions],
-        "total": total,
-        "page": page,
-        "size": size
-    }
+    if page is not None and size is not None:
+        # 分页查询
+        permissions, total = await service.get_permissions_paginated(
+            page=page,
+            size=size,
+            search=search,
+            resource=resource,
+            action=action
+        )
+        return {
+            "items": [PermissionResponse.model_validate(perm) for perm in permissions],
+            "total": total,
+            "page": page,
+            "size": size
+        }
+    else:
+        # 获取全部权限
+        permissions = await service.get_all_permissions(
+            search=search,
+            resource=resource,
+            action=action
+        )
+        return [PermissionResponse.model_validate(perm) for perm in permissions]
 
 @router.get("/{permission_id}", response_model=SuccessResponse[PermissionResponse])
 @api_response("获取权限详情成功")
@@ -69,6 +78,19 @@ async def create_permission(
     """创建权限（需要权限）"""
     permission = await service.create_permission(permission_data)
     return PermissionResponse.model_validate(permission)
+
+@router.post("/batch", response_model=SuccessResponse[PermissionsResponse])
+@api_response("批量创建权限成功")
+async def create_permissions_batch(
+    permissions_data: dict,
+    request: Request,
+    current_user: User = Depends(require_permission(["permission:create"])),
+    service = Depends(get_permission_service)
+):
+    """批量创建权限（需要权限）"""
+    permissions_list = permissions_data.get("permissions", [])
+    permissions = await service.create_permissions_batch(permissions_list)
+    return PermissionsResponse(permissions=[PermissionResponse.model_validate(perm) for perm in permissions]).model_dump()
 
 @router.put("/{permission_id}", response_model=SuccessResponse[PermissionResponse])
 @api_response("更新权限成功")

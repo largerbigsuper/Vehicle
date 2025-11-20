@@ -71,3 +71,34 @@ class PermissionService(BusinessService[Permission]):
     async def get_all_actions(self) -> List[str]:
         """获取所有操作类型"""
         return await self._repository.get_all_actions()
+    
+    async def get_all_permissions(
+        self,
+        search: Optional[str] = None,
+        resource: Optional[str] = None,
+        action: Optional[str] = None
+    ) -> List[Permission]:
+        """获取全部权限"""
+        return await self._repository.get_all_permissions(
+            search=search,
+            resource=resource,
+            action=action
+        )
+    
+    async def create_permissions_batch(self, permissions_data: List[dict]) -> List[Permission]:
+        """批量创建权限"""
+        permissions = []
+        for perm_data in permissions_data:
+            # 生成权限代码
+            if 'code' not in perm_data:
+                perm_data['code'] = f"{perm_data['resource']}:{perm_data['action']}"
+            
+            # 检查权限代码是否已存在
+            existing_permission = await self._repository.get_by_code(perm_data['code'])
+            if existing_permission:
+                continue  # 跳过已存在的权限
+            
+            created_permission = await self._repository.create(perm_data)
+            permissions.append(created_permission)
+        
+        return permissions

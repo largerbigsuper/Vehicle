@@ -26,6 +26,11 @@ import P_vehicle_detail from '../pages/p-vehicle-detail';
 import P_vehicle_manage from '../pages/p-vehicle-manage';
 import P_vehicle_edit from '../pages/p-vehicle-edit';
 import P_vehicle from '../pages/p-vehicle';
+import P_user_manage from '../pages/p-user-manage';
+import P_role_manage from '../pages/p-role-manage';
+import P_role_edit from '../pages/p-role-edit';
+import P_permission_manage from '../pages/p-permission-manage';
+import P_permission_edit from '../pages/p-permission-edit';
 import P_login from '../pages/p-login';
 import NotFoundPage from './NotFoundPage';
 import ErrorPage from './ErrorPage';
@@ -287,6 +292,83 @@ const router = createBrowserRouter([
       <ErrorBoundary>
         <ProtectedRoute>
           <P_vehicle_edit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/user-manage',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_user_manage />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/role-manage',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_role_manage />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/role-edit',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_role_edit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/role-edit/:id',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_role_edit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/permission-manage',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_permission_manage />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/permission-edit',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_permission_edit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/permission-edit/:id',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_permission_edit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),

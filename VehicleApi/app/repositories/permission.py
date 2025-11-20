@@ -73,3 +73,33 @@ class PermissionRepository(BaseRepository[Permission]):
             select(distinct(Permission.action)).order_by(Permission.action)
         )
         return list(result.scalars().all())
+    
+    async def get_all_permissions(
+        self,
+        search: Optional[str] = None,
+        resource: Optional[str] = None,
+        action: Optional[str] = None
+    ) -> List[Permission]:
+        """获取全部权限"""
+        query = select(Permission)
+        
+        # 搜索条件
+        if search:
+            search_filter = or_(
+                Permission.code.contains(search),
+                Permission.name.contains(search),
+                Permission.description.contains(search)
+            )
+            query = query.where(search_filter)
+        
+        # 资源过滤
+        if resource:
+            query = query.where(Permission.resource == resource)
+        
+        # 操作过滤
+        if action:
+            query = query.where(Permission.action == action)
+        
+        query = query.order_by(Permission.resource, Permission.action)
+        result = await self.db.execute(query)
+        return list(result.scalars().all())

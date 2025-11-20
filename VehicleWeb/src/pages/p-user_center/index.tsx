@@ -534,6 +534,39 @@ const UserCenter: React.FC = () => {
                 </div>
               </div>
             </Link>
+            <Link to="/user-manage" className="bg-white rounded-xl shadow-card p-6 hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1">
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                  <i className="fas fa-users text-red-600 text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">用户管理</h3>
+                  <p className="text-gray-600 text-sm">管理用户账号和权限</p>
+                </div>
+              </div>
+            </Link>
+            <Link to="/role-manage" className="bg-white rounded-xl shadow-card p-6 hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1">
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+                  <i className="fas fa-user-shield text-indigo-600 text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">角色管理</h3>
+                  <p className="text-gray-600 text-sm">管理系统角色和权限</p>
+                </div>
+              </div>
+            </Link>
+            <Link to="/permission-manage" className="bg-white rounded-xl shadow-card p-6 hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1">
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                  <i className="fas fa-shield-alt text-yellow-600 text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">权限管理</h3>
+                  <p className="text-gray-600 text-sm">管理系统权限和访问控制</p>
+                </div>
+              </div>
+            </Link>
           </div>
         </section>
 

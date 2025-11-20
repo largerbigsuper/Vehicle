@@ -35,7 +35,7 @@ class PermissionResponse(PermissionBase):
 
 class PermissionsResponse(BaseModel):
     """权限列表响应"""
-    permissions: list[str]
+    permissions: list[PermissionResponse]
 
 class ResourcesResponse(BaseModel):
     """资源列表响应"""

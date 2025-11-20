@@ -154,4 +154,72 @@ export const vehicleApi = {
     apiClient.post(`/vehicles/${id}/reject`, { reason }),
 };
 
+// User Management API
+export const userApi = {
+  getUsers: (params?: any) => {
+    const query = new URLSearchParams(params).toString();
+    return apiClient.get(`/users${query ? `?${query}` : ''}`);
+  },
+  
+  getUserById: (id: string) =>
+    apiClient.get(`/users/${id}`),
+  
+  createUser: (data: any) =>
+    apiClient.post('/users', data),
+  
+  updateUser: (id: string, data: any) =>
+    apiClient.put(`/users/${id}`, data),
+  
+  deleteUser: (id: string) =>
+    apiClient.delete(`/users/${id}`),
+  
+  updateUserStatus: (id: string, status: string) =>
+    apiClient.put(`/users/${id}/status`, { status }),
+  
+  resetUserPassword: (id: string) =>
+    apiClient.post(`/users/${id}/reset-password`, {}),
+};
+
+// Role Management API
+export const roleApi = {
+  getRoles: () =>
+    apiClient.get('/roles'),
+  
+  getRoleById: (id: string) =>
+    apiClient.get(`/roles/${id}`),
+  
+  createRole: (data: any) =>
+    apiClient.post('/roles', data),
+  
+  updateRole: (id: string, data: any) =>
+    apiClient.put(`/roles/${id}`, data),
+  
+  deleteRole: (id: string) =>
+    apiClient.delete(`/roles/${id}`),
+  
+  getPermissions: () =>
+    apiClient.get('/permissions'),
+  
+  assignRoleToUser: (userId: string, roleId: string) =>
+    apiClient.post(`/users/${userId}/roles`, { role_id: roleId }),
+  
+  removeRoleFromUser: (userId: string, roleId: string) =>
+    apiClient.delete(`/users/${userId}/roles/${roleId}`),
+  
+  createPermission: (data: any) =>
+    apiClient.post('/permissions', data),
+  
+  updatePermission: (id: string, data: any) =>
+    apiClient.put(`/permissions/${id}`, data),
+  
+  deletePermission: (id: string) =>
+    apiClient.delete(`/permissions/${id}`),
+  
+  getPermissionById: (id: string) =>
+    apiClient.get(`/permissions/${id}`),
+  
+  createPermissionsBatch: (permissions: any[]) =>
+    apiClient.post('/permissions/batch', { permissions }),
+};
+
 export default apiClient;
