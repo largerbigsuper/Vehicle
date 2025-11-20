@@ -318,6 +318,3 @@ class AuthService(BusinessService[User]):
         """验证密码强度"""
         return AuthValidator.validate_password(password)
 
-def get_auth_service(db: AsyncSession) -> AuthService:
-    """获取认证服务实例"""
-    return AuthService(db)

@@ -1,6 +1,6 @@
 # 本地应用
 from ..database import Base
-from .article import Article, ArticleModelRelation
+from .article import Article
 from .brand import Brand
 from .comparison_record import ComparisonRecord
 from .login_log import LoginLog
@@ -10,7 +10,8 @@ from .role import Role
 from .second_hand_vehicle import SecondHandVehicle
 from .user import User
 from .user_session import UserSession
-from .vehicle_model import VehicleModel
+
+from .vehicle import Vehicle, ArticleVehicleRelation
 
 __all__ = [
     "Base",
@@ -22,9 +23,10 @@ __all__ = [
     "LoginLog",
     "UserSession",
     "Brand",
-    "VehicleModel", 
+
+    "Vehicle",
     "Article",
-    "ArticleModelRelation",
+    "ArticleVehicleRelation",
     "SecondHandVehicle",
     "ComparisonRecord"
 ]

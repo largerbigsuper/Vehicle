@@ -8,7 +8,7 @@ from .exceptions import (
 )
 from .error_codes import ErrorCode
 from ..models.user import User
-from ..models.vehicle_model import VehicleModel
+from ..models.vehicle import Vehicle
 
 class UserService:
     """用户服务异常处理示例"""
@@ -65,10 +65,10 @@ class VehicleService:
     """车型服务异常处理示例"""
     
     @staticmethod
-    async def get_vehicle_details(db: AsyncSession, vehicle_id: int) -> VehicleModel:
+    async def get_vehicle_details(db: AsyncSession, vehicle_id: int) -> Vehicle:
         """获取车型详情"""
         try:
-            vehicle = None  # await db.get(VehicleModel, vehicle_id)
+            vehicle = None  # await db.get(Vehicle, vehicle_id)
             
             if not vehicle:
                 raise ResourceNotFoundException("车型", vehicle_id)
@@ -94,7 +94,7 @@ class VehicleService:
         vehicle_id: int, 
         new_price: str,
         user_id: int
-    ) -> VehicleModel:
+    ) -> Vehicle:
         """更新车型价格"""
         # 权限检查
         if not await check_admin_permission(user_id):

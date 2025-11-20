@@ -16,7 +16,7 @@ class SecondHandVehicle(Base, TimestampMixin):
         # 复合索引
         Index('idx_secondhand_location_price', 'location', 'price'),
         Index('idx_secondhand_status_created', 'status', 'created_at'),
-        Index('idx_secondhand_model_price', 'model_id', 'price'),
+        Index('idx_secondhand_vehicle_price', 'vehicle_id', 'price'),
         Index('idx_secondhand_user_status', 'user_id', 'status'),
         Index('idx_secondhand_price_range', 'price', 'created_at'),
         {'comment': '二手车交易信息表'}
@@ -24,7 +24,7 @@ class SecondHandVehicle(Base, TimestampMixin):
     
     id: Mapped[int] = mapped_column(primary_key=True, index=True, comment="二手车ID")
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True, comment="发布用户ID")
-    model_id: Mapped[int] = mapped_column(ForeignKey("vehicle_models.id"), index=True, comment="车型ID")
+    vehicle_id: Mapped[str] = mapped_column(ForeignKey("vehicles.id"), index=True, comment="车型ID")
     year: Mapped[int] = mapped_column(index=True, comment="购买年份")
     mileage: Mapped[int] = mapped_column(comment="行驶里程(km)")
     condition: Mapped[str] = mapped_column(String(20), index=True, comment="车辆状况(良好/一般/较差)")
@@ -37,4 +37,4 @@ class SecondHandVehicle(Base, TimestampMixin):
     
     # 关系
     user: Mapped["User"] = relationship(back_populates="second_hand_vehicles")
-    model: Mapped["VehicleModel"] = relationship(back_populates="second_hand_vehicles")
+    vehicle: Mapped["Vehicle"] = relationship(back_populates="second_hand_vehicles")

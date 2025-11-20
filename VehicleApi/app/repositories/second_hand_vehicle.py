@@ -4,7 +4,7 @@ from sqlalchemy.orm import selectinload
 from sqlalchemy import desc, and_, select
 from .base import BaseRepository
 from ..models.second_hand_vehicle import SecondHandVehicle
-from ..models.vehicle_model import VehicleModel
+
 
 class SecondHandVehicleRepository(BaseRepository[SecondHandVehicle]):
     """二手车仓储"""

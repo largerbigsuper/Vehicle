@@ -9,16 +9,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 # 本地应用
 from .cache import cache_result, CacheManager, invalidate_cache
-from ..models.vehicle_model import VehicleModel
+from ..models.vehicle import Vehicle
 
 class VehicleCacheService:
     """车型缓存服务示例"""
     
     @staticmethod
     @cache_result("popular_vehicles", expire=600)  # 缓存10分钟
-    async def get_popular_vehicles(db: AsyncSession, limit: int = 10) -> List[VehicleModel]:
+    async def get_popular_vehicles(db: AsyncSession, limit: int = 10) -> List[Vehicle]:
         """获取热门车型（带缓存）"""
-        query = select(VehicleModel).limit(limit)
+        query = select(Vehicle).limit(limit)
         result = await db.execute(query)
         return list(result.scalars().all())
     
@@ -30,20 +30,20 @@ class VehicleCacheService:
         
         # 统计各品牌车型数量
         brand_stats = await db.execute(
-            select(VehicleModel.brand, func.count(VehicleModel.model_id))
-            .group_by(VehicleModel.brand)
+            select(Vehicle.brand, func.count(Vehicle.id))
+            .group_by(Vehicle.brand)
         )
         
         # 统计各类型车型数量
         type_stats = await db.execute(
-            select(VehicleModel.type, func.count(VehicleModel.model_id))
-            .group_by(VehicleModel.type)
+            select(Vehicle.type, func.count(Vehicle.id))
+            .group_by(Vehicle.type)
         )
         
         return {
             "brand_stats": dict(brand_stats.all()),
             "type_stats": dict(type_stats.all()),
-            "total_models": await db.scalar(select(func.count(VehicleModel.model_id)))
+            "total_models": await db.scalar(select(func.count(Vehicle.id)))
         }
     
     @staticmethod

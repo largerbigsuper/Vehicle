@@ -32,10 +32,22 @@ class PaginatedResponse(BaseResponse, Generic[T]):
     """分页响应模型"""
     data: PaginatedData[T] = Field(..., description="分页数据")
 
+class ListResponse(BaseModel, Generic[T]):
+    """列表响应模型"""
+    items: List[T] = Field(..., description="数据列表")
+    total: int = Field(..., description="总数量")
+    skip: int = Field(0, description="跳过数量")
+    limit: int = Field(20, description="限制数量")
+    has_more: bool = Field(False, description="是否有更多数据")
+
 # 通用响应类型
 class CountResponse(BaseModel):
     """计数响应"""
     count: int = Field(..., description="数量")
+
+class ErrorResponse(BaseResponse):
+    """错误响应模型"""
+    errors: Optional[Dict[str, Any]] = Field(None, description="错误详情")
 
 # 辅助函数
 def success_response(data: Any = None, message: str = "操作成功", request_id: str = None) -> Dict[str, Any]:

@@ -64,17 +64,6 @@ class Article(Base, TimestampMixin, SoftDeleteMixin):
     audited_at: Mapped[Optional[datetime]] = mapped_column(DateTime, comment="审核时间")
     
     # 关系
-    related_models: Mapped[List["VehicleModel"]] = relationship(secondary="article_model_relations", back_populates="article_relations")
+    related_vehicles: Mapped[List["Vehicle"]] = relationship(secondary="article_vehicle_relations", back_populates="article_relations")
 
-class ArticleModelRelation(Base):
-    """文章车型关联表"""
-    __tablename__ = "article_model_relations"
-    __table_args__ = (
-        Index('idx_article_model_relation', 'article_id', 'model_id'),
-        Index('idx_model_article_relation', 'model_id', 'article_id'),
-        {'comment': '文章与车型关联表'}
-    )
-    
-    id: Mapped[int] = mapped_column(primary_key=True, comment="关联ID")
-    article_id: Mapped[str] = mapped_column(ForeignKey("articles.id"), index=True, comment="文章ID")
-    model_id: Mapped[int] = mapped_column(ForeignKey("vehicle_models.id"), index=True, comment="车型ID")
+# 注意：ArticleVehicleRelation 已移动到 vehicle.py 文件中

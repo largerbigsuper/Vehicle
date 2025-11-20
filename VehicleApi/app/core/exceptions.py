@@ -88,3 +88,5 @@ class CacheException(BaseAPIException):
 # 别名导出，保持向后兼容
 AuthenticationError = AuthenticationException
 ValidationError = ValidationException
+NotFoundError = ResourceNotFoundException
+PermissionError = PermissionException

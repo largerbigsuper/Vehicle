@@ -6,7 +6,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 # 本地应用
-from .vehicle_model import VehicleModelResponse
+from .vehicle import VehicleResponse
 
 class SecondHandVehicleBase(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
@@ -45,4 +45,4 @@ class SecondHandVehicleResponse(SecondHandVehicleBase):
     user_id: int
     publish_date: datetime
     status: str
-    model: Optional[VehicleModelResponse] = None
+    vehicle: Optional[VehicleResponse] = None
