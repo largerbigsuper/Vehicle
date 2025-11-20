@@ -1,0 +1,28 @@
+/* wangEditor 样式 */
+@import '@wangeditor/editor/dist/css/style.css';
+
+/* 自定义样式 */
+.w-e-text-container {
+  background-color: #fff !important;
+}
+
+.w-e-toolbar {
+  border-bottom: 1px solid #e5e7eb !important;
+  background-color: #f9fafb !important;
+}
+
+.w-e-text-placeholder {
+  color: #9ca3af !important;
+}
+
+/* 编辑器内容样式 */
+.w-e-text-container p {
+  margin: 0.5em 0;
+}
+
+.w-e-text-container img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 10px 0;
+}
