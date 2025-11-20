@@ -3,7 +3,7 @@
 export interface Vehicle {
   id: string;
   brand: string;
-  model_name: string;
+  name: string;
   type: string;
   subtitle?: string;
   main_image?: string;
@@ -45,11 +45,14 @@ export interface Vehicle {
 export interface VehicleListItem {
   id: string;
   brand: string;
-  model_name: string;
+  name: string;
   type: string;
   subtitle?: string;
   main_image?: string;
   price_range?: string;
+  motor_power?: number;
+  battery_capacity?: number;
+  range?: number;
   category: string;
   status: string;
   publish_status: string;
@@ -64,7 +67,7 @@ export interface VehicleListItem {
 
 export interface VehicleCreate {
   brand: string;
-  model_name: string;
+  name: string;
   type: string;
   subtitle?: string;
   main_image?: string;
@@ -85,7 +88,7 @@ export interface VehicleCreate {
 
 export interface VehicleUpdate {
   brand?: string;
-  model_name?: string;
+  name?: string;
   type?: string;
   subtitle?: string;
   main_image?: string;

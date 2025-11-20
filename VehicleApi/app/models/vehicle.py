@@ -31,7 +31,7 @@ class Vehicle(Base, TimestampMixin, SoftDeleteMixin):
     
     # 基本信息
     brand: Mapped[str] = mapped_column(String(50), index=True, comment="品牌名称")
-    model_name: Mapped[str] = mapped_column(String(100), index=True, comment="车型名称")
+    name: Mapped[str] = mapped_column(String(100), index=True, comment="车型名称")
     type: Mapped[str] = mapped_column(String(30), index=True, comment="车型类型(电动自行车/电动摩托车)")
     subtitle: Mapped[Optional[str]] = mapped_column(String(300), comment="车型副标题/卖点")
     

@@ -9,7 +9,7 @@ import { apiClient } from '../../utils/api';
 
 interface Vehicle {
   id: string;
-  model_name: string;
+  name: string;
   brand: string;
   category: string;
   type: string;
@@ -111,7 +111,7 @@ const VehicleManage: React.FC = () => {
   const handleDelete = async (vehicle: Vehicle) => {
     const confirmed = await confirm({
       title: '删除确认',
-      message: `确定要删除车型"${vehicle.model_name}"吗？此操作不可恢复。`,
+      message: `确定要删除车型"${vehicle.name}"吗？此操作不可恢复。`,
       confirmText: '删除',
       type: 'danger'
     });
@@ -130,10 +130,29 @@ const VehicleManage: React.FC = () => {
   const handlePublish = async (vehicle: Vehicle) => {
     try {
       await apiClient.post(`/vehicles/${vehicle.id}/publish`, {});
-      showToast('🎉 发布成功', 'success');
+      showToast('🎉 上架成功', 'success');
       fetchVehicles();
     } catch (error: any) {
-      showToast(error.message || '发布失败', 'error');
+      showToast(error.message || '上架失败', 'error');
+    }
+  };
+  
+  const handleUnpublish = async (vehicle: Vehicle) => {
+    const confirmed = await confirm({
+      title: '下架确认',
+      message: `确定要下架车型"${vehicle.name}"吗？下架后用户将无法查看。`,
+      confirmText: '下架',
+      type: 'warning'
+    });
+    
+    if (confirmed) {
+      try {
+        await apiClient.post(`/vehicles/${vehicle.id}/unpublish`, {});
+        showToast('🎉 下架成功', 'success');
+        fetchVehicles();
+      } catch (error: any) {
+        showToast(error.message || '下架失败', 'error');
+      }
     }
   };
 
@@ -263,7 +282,7 @@ const VehicleManage: React.FC = () => {
                           <img src={vehicle.main_image} alt={vehicle.model_name} className="w-12 h-12 object-cover rounded" />
                         )}
                         <div>
-                          <div className="font-medium text-gray-900">{vehicle.brand} {vehicle.model_name}</div>
+                          <div className="font-medium text-gray-900">{vehicle.brand} {vehicle.name}</div>
                           <div className="text-sm text-gray-500">{vehicle.type} • {vehicle.price_range}</div>
                         </div>
                       </div>
@@ -320,9 +339,19 @@ const VehicleManage: React.FC = () => {
                           <button
                             onClick={() => handlePublish(vehicle)}
                             className="text-green-600 hover:text-green-800 p-1"
-                            title="发布"
+                            title="上架"
                           >
                             <i className="fas fa-upload"></i>
+                          </button>
+                        )}
+                        
+                        {vehicle.publish_status === 'published' && (
+                          <button
+                            onClick={() => handleUnpublish(vehicle)}
+                            className="text-orange-600 hover:text-orange-800 p-1"
+                            title="下架"
+                          >
+                            <i className="fas fa-download"></i>
                           </button>
                         )}
                         

@@ -91,150 +91,15 @@ const BrandManagementPage: React.FC = () => {
     } catch (error: any) {
       console.error('获取品牌列表失败:', error);
       showToast(error.message || '获取品牌列表失败', 'error');
-      // 如果API失败，使用模拟数据
-      const mockData = getMockBrands();
-      setBrandsData(mockData);
-      setFilteredBrands(mockData);
+      // API失败时设置空数据
+      setBrandsData([]);
+      setFilteredBrands([]);
     } finally {
       setLoading(false);
     }
   };
   
-  // 模拟品牌数据（作为后备）
-  const getMockBrands = (): Brand[] => [
-    {
-      id: 'brand1',
-      name: '小牛电动',
-      logo: 'https://s.coze.cn/image/JHn8E5jOYJE/',
-      establishYear: 2014,
-      region: 'beijing',
-      type: 'both',
-      modelsCount: 24,
-      description: '专注于智能城市出行解决方案，以设计和技术创新著称',
-      category: '交通工具'
-    },
-    {
-      id: 'brand2',
-      name: '雅迪',
-      logo: 'https://s.coze.cn/image/cOYZE1QOybk/',
-      establishYear: 1997,
-      region: 'jiangsu',
-      type: 'both',
-      modelsCount: 38,
-      description: '全球领先的两轮电动车品牌，产品覆盖电动自行车和电动摩托车',
-      category: '交通工具'
-    },
-    {
-      id: 'brand3',
-      name: '九号',
-      logo: 'https://s.coze.cn/image/tiOU9maAqrE/',
-      establishYear: 2012,
-      region: 'beijing',
-      type: 'both',
-      modelsCount: 18,
-      description: '智能短交通和机器人领域的创新企业，以智能化产品为特色',
-      category: '交通工具'
-    },
-    {
-      id: 'brand4',
-      name: '爱玛',
-      logo: 'https://s.coze.cn/image/dieBoF9zUNo/',
-      establishYear: 1999,
-      region: 'tianjin',
-      type: 'both',
-      modelsCount: 32,
-      description: '中国电动车行业的领军企业，注重产品质量和用户体验',
-      category: '交通工具'
-    },
-    {
-      id: 'brand5',
-      name: '台铃',
-      logo: 'https://s.coze.cn/image/CceQiMiba3o/',
-      establishYear: 2004,
-      region: 'guangdong',
-      type: 'both',
-      modelsCount: 28,
-      description: '专注于长续航电动车研发制造，拥有多项核心技术专利',
-      category: '交通工具'
-    },
-    {
-      id: 'brand6',
-      name: '绿源',
-      logo: 'https://s.coze.cn/image/zMFNzxArWss/',
-      establishYear: 1997,
-      region: 'zhejiang',
-      type: 'both',
-      modelsCount: 26,
-      description: '以安全为核心的电动车品牌，首创多项安全技术',
-      category: '交通工具'
-    },
-    {
-      id: 'brand7',
-      name: '新日',
-      logo: 'https://s.coze.cn/image/OiI9PFu-NXI/',
-      establishYear: 1999,
-      region: 'jiangsu',
-      type: 'both',
-      modelsCount: 22,
-      description: '中国电动车行业的先行者，注重技术创新和品质提升',
-      category: '交通工具'
-    },
-    {
-      id: 'brand8',
-      name: '立马',
-      logo: 'https://s.coze.cn/image/IyUpJ7NyPes/',
-      establishYear: 2003,
-      region: 'zhejiang',
-      type: 'both',
-      modelsCount: 19,
-      description: '专注于高性能电动车的研发生产，产品以动力强劲著称',
-      category: '交通工具'
-    },
-    {
-      id: 'brand9',
-      name: '金箭',
-      logo: 'https://s.coze.cn/image/QXt4KYAhBrc/',
-      establishYear: 2006,
-      region: 'jiangsu',
-      type: 'both',
-      modelsCount: 15,
-      description: '以性价比为优势的电动车品牌，产品覆盖广泛消费群体',
-      category: '交通工具'
-    },
-    {
-      id: 'brand10',
-      name: '小刀',
-      logo: 'https://s.coze.cn/image/UuHk0VVnCpQ/',
-      establishYear: 2004,
-      region: 'tianjin',
-      type: 'both',
-      modelsCount: 21,
-      description: '注重产品创新和技术升级，拥有多项核心技术',
-      category: '交通工具'
-    },
-    {
-      id: 'brand11',
-      name: '速珂',
-      logo: 'https://s.coze.cn/image/q2f-GRwty-w/',
-      establishYear: 2015,
-      region: 'shanghai',
-      type: 'electric-motorcycle',
-      modelsCount: 12,
-      description: '专注于高端电动摩托车的设计制造，产品具有强烈的设计感',
-      category: '交通工具'
-    },
-    {
-      id: 'brand12',
-      name: '森蓝',
-      logo: 'https://s.coze.cn/image/j4me5nZ0Mlk/',
-      establishYear: 2018,
-      region: 'guangdong',
-      type: 'electric-motorcycle',
-      modelsCount: 8,
-      description: '宗申产业集团旗下高端电动摩托车品牌，注重性能和品质',
-      category: '交通工具'
-    }
-  ];
+
 
   // 初始化数据
   useEffect(() => {

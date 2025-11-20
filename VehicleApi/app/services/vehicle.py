@@ -25,10 +25,10 @@ class VehicleService(BaseService):
         """创建车型"""
         # 检查是否已存在相同品牌和型号的车型
         existing = await self.repository.get_by_brand_and_model(
-            vehicle_data.brand, vehicle_data.model_name
+            vehicle_data.brand, vehicle_data.name
         )
         if existing:
-            raise ValidationError(f"车型 {vehicle_data.brand} {vehicle_data.model_name} 已存在")
+            raise ValidationError(f"车型 {vehicle_data.brand} {vehicle_data.name} 已存在")
         
         # 创建车型
         vehicle_dict = vehicle_data.model_dump(exclude_unset=True)
@@ -73,9 +73,9 @@ class VehicleService(BaseService):
             raise NotFoundError("车型不存在")
         
         # 检查品牌和型号是否冲突
-        if vehicle_data.brand or vehicle_data.model_name:
+        if vehicle_data.brand or vehicle_data.name:
             brand = vehicle_data.brand or vehicle.brand
-            model_name = vehicle_data.model_name or vehicle.model_name
+            model_name = vehicle_data.name or vehicle.name
             
             existing = await self.repository.get_by_brand_and_model(brand, model_name)
             if existing and existing.id != vehicle_id:

@@ -41,7 +41,7 @@ const DatabasePage: React.FC = () => {
   };
 
   const filteredVehicles = vehicles.filter(vehicle => {
-    const matchesSearch = vehicle.model_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const matchesSearch = vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          vehicle.brand.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesBrand = !selectedBrand || vehicle.brand === selectedBrand;
     const matchesCategory = !selectedCategory || vehicle.category === selectedCategory;
@@ -135,25 +135,48 @@ const DatabasePage: React.FC = () => {
                 >
                   <img
                     src={vehicle.main_image || '/placeholder-vehicle.jpg'}
-                    alt={`${vehicle.brand} ${vehicle.model_name}`}
+                    alt={`${vehicle.brand} ${vehicle.name}`}
                     className="w-full h-48 object-cover rounded-t-xl"
                   />
                   <div className="p-4">
                     <h3 className="font-semibold text-gray-900 mb-2 truncate">
-                      {vehicle.brand} {vehicle.model_name}
+                      {vehicle.brand} {vehicle.name}
                     </h3>
                     <p className="text-gray-600 text-sm mb-3 truncate">
                       {vehicle.subtitle || vehicle.category}
                     </p>
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-green-600 font-bold">
-                        ¥{vehicle.price_range}
+                        ¥{vehicle.price_range || '价格面议'}
                       </span>
                       <div className="flex items-center space-x-1 text-gray-500 text-sm">
                         <i className="fas fa-eye"></i>
                         <span>{vehicle.view_count}</span>
                       </div>
                     </div>
+                    
+                    {/* 技术参数 */}
+                    <div className="space-y-1 mb-3 text-xs text-gray-600">
+                      {vehicle.motor_power && (
+                        <div className="flex items-center">
+                          <i className="fas fa-bolt text-yellow-500 mr-1"></i>
+                          <span>功率: {vehicle.motor_power}W</span>
+                        </div>
+                      )}
+                      {vehicle.range && (
+                        <div className="flex items-center">
+                          <i className="fas fa-road text-blue-500 mr-1"></i>
+                          <span>续航: {vehicle.range}km</span>
+                        </div>
+                      )}
+                      {vehicle.battery_capacity && (
+                        <div className="flex items-center">
+                          <i className="fas fa-battery-full text-green-500 mr-1"></i>
+                          <span>电池: {vehicle.battery_capacity}Ah</span>
+                        </div>
+                      )}
+                    </div>
+                    
                     <div className="flex items-center justify-between text-gray-500 text-xs">
                       <span><i className="fas fa-tag mr-1"></i>{vehicle.category}</span>
                       <span><i className="fas fa-heart mr-1"></i>{vehicle.like_count}</span>

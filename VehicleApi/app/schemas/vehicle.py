@@ -9,7 +9,7 @@ class VehicleBase(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
     
     brand: str = Field(..., description="品牌名称")
-    model_name: str = Field(..., description="车型名称")
+    name: str = Field(..., description="车型名称")
     type: str = Field(..., description="车型类型")
     subtitle: Optional[str] = Field(None, description="车型副标题/卖点")
     main_image: Optional[str] = Field(None, description="主图URL")
@@ -35,7 +35,7 @@ class VehicleUpdate(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
     
     brand: Optional[str] = Field(None, description="品牌名称")
-    model_name: Optional[str] = Field(None, description="车型名称")
+    name: Optional[str] = Field(None, description="车型名称")
     type: Optional[str] = Field(None, description="车型类型")
     subtitle: Optional[str] = Field(None, description="车型副标题/卖点")
     main_image: Optional[str] = Field(None, description="主图URL")
@@ -97,11 +97,14 @@ class VehicleListResponse(BaseModel):
     
     id: str = Field(..., description="车型ID")
     brand: str = Field(..., description="品牌名称")
-    model_name: str = Field(..., description="车型名称")
+    name: str = Field(..., description="车型名称")
     type: str = Field(..., description="车型类型")
     subtitle: Optional[str] = Field(None, description="车型副标题")
     main_image: Optional[str] = Field(None, description="主图URL")
     price_range: Optional[str] = Field(None, description="价格区间")
+    motor_power: Optional[float] = Field(None, description="电机功率(W)")
+    battery_capacity: Optional[float] = Field(None, description="电池容量(Ah)")
+    range: Optional[int] = Field(None, description="续航里程(km)")
     category: str = Field(..., description="分类")
     status: str = Field(..., description="状态")
     publish_status: str = Field(..., description="发布状态")

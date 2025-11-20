@@ -149,7 +149,7 @@ class VehicleRepository(BaseRepository[Vehicle]):
         """根据品牌和型号获取车型"""
         query = select(Vehicle).where(
             Vehicle.brand == brand,
-            Vehicle.model_name == model_name
+            Vehicle.name == model_name
         )
         if not include_deleted:
             query = query.where(Vehicle.is_deleted == False)
