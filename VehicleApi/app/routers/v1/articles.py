@@ -53,6 +53,7 @@ async def get_news(
     page_size: int = Query(20, ge=1, le=100, description="每页数量"),
     category: Optional[str] = Query(None, description="分类"),
     keyword: Optional[str] = Query(None, description="搜索关键词"),
+    sort_by: Optional[str] = Query("time", pattern="^(time|popularity|views)$", description="排序方式"),
     article_service: ArticleService = Depends(get_article_service)
 ):
     """获取新闻列表"""
@@ -60,7 +61,8 @@ async def get_news(
         page=page,
         page_size=page_size,
         category=category,
-        keyword=keyword
+        keyword=keyword,
+        sort_by=sort_by
     )
 
 @router.get("/maintenance", response_model=SuccessResponse[ArticleListResponse])
@@ -70,6 +72,7 @@ async def get_maintenance_articles(
     page_size: int = Query(20, ge=1, le=100, description="每页数量"),
     category: Optional[str] = Query(None, description="分类"),
     keyword: Optional[str] = Query(None, description="搜索关键词"),
+    sort_by: Optional[str] = Query("latest", pattern="^(latest|popular)$", description="排序方式"),
     article_service: ArticleService = Depends(get_article_service)
 ):
     """获取维护指南列表"""
@@ -77,7 +80,8 @@ async def get_maintenance_articles(
         page=page,
         page_size=page_size,
         category=category,
-        keyword=keyword
+        keyword=keyword,
+        sort_by=sort_by
     )
 
 @router.get("/modification", response_model=SuccessResponse[ArticleListResponse])
@@ -87,6 +91,7 @@ async def get_modification_articles(
     page_size: int = Query(20, ge=1, le=100, description="每页数量"),
     category: Optional[str] = Query(None, description="分类"),
     keyword: Optional[str] = Query(None, description="搜索关键词"),
+    sort_by: Optional[str] = Query("latest", pattern="^(latest|popular|views)$", description="排序方式"),
     article_service: ArticleService = Depends(get_article_service)
 ):
     """获取改装知识列表"""
@@ -94,8 +99,18 @@ async def get_modification_articles(
         page=page,
         page_size=page_size,
         category=category,
-        keyword=keyword
+        keyword=keyword,
+        sort_by=sort_by
     )
+
+@router.get("/categories", response_model=SuccessResponse[list[str]])
+@api_response("获取文章分类成功")
+async def get_article_categories(
+    article_type: Optional[str] = Query(None, pattern="^(news|maintenance|modification)$", description="文章类型"),
+    article_service: ArticleService = Depends(get_article_service)
+):
+    """获取文章分类列表"""
+    return await article_service.get_categories(article_type)
 
 @router.get("/{article_id}", response_model=SuccessResponse[ArticleResponse])
 @api_response("获取文章详情成功")

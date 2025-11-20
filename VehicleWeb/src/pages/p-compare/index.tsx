@@ -2,6 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Breadcrumb from '../../components/Breadcrumb';
+import Toast from '../../components/Toast';
+import ConfirmDialog from '../../components/ConfirmDialog';
+import { useToast } from '../../hooks/useToast';
+import { useConfirm } from '../../hooks/useConfirm';
 
 interface Model {
   id: string;
@@ -21,6 +26,8 @@ interface Model {
 
 const ComparePage: React.FC = () => {
   const navigate = useNavigate();
+  const { toast, showToast, hideToast } = useToast();
+  const { confirmState, confirm } = useConfirm();
   const [selectedModels, setSelectedModels] = useState<Model[]>([]);
   const [filteredModels, setFilteredModels] = useState<Model[]>([]);
   const [modelSearchKeyword, setModelSearchKeyword] = useState('');
@@ -151,27 +158,43 @@ const ComparePage: React.FC = () => {
   // 添加车型到对比
   const handleAddModel = (modelId: string) => {
     if (selectedModels.length >= 4) {
-      alert('最多只能选择4款车型进行对比');
+      showToast('最多只能选择4款车型进行对比', 'error');
       return;
     }
 
     const model = allModels.find(m => m.id === modelId);
     if (model && !selectedModels.some(m => m.id === modelId)) {
       setSelectedModels([...selectedModels, model]);
+      showToast(`🎉 已添加 ${model.name} 到对比列表`, 'success');
     }
   };
 
   // 从对比中移除车型
   const handleRemoveModel = (modelId: string) => {
+    const model = selectedModels.find(m => m.id === modelId);
     setSelectedModels(selectedModels.filter(m => m.id !== modelId));
+    if (model) {
+      showToast(`已移除 ${model.name}`, 'success');
+    }
   };
 
   // 清空对比
-  const handleClearComparison = () => {
-    if (selectedModels.length > 0) {
-      if (confirm('确定要清空所有对比车型吗？')) {
-        setSelectedModels([]);
-      }
+  const handleClearComparison = async () => {
+    if (selectedModels.length === 0) {
+      showToast('对比列表已为空', 'error');
+      return;
+    }
+
+    const confirmed = await confirm({
+      title: '清空确认',
+      message: '确定要清空所有对比车型吗？',
+      confirmText: '清空',
+      type: 'warning'
+    });
+
+    if (confirmed) {
+      setSelectedModels([]);
+      showToast('🎉 已清空对比列表', 'success');
     }
   };
 
@@ -183,7 +206,7 @@ const ComparePage: React.FC = () => {
   // 导出报告
   const handleExportReport = () => {
     if (selectedModels.length < 2) {
-      alert('请至少选择2款车型进行对比');
+      showToast('请至少选择2款车型进行对比', 'error');
       return;
     }
     exportComparison();
@@ -195,7 +218,7 @@ const ComparePage: React.FC = () => {
 
   const exportComparison = () => {
     console.log('导出对比报告功能需要第三方库支持');
-    alert('导出功能正在开发中，敬请期待！');
+    showToast('导出功能正在开发中，敬请期待！', 'error');
   };
 
   // 跳转到车型详情页
@@ -330,58 +353,66 @@ const ComparePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* 主内容区 */}
-      <div className="p-6">
+      <div className="p-3 md:p-4 lg:p-6">
+        {/* 面包屑导航 */}
+        <Breadcrumb 
+          items={[
+            { label: '首页', path: '/' },
+            { label: '产品对比', path: '/compare' }
+          ]}
+          className="mb-4 md:mb-6"
+        />
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-teal-600 to-cyan-600 rounded-2xl p-8 mb-8 text-white">
+        <div className="bg-gradient-to-r from-teal-600 to-cyan-600 rounded-2xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-4xl font-bold mb-3">产品对比</h1>
-              <p className="text-teal-100 text-lg">智能对比工具，帮您找到最适合的电动车</p>
+              <h1 className="text-xl md:text-2xl lg:text-4xl font-bold mb-2 md:mb-3">产品对比</h1>
+              <p className="text-teal-100 text-sm md:text-base lg:text-lg">智能对比工具，帮您找到最适合的电动车</p>
             </div>
-            <div className="flex space-x-4">
+            <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4">
               <button 
                 onClick={handleClearComparison}
-                className="bg-white bg-opacity-20 text-white px-6 py-3 rounded-xl font-medium hover:bg-opacity-30 transition-all duration-300 flex items-center space-x-2"
+                className="bg-white bg-opacity-20 text-white px-3 md:px-4 lg:px-6 py-2 md:py-3 rounded-xl font-medium hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center space-x-2"
               >
                 <i className="fas fa-trash"></i>
-                <span>清空对比</span>
+                <span className="hidden md:inline">清空对比</span>
               </button>
               <button 
                 onClick={handleExportReport}
-                className="bg-white text-teal-600 px-6 py-3 rounded-xl font-semibold hover:bg-teal-50 transition-all duration-300 flex items-center space-x-2 shadow-lg"
+                className="bg-white text-teal-600 px-3 md:px-4 lg:px-6 py-2 md:py-3 rounded-xl font-semibold hover:bg-teal-50 transition-all duration-300 flex items-center justify-center space-x-2 shadow-lg"
               >
                 <i className="fas fa-download"></i>
-                <span>导出报告</span>
+                <span className="hidden md:inline">导出报告</span>
               </button>
             </div>
           </div>
         </div>
 
         {/* 车型选择区 */}
-        <section className="mb-8 animate-slide-up">
-          <div className="bg-white rounded-xl shadow-card p-6">
-            <h2 className="text-xl font-semibold text-text-primary mb-4">选择车型</h2>
+        <section className="mb-4 md:mb-6 lg:mb-8 animate-slide-up">
+          <div className="bg-white rounded-xl shadow-card p-3 md:p-4 lg:p-6">
+            <h2 className="text-lg md:text-xl font-semibold text-text-primary mb-3 md:mb-4">选择车型</h2>
             
             {/* 搜索框 */}
-            <div className="mb-6">
+            <div className="mb-4 md:mb-6">
               <div className="relative">
                 <input 
                   type="text" 
                   placeholder="搜索车型名称..." 
                   value={modelSearchKeyword}
                   onChange={handleModelSearchChange}
-                  className="w-full pl-10 pr-4 py-3 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2 md:py-3 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                 />
                 <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-secondary"></i>
               </div>
             </div>
 
             {/* 已选车型 */}
-            <div className="mb-6">
-              <h3 className="text-lg font-medium text-text-primary mb-3">
+            <div className="mb-4 md:mb-6">
+              <h3 className="text-base md:text-lg font-medium text-text-primary mb-3">
                 已选车型 (<span>{selectedModels.length}</span>/4)
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
                 {selectedModels.map(model => renderModelCard(model, true))}
                 
                 {/* 添加空占位符 */}
@@ -396,8 +427,8 @@ const ComparePage: React.FC = () => {
 
             {/* 推荐车型 */}
             <div>
-              <h3 className="text-lg font-medium text-text-primary mb-3">推荐车型</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <h3 className="text-base md:text-lg font-medium text-text-primary mb-3">推荐车型</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
                 {recommendedModels.map(model => renderModelCard(model, false))}
               </div>
             </div>
@@ -406,9 +437,9 @@ const ComparePage: React.FC = () => {
 
         {/* 对比结果展示区 */}
         {selectedModels.length >= 2 && (
-          <section className="mb-8 animate-slide-up">
-            <div className="bg-white rounded-xl shadow-card p-6">
-              <h2 className="text-xl font-semibold text-text-primary mb-4">对比结果</h2>
+          <section className="mb-4 md:mb-6 lg:mb-8 animate-slide-up">
+            <div className="bg-white rounded-xl shadow-card p-3 md:p-4 lg:p-6">
+              <h2 className="text-lg md:text-xl font-semibold text-text-primary mb-3 md:mb-4">对比结果</h2>
               {renderComparisonTable()}
             </div>
           </section>
@@ -416,25 +447,27 @@ const ComparePage: React.FC = () => {
 
         {/* 操作区域 */}
         {selectedModels.length >= 2 && (
-          <section className="mb-8 animate-slide-up">
-            <div className="bg-white rounded-xl shadow-card p-6">
-              <div className="flex items-center justify-between">
-                <div className="text-text-secondary">
+          <section className="mb-4 md:mb-6 lg:mb-8 animate-slide-up">
+            <div className="bg-white rounded-xl shadow-card p-3 md:p-4 lg:p-6">
+              <div className="flex flex-col md:flex-row md:items-center justify-between space-y-3 md:space-y-0">
+                <div className="text-text-secondary text-sm md:text-base">
                   <i className="fas fa-info-circle mr-2"></i>
                   对比结果已准备就绪，您可以导出为PDF格式保存
                 </div>
-                <div className="flex space-x-4">
+                <div className="flex space-x-3 md:space-x-4">
                   <button 
                     onClick={handleCompareAgain}
-                    className="px-6 py-3 border border-border-light text-text-secondary rounded-lg hover:bg-gray-50 transition-colors"
+                    className="px-3 md:px-4 lg:px-6 py-2 md:py-3 border border-border-light text-text-secondary rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center"
                   >
-                    <i className="fas fa-redo mr-2"></i>重新对比
+                    <i className="fas fa-redo mr-2"></i>
+                    <span className="hidden md:inline">重新对比</span>
                   </button>
                   <button 
                     onClick={handleExportPdf}
-                    className="px-6 py-3 bg-primary text-white rounded-lg hover:bg-secondary transition-colors"
+                    className="px-3 md:px-4 lg:px-6 py-2 md:py-3 bg-primary text-white rounded-lg hover:bg-secondary transition-colors flex items-center justify-center"
                   >
-                    <i className="fas fa-file-pdf mr-2"></i>导出PDF
+                    <i className="fas fa-file-pdf mr-2"></i>
+                    <span className="hidden md:inline">导出PDF</span>
                   </button>
                 </div>
               </div>
@@ -442,6 +475,10 @@ const ComparePage: React.FC = () => {
           </section>
         )}
       </div>
+      
+      {/* 必需的全局组件 */}
+      <ConfirmDialog {...confirmState} />
+      <Toast {...toast} onClose={hideToast} />
     </div>
   );
 };

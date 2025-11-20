@@ -29,6 +29,8 @@ class PublishStatus(str, Enum):
 class ArticleBase(BaseModel):
     """文章基础模型"""
     title: str = Field(..., min_length=1, max_length=200, description="文章标题")
+    subtitle: Optional[str] = Field(None, max_length=300, description="文章小标题/摘要")
+    cover_image: Optional[str] = Field(None, max_length=500, description="封面图片URL")
     content: str = Field(..., min_length=1, description="文章内容(富文本)")
     author: str = Field(..., min_length=1, max_length=50, description="作者")
     article_type: str = Field(..., pattern="^(news|maintenance|modification)$", description="文章类型")
@@ -42,6 +44,8 @@ class ArticleCreate(ArticleBase):
 class ArticleUpdate(BaseModel):
     """更新文章模型"""
     title: Optional[str] = Field(None, min_length=1, max_length=200, description="文章标题")
+    subtitle: Optional[str] = Field(None, max_length=300, description="文章小标题/摘要")
+    cover_image: Optional[str] = Field(None, max_length=500, description="封面图片URL")
     content: Optional[str] = Field(None, min_length=1, description="文章内容")
     author: Optional[str] = Field(None, min_length=1, max_length=50, description="作者")
     category: Optional[str] = Field(None, min_length=1, max_length=30, description="分类")
@@ -101,6 +105,8 @@ class ArticleListItem(BaseModel):
     """文章列表项模型"""
     id: str
     title: str
+    subtitle: Optional[str]
+    cover_image: Optional[str]
     author: str
     article_type: str
     category: str

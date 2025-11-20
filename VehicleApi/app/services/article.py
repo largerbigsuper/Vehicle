@@ -58,7 +58,8 @@ class ArticleService:
         page_size: int = 20,
         article_type: Optional[str] = None,
         category: Optional[str] = None,
-        keyword: Optional[str] = None
+        keyword: Optional[str] = None,
+        sort_by: Optional[str] = None
     ) -> ArticleListResponse:
         """获取文章列表"""
         skip = (page - 1) * page_size
@@ -68,7 +69,8 @@ class ArticleService:
             category=category,
             keyword=keyword,
             skip=skip,
-            limit=page_size
+            limit=page_size,
+            sort_by=sort_by
         )
         
         total_pages = (total + page_size - 1) // page_size
@@ -86,7 +88,8 @@ class ArticleService:
         page: int = 1,
         page_size: int = 20,
         category: Optional[str] = None,
-        keyword: Optional[str] = None
+        keyword: Optional[str] = None,
+        sort_by: Optional[str] = None
     ) -> ArticleListResponse:
         """获取新闻列表"""
         return await self.get_articles(
@@ -94,7 +97,8 @@ class ArticleService:
             page_size=page_size,
             article_type="news",
             category=category,
-            keyword=keyword
+            keyword=keyword,
+            sort_by=sort_by
         )
     
     async def get_maintenance_articles(
@@ -102,7 +106,8 @@ class ArticleService:
         page: int = 1,
         page_size: int = 20,
         category: Optional[str] = None,
-        keyword: Optional[str] = None
+        keyword: Optional[str] = None,
+        sort_by: Optional[str] = None
     ) -> ArticleListResponse:
         """获取维护指南列表"""
         return await self.get_articles(
@@ -110,7 +115,8 @@ class ArticleService:
             page_size=page_size,
             article_type="maintenance",
             category=category,
-            keyword=keyword
+            keyword=keyword,
+            sort_by=sort_by
         )
     
     async def get_modification_articles(
@@ -118,7 +124,8 @@ class ArticleService:
         page: int = 1,
         page_size: int = 20,
         category: Optional[str] = None,
-        keyword: Optional[str] = None
+        keyword: Optional[str] = None,
+        sort_by: Optional[str] = None
     ) -> ArticleListResponse:
         """获取改装知识列表"""
         return await self.get_articles(
@@ -126,7 +133,8 @@ class ArticleService:
             page_size=page_size,
             article_type="modification",
             category=category,
-            keyword=keyword
+            keyword=keyword,
+            sort_by=sort_by
         )
     
     async def update_article_status(
@@ -171,3 +179,7 @@ class ArticleService:
         """获取文章统计数据"""
         stats = await self._repository.get_stats()
         return ArticleStatsResponse(**stats)
+    
+    async def get_categories(self, article_type: Optional[str] = None) -> list[str]:
+        """获取文章分类列表"""
+        return await self._repository.get_categories(article_type)

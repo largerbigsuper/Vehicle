@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../../contexts/UserContext';
 import Toast from '../../components/Toast';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import Breadcrumb from '../../components/Breadcrumb';
 import { useToast } from '../../hooks/useToast';
 import { useConfirm } from '../../hooks/useConfirm';
 
@@ -388,6 +389,13 @@ const UserCenter: React.FC = () => {
       <div className="p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl p-8 mb-8 text-white">
+          <Breadcrumb 
+            items={[
+              { label: '首页', path: '/home' },
+              { label: '个人中心' }
+            ]}
+            className="text-purple-100 mb-4"
+          />
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-4xl font-bold mb-3">个人中心</h1>

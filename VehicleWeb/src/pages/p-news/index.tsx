@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import styles from './styles.module.css';
 import Layout from '../../components/Layout';
 import Toast from '../../components/Toast';
+import Breadcrumb from '../../components/Breadcrumb';
 import { useToast } from '../../hooks/useToast';
 
 interface NewsItem {
@@ -37,6 +38,7 @@ const NewsPage: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
+  const [categories, setCategories] = useState<string[]>([]);
   
   // API基础URL
   const API_BASE_URL = 'http://localhost:8000/api/v1';
@@ -57,8 +59,19 @@ const NewsPage: React.FC = () => {
     return response.json();
   };
   
+  // 获取分类列表
+  const fetchCategories = async () => {
+    try {
+      const response = await apiRequest('/articles/categories?article_type=news');
+      setCategories(response.data || []);
+    } catch (error: any) {
+      console.error('获取分类失败:', error.message);
+      setCategories([]);
+    }
+  };
+  
   // 获取新闻列表
-  const fetchNews = async (page = 1, category?: string, keyword?: string) => {
+  const fetchNews = async (page = 1, category?: string, keyword?: string, sort?: string) => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
@@ -69,6 +82,9 @@ const NewsPage: React.FC = () => {
       }
       if (keyword) {
         params.append('keyword', keyword);
+      }
+      if (sort) {
+        params.append('sort_by', sort);
       }
       
       const response = await apiRequest(`/articles/news?${params.toString()}`);
@@ -173,15 +189,16 @@ const NewsPage: React.FC = () => {
   useEffect(() => {
     const originalTitle = document.title;
     document.title = '新车资讯 - 懂摩帝';
+    fetchCategories();
     fetchNews(1);
     return () => { document.title = originalTitle; };
   }, []);
   
   useEffect(() => {
     const category = activeFilter === 'all' ? undefined : activeFilter;
-    fetchNews(1, category, newsSearchValue || undefined);
+    fetchNews(1, category, newsSearchValue || undefined, sortBy);
     setCurrentPage(1);
-  }, [activeFilter, newsSearchValue]);
+  }, [activeFilter, newsSearchValue, sortBy]);
 
 
 
@@ -212,7 +229,7 @@ const NewsPage: React.FC = () => {
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     const category = activeFilter === 'all' ? undefined : activeFilter;
-    fetchNews(page, category, newsSearchValue || undefined);
+    fetchNews(page, category, newsSearchValue || undefined, sortBy);
   };
   
   const formatTimeAgo = (dateString: string) => {
@@ -265,6 +282,13 @@ const NewsPage: React.FC = () => {
       <div className="p-3 md:p-4 lg:p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-green-600 to-blue-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
+          <Breadcrumb 
+            items={[
+              { label: '首页', path: '/home' },
+              { label: '新车资讯' }
+            ]}
+            className="text-green-100 mb-4"
+          />
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-3">新车资讯</h1>
@@ -295,46 +319,46 @@ const NewsPage: React.FC = () => {
             </div>
 
             {/* 筛选和排序 */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-3 md:space-y-0">
+            <div className="flex flex-col space-y-3">
               {/* 分类筛选 */}
               <div className="flex flex-wrap gap-2">
                 <button 
                   onClick={() => handleFilterClick('all')}
-                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${activeFilter === 'all' ? styles.filterActive : `${styles.filterInactive} hover:bg-gray-50`}`}
+                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${activeFilter === 'all' ? 'bg-primary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'}`}
                 >
                   全部
                 </button>
-                <button 
-                  onClick={() => handleFilterClick('review')}
-                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${activeFilter === 'review' ? styles.filterActive : `${styles.filterInactive} hover:bg-gray-50`}`}
-                >
-                  新车评测
-                </button>
-                <button 
-                  onClick={() => handleFilterClick('guide')}
-                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${activeFilter === 'guide' ? styles.filterActive : `${styles.filterInactive} hover:bg-gray-50`}`}
-                >
-                  车型导购
-                </button>
-                <button 
-                  onClick={() => handleFilterClick('news')}
-                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${activeFilter === 'news' ? styles.filterActive : `${styles.filterInactive} hover:bg-gray-50`}`}
-                >
-                  行业新闻
-                </button>
+                {categories.map((category) => (
+                  <button 
+                    key={category}
+                    onClick={() => handleFilterClick(category)}
+                    className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${activeFilter === category ? 'bg-primary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'}`}
+                  >
+                    {category}
+                  </button>
+                ))}
               </div>
 
               {/* 排序选项 */}
-              <div className="w-full md:w-auto">
-                <select 
-                  value={sortBy}
-                  onChange={handleSortChange}
-                  className="w-full md:w-auto px-3 md:px-4 py-1.5 md:py-2 border border-border-light rounded-lg text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              <div className="flex space-x-2">
+                <button 
+                  onClick={() => handleSortChange({target: {value: 'time'}} as any)}
+                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${sortBy === 'time' ? 'bg-secondary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'}`}
                 >
-                  <option value="time">按时间排序</option>
-                  <option value="popularity">按热度排序</option>
-                  <option value="views">按浏览量排序</option>
-                </select>
+                  按时间排序
+                </button>
+                <button 
+                  onClick={() => handleSortChange({target: {value: 'popularity'}} as any)}
+                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${sortBy === 'popularity' ? 'bg-secondary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'}`}
+                >
+                  按热度排序
+                </button>
+                <button 
+                  onClick={() => handleSortChange({target: {value: 'views'}} as any)}
+                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${sortBy === 'views' ? 'bg-secondary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'}`}
+                >
+                  按浏览量排序
+                </button>
               </div>
             </div>
           </div>

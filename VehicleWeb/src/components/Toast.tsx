@@ -2,33 +2,44 @@ import React, { useState, useEffect } from 'react';
 
 interface ToastProps {
   message: string;
-  type: 'success' | 'error';
-  show: boolean;
+  type: 'success' | 'error' | 'warning' | 'info';
+  isVisible: boolean;
   onClose: () => void;
 }
 
-const Toast: React.FC<ToastProps> = ({ message, type, show, onClose }) => {
+const Toast: React.FC<ToastProps> = ({ message, type, isVisible, onClose }) => {
   useEffect(() => {
-    if (show) {
+    if (isVisible) {
       const timer = setTimeout(() => {
         onClose();
       }, 3000);
       return () => clearTimeout(timer);
     }
-  }, [show, onClose]);
+  }, [isVisible, onClose]);
 
-  if (!show) return null;
+  if (!isVisible) return null;
+
+  const getTypeStyles = () => {
+    switch (type) {
+      case 'success':
+        return { bg: 'bg-green-500', icon: 'fa-check-circle' };
+      case 'error':
+        return { bg: 'bg-red-500', icon: 'fa-exclamation-circle' };
+      case 'warning':
+        return { bg: 'bg-yellow-500', icon: 'fa-exclamation-triangle' };
+      case 'info':
+        return { bg: 'bg-blue-500', icon: 'fa-info-circle' };
+      default:
+        return { bg: 'bg-gray-500', icon: 'fa-info-circle' };
+    }
+  };
+
+  const styles = getTypeStyles();
 
   return (
-    <div className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg transform transition-all duration-300 ${
-      type === 'success' 
-        ? 'bg-green-500 text-white' 
-        : 'bg-red-500 text-white'
-    }`}>
+    <div className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg transform transition-all duration-300 ${styles.bg} text-white`}>
       <div className="flex items-center space-x-2">
-        <i className={`fas ${
-          type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'
-        }`}></i>
+        <i className={`fas ${styles.icon}`}></i>
         <span>{message}</span>
       </div>
     </div>

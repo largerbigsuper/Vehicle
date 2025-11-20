@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-interface ConfirmOptions {
+export interface ConfirmOptions {
   title: string;
   message: string;
   confirmText?: string;
@@ -8,20 +8,20 @@ interface ConfirmOptions {
   type?: 'danger' | 'warning' | 'info';
 }
 
-interface ConfirmState extends ConfirmOptions {
-  isOpen: boolean;
+export interface ConfirmState extends ConfirmOptions {
+  isVisible: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
 export const useConfirm = () => {
   const [confirmState, setConfirmState] = useState<ConfirmState>({
-    isOpen: false,
+    isVisible: false,
     title: '',
     message: '',
     confirmText: '确认',
     cancelText: '取消',
-    type: 'danger',
+    type: 'info',
     onConfirm: () => {},
     onCancel: () => {}
   });
@@ -29,19 +29,26 @@ export const useConfirm = () => {
   const confirm = (options: ConfirmOptions): Promise<boolean> => {
     return new Promise((resolve) => {
       setConfirmState({
-        ...options,
-        isOpen: true,
+        isVisible: true,
+        title: options.title,
+        message: options.message,
+        confirmText: options.confirmText || '确认',
+        cancelText: options.cancelText || '取消',
+        type: options.type || 'info',
         onConfirm: () => {
-          setConfirmState(prev => ({ ...prev, isOpen: false }));
+          setConfirmState(prev => ({ ...prev, isVisible: false }));
           resolve(true);
         },
         onCancel: () => {
-          setConfirmState(prev => ({ ...prev, isOpen: false }));
+          setConfirmState(prev => ({ ...prev, isVisible: false }));
           resolve(false);
         }
       });
     });
   };
 
-  return { confirmState, confirm };
+  return {
+    confirmState,
+    confirm
+  };
 };

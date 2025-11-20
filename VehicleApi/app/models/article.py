@@ -29,6 +29,8 @@ class Article(Base, TimestampMixin, SoftDeleteMixin):
     
     # 基本信息
     title: Mapped[str] = mapped_column(String(200), index=True, comment="文章标题")
+    subtitle: Mapped[Optional[str]] = mapped_column(String(300), comment="文章小标题/摘要")
+    cover_image: Mapped[Optional[str]] = mapped_column(String(500), comment="封面图片URL")
     content: Mapped[str] = mapped_column(Text, comment="文章内容(富文本)")
     author: Mapped[str] = mapped_column(String(50), index=True, comment="作者")
     article_type: Mapped[str] = mapped_column(String(20), index=True, comment="文章类型(news/maintenance/modification)")

@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import styles from './styles.module.css';
 import Layout from '../../components/Layout';
 import Toast from '../../components/Toast';
+import Breadcrumb from '../../components/Breadcrumb';
 import { useToast } from '../../hooks/useToast';
 
 interface GuideCard {
@@ -34,15 +35,39 @@ const PMaintenance: React.FC = () => {
   const [currentSort, setCurrentSort] = useState('latest');
   const [loading, setLoading] = useState(false);
   const [articles, setArticles] = useState<any[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
   
   // API基础URL
   const API_BASE_URL = 'http://localhost:8000/api/v1';
   
+  // 获取分类列表
+  const fetchCategories = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/articles/categories?article_type=maintenance`);
+      if (!response.ok) throw new Error('获取分类失败');
+      const data = await response.json();
+      setCategories(data.data || []);
+    } catch (error: any) {
+      console.error('获取分类失败:', error.message);
+      setCategories([]);
+    }
+  };
+  
   // 获取维护指南
-  const fetchMaintenanceArticles = async () => {
+  const fetchMaintenanceArticles = async (category?: string, sort?: string) => {
     try {
       setLoading(true);
-      const response = await fetch(`${API_BASE_URL}/articles/maintenance?page=1&page_size=20`);
+      const params = new URLSearchParams();
+      params.append('page', '1');
+      params.append('page_size', '20');
+      if (category && category !== 'all') {
+        params.append('category', category);
+      }
+      if (sort) {
+        params.append('sort_by', sort);
+      }
+      
+      const response = await fetch(`${API_BASE_URL}/articles/maintenance?${params.toString()}`);
       if (!response.ok) throw new Error('获取数据失败');
       const data = await response.json();
       setArticles(data.data.items || []);
@@ -58,132 +83,29 @@ const PMaintenance: React.FC = () => {
   useEffect(() => {
     const originalTitle = document.title;
     document.title = '使用维护指南 - 懂摩帝';
+    fetchCategories();
     fetchMaintenanceArticles();
     return () => { document.title = originalTitle; };
   }, []);
+  
+  // 监听筛选和排序变化
+  useEffect(() => {
+    const category = currentCategory === 'all' ? undefined : currentCategory;
+    fetchMaintenanceArticles(category, currentSort);
+  }, [currentCategory, currentSort]);
 
-  // 指南数据
-  const guideCards: GuideCard[] = [
-    {
-      id: 'guide-card-1',
-      title: '电动车日常保养完全指南：延长使用寿命的关键步骤',
-      summary: '定期保养是保持电动车良好性能的关键，本文详细介绍轮胎、刹车、链条等各部件的保养方法...',
-      category: 'maintenance',
-      author: '机械专家',
-      timeAgo: '2小时前',
-      views: '2.1k',
-      comments: '34',
-      imageUrl: 'https://s.coze.cn/image/rdSCd5dJnmc/',
-      guideId: 'guide-maintenance-001'
-    },
-    {
-      id: 'guide-card-2',
-      title: '电动车常见故障排查与解决方法：从症状到修复',
-      summary: '当电动车出现问题时，如何快速诊断故障原因？本文提供了详细的故障排查流程图和解决方案...',
-      category: 'troubleshoot',
-      author: '维修技师',
-      timeAgo: '5小时前',
-      views: '1.8k',
-      comments: '56',
-      imageUrl: 'https://s.coze.cn/image/KBW2gR9_9xo/',
-      guideId: 'guide-troubleshoot-001'
-    },
-    {
-      id: 'guide-card-3',
-      title: '锂电池正确使用与维护：延长续航和使用寿命的秘诀',
-      summary: '电池是电动车的核心部件，正确的使用和维护方法能显著延长电池寿命，本文详细介绍充电、存放等要点...',
-      category: 'battery',
-      author: '电池专家',
-      timeAgo: '1天前',
-      views: '3.2k',
-      comments: '89',
-      imageUrl: 'https://s.coze.cn/image/S_VStVlYbuQ/',
-      guideId: 'guide-battery-001'
-    },
-    {
-      id: 'guide-card-4',
-      title: '安全骑行完全指南：从基础姿势到应急处理',
-      summary: '安全骑行不仅关乎个人安全，也影响他人。本文涵盖正确骑行姿势、交通规则、应急处理等全方位安全知识...',
-      category: 'safety',
-      author: '安全教官',
-      timeAgo: '2天前',
-      views: '1.5k',
-      comments: '23',
-      imageUrl: 'https://s.coze.cn/image/54Lmni9Dmb8/',
-      guideId: 'guide-safety-001'
-    },
-    {
-      id: 'guide-card-5',
-      title: '电动车深度清洁教程：让你的爱车焕然一新',
-      summary: '定期清洁不仅让电动车外观整洁，还能及时发现潜在问题。本文提供详细的清洁步骤和注意事项...',
-      category: 'cleaning',
-      author: '清洁专家',
-      timeAgo: '3天前',
-      views: '987',
-      comments: '15',
-      imageUrl: 'https://s.coze.cn/image/Fs3ELY-8x5w/',
-      guideId: 'guide-cleaning-001'
-    },
-    {
-      id: 'guide-card-6',
-      title: '轮胎保养与更换指南：确保骑行安全的第一道防线',
-      summary: '轮胎是电动车与地面接触的唯一部件，其状态直接影响骑行安全。本文介绍轮胎检查、保养和更换的完整流程...',
-      category: 'maintenance',
-      author: '轮胎专家',
-      timeAgo: '1周前',
-      views: '1.3k',
-      comments: '45',
-      imageUrl: 'https://s.coze.cn/image/v-TOdRjfywk/',
-      guideId: 'guide-maintenance-002'
-    },
-    {
-      id: 'guide-card-7',
-      title: '电机故障诊断与维修：从异响到完全失效的解决方案',
-      summary: '电机是电动车的动力核心，了解常见的电机故障类型和解决方法，让你在遇到问题时能够快速应对...',
-      category: 'troubleshoot',
-      author: '电机工程师',
-      timeAgo: '1周前',
-      views: '1.7k',
-      comments: '67',
-      imageUrl: 'https://s.coze.cn/image/hq7HFfIitIk/',
-      guideId: 'guide-troubleshoot-002'
-    },
-    {
-      id: 'guide-card-8',
-      title: '电动车电池更换完全指南：选择、安装与注意事项',
-      summary: '当电池性能下降时，如何选择合适的替换电池？本文详细介绍电池选购要点、安装步骤和安全注意事项...',
-      category: 'battery',
-      author: '电池专家',
-      timeAgo: '2周前',
-      views: '2.5k',
-      comments: '92',
-      imageUrl: 'https://s.coze.cn/image/RM5fSI5gx0U/',
-      guideId: 'guide-battery-002'
-    },
-    {
-      id: 'guide-card-9',
-      title: '夜间骑行安全指南：灯光、装备与注意事项',
-      summary: '夜间骑行存在更多安全隐患，正确的灯光配置和防护装备至关重要。本文提供全面的夜间骑行安全建议...',
-      category: 'safety',
-      author: '安全专家',
-      timeAgo: '2周前',
-      views: '1.1k',
-      comments: '31',
-      imageUrl: 'https://s.coze.cn/image/Ukbib4mC-5M/',
-      guideId: 'guide-safety-002'
-    }
-  ];
-
-  // 筛选指南
-  const filteredGuides = guideCards.filter(card => {
-    const keywordMatch = !guideSearchValue || 
-      card.title.toLowerCase().includes(guideSearchValue.toLowerCase()) ||
-      card.summary.toLowerCase().includes(guideSearchValue.toLowerCase());
+  // 格式化时间
+  const formatTimeAgo = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
     
-    const categoryMatch = currentCategory === 'all' || card.category === currentCategory;
-    
-    return keywordMatch && categoryMatch;
-  });
+    if (diffInHours < 1) return '刚刚';
+    if (diffInHours < 24) return `${diffInHours}小时前`;
+    const diffInDays = Math.floor(diffInHours / 24);
+    if (diffInDays < 7) return `${diffInDays}天前`;
+    return date.toLocaleDateString();
+  };
 
 
 
@@ -203,8 +125,8 @@ const PMaintenance: React.FC = () => {
   };
 
   // 处理指南标题点击
-  const handleGuideTitleClick = (guideId: string) => {
-    navigate(`/detail?guideId=${guideId}`);
+  const handleGuideTitleClick = (articleId: string) => {
+    navigate(`/detail?type=maintenance&articleId=${articleId}`);
   };
 
   // 获取分类标签样式
@@ -249,6 +171,13 @@ const PMaintenance: React.FC = () => {
       <div className="p-3 md:p-4 lg:p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
+          <Breadcrumb 
+            items={[
+              { label: '首页', path: '/home' },
+              { label: '使用维护' }
+            ]}
+            className="text-indigo-100 mb-4"
+          />
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-3">使用维护指南</h1>
@@ -280,65 +209,38 @@ const PMaintenance: React.FC = () => {
             {/* 筛选和排序 */}
             <div className="flex flex-col space-y-3">
               {/* 分类筛选 */}
-              <div className="flex flex-col md:flex-row md:items-center space-y-2 md:space-y-0 md:space-x-2">
-                <span className="text-xs md:text-sm text-text-secondary">分类：</span>
-                <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2">
+                <button 
+                  onClick={() => handleCategoryFilterClick('all')}
+                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${currentCategory === 'all' ? 'bg-primary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'}`}
+                >
+                  全部
+                </button>
+                {categories.map((category) => (
                   <button 
-                    onClick={() => handleCategoryFilterClick('all')}
-                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentCategory === 'all' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
+                    key={category}
+                    onClick={() => handleCategoryFilterClick(category)}
+                    className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${currentCategory === category ? 'bg-primary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'}`}
                   >
-                    全部
+                    {category}
                   </button>
-                  <button 
-                    onClick={() => handleCategoryFilterClick('maintenance')}
-                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentCategory === 'maintenance' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
-                  >
-                    保养
-                  </button>
-                  <button 
-                    onClick={() => handleCategoryFilterClick('troubleshoot')}
-                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentCategory === 'troubleshoot' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
-                  >
-                    故障
-                  </button>
-                  <button 
-                    onClick={() => handleCategoryFilterClick('battery')}
-                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentCategory === 'battery' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
-                  >
-                    电池
-                  </button>
-                  <button 
-                    onClick={() => handleCategoryFilterClick('safety')}
-                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentCategory === 'safety' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
-                  >
-                    安全
-                  </button>
-                  <button 
-                    onClick={() => handleCategoryFilterClick('cleaning')}
-                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentCategory === 'cleaning' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
-                  >
-                    清洁
-                  </button>
-                </div>
+                ))}
               </div>
 
               {/* 排序选项 */}
-              <div className="flex flex-col md:flex-row md:items-center space-y-2 md:space-y-0 md:space-x-2">
-                <span className="text-xs md:text-sm text-text-secondary">排序：</span>
-                <div className="flex space-x-2">
-                  <button 
-                    onClick={() => handleSortClick('latest')}
-                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentSort === 'latest' ? styles.sortActive : styles.sortInactive} hover:bg-gray-100`}
-                  >
-                    最新
-                  </button>
-                  <button 
-                    onClick={() => handleSortClick('popular')}
-                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentSort === 'popular' ? styles.sortActive : styles.sortInactive} hover:bg-gray-100`}
-                  >
-                    最热
-                  </button>
-                </div>
+              <div className="flex space-x-2">
+                <button 
+                  onClick={() => handleSortClick('latest')}
+                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${currentSort === 'latest' ? 'bg-secondary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'}`}
+                >
+                  最新
+                </button>
+                <button 
+                  onClick={() => handleSortClick('popular')}
+                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${currentSort === 'popular' ? 'bg-secondary text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'}`}
+                >
+                  最热
+                </button>
               </div>
             </div>
           </div>
@@ -346,50 +248,59 @@ const PMaintenance: React.FC = () => {
 
         {/* 内容展示区域 */}
         <section className="mb-6 md:mb-8 animate-slide-up">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-            {filteredGuides.map((card) => (
-              <article 
-                key={card.id}
-                className={`bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 ${styles.cardHoverEffect}`}
-              >
-                <img 
-                  src={card.imageUrl}
-                  alt={card.title}
-                  className="w-full h-40 md:h-48 object-cover rounded-t-xl"
-                />
-                <div className="p-4 md:p-6">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <span className={`${getCategoryBadgeStyle(card.category)} text-white text-xs px-2 py-1 rounded`}>
-                      {getCategoryDisplayName(card.category)}
-                    </span>
-                    <span className="text-text-secondary text-xs md:text-sm">{card.timeAgo}</span>
-                  </div>
-                  <h3 
-                    className="text-base md:text-lg font-semibold text-text-primary mb-2 hover:text-primary cursor-pointer line-clamp-2"
-                    onClick={() => handleGuideTitleClick(card.guideId)}
-                  >
-                    {card.title}
-                  </h3>
-                  <p className="text-text-secondary text-xs md:text-sm mb-3 md:mb-4 line-clamp-2">{card.summary}</p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-text-secondary text-xs md:text-sm truncate">
-                      <i className="fas fa-user mr-1"></i>{card.author}
-                    </span>
-                    <div className="flex items-center space-x-2 md:space-x-4 text-text-secondary text-xs md:text-sm">
-                      <span><i className="fas fa-eye mr-1"></i>{card.views}</span>
-                      <span className="hidden md:inline"><i className="fas fa-comment mr-1"></i>{card.comments}</span>
+          {loading ? (
+            <div className="flex justify-center items-center py-12 md:py-20">
+              <div className="animate-spin rounded-full h-8 w-8 md:h-12 md:w-12 border-b-2 border-primary"></div>
+              <span className="ml-2 md:ml-3 text-text-secondary text-sm md:text-base">加载中...</span>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+              {articles.map((article) => (
+                <article 
+                  key={article.id}
+                  className={`bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 ${styles.cardHoverEffect}`}
+                >
+                  <img 
+                    src="https://s.coze.cn/image/rdSCd5dJnmc/"
+                    alt={article.title}
+                    className="w-full h-40 md:h-48 object-cover rounded-t-xl"
+                  />
+                  <div className="p-4 md:p-6">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <span className={`${getCategoryBadgeStyle(article.category)} text-white text-xs px-2 py-1 rounded`}>
+                        {article.category}
+                      </span>
+                      <span className="text-text-secondary text-xs md:text-sm">{formatTimeAgo(article.created_at)}</span>
+                    </div>
+                    <h3 
+                      className="text-base md:text-lg font-semibold text-text-primary mb-2 hover:text-primary cursor-pointer line-clamp-2"
+                      onClick={() => handleGuideTitleClick(article.id)}
+                    >
+                      {article.title}
+                    </h3>
+                    <p className="text-text-secondary text-xs md:text-sm mb-3 md:mb-4 line-clamp-2">
+                      {article.content ? article.content.substring(0, 100) + '...' : '暂无内容'}
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-text-secondary text-xs md:text-sm truncate">
+                        <i className="fas fa-user mr-1"></i>{article.author}
+                      </span>
+                      <div className="flex items-center space-x-2 md:space-x-4 text-text-secondary text-xs md:text-sm">
+                        <span><i className="fas fa-eye mr-1"></i>{article.view_count}</span>
+                        <span className="hidden md:inline"><i className="fas fa-comment mr-1"></i>{article.comment_count}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
       {/* 分页区域 */}
       <section className="flex items-center justify-between bg-white rounded-xl shadow-card p-4 animate-slide-up">
         <div className="text-sm text-text-secondary">
-          显示第 <span>1</span> - <span>{filteredGuides.length}</span> 条，共 <span>156</span> 条记录
+          显示第 <span>1</span> - <span>{articles.length}</span> 条，共 <span>{articles.length}</span> 条记录
         </div>
         <div className="flex items-center space-x-2">
           <button className="px-3 py-1 text-sm border border-border-light rounded-lg hover:bg-gray-50 disabled:opacity-50" disabled>

@@ -3,11 +3,40 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import styles from './styles.module.css';
+import Toast from '../../components/Toast';
+import { useToast } from '../../hooks/useToast';
+
+interface Article {
+  id: string;
+  title: string;
+  subtitle?: string;
+  cover_image?: string;
+  content: string;
+  author: string;
+  article_type: string;
+  category: string;
+  tags?: string[];
+  view_count: number;
+  share_count: number;
+  like_count: number;
+  comment_count: number;
+  is_top: boolean;
+  is_recommended: boolean;
+  created_at: string;
+  updated_at?: string;
+  published_at?: string;
+}
 
 const DetailPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [isFavorited, setIsFavorited] = useState(false);
+  const [article, setArticle] = useState<Article | null>(null);
+  const [loading, setLoading] = useState(false);
+  const { toast, showToast, hideToast } = useToast();
+  
+  // API基础URL
+  const API_BASE_URL = 'http://localhost:8000/api/v1';
 
   // 设置页面标题
   useEffect(() => {
@@ -16,27 +45,51 @@ const DetailPage: React.FC = () => {
     return () => { document.title = originalTitle; };
   }, []);
 
+  // API请求封装
+  const apiRequest = async (url: string, options: RequestInit = {}) => {
+    const response = await fetch(`${API_BASE_URL}${url}`, {
+      'Content-Type': 'application/json',
+      ...options.headers,
+      ...options
+    });
+    
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ detail: '请求失败' }));
+      throw new Error(error.detail || '请求失败');
+    }
+    
+    return response.json();
+  };
+  
+  // 加载文章内容
+  const loadArticleContent = async (articleId: string) => {
+    try {
+      setLoading(true);
+      const response = await apiRequest(`/articles/${articleId}`);
+      setArticle(response.data);
+      
+      // 更新页面标题
+      document.title = `${response.data.title} - 懂摩帝`;
+    } catch (error: any) {
+      showToast(error.message || '获取文章详情失败', 'error');
+      navigate('/home');
+    } finally {
+      setLoading(false);
+    }
+  };
+  
   // 处理URL参数并加载内容
   useEffect(() => {
+    const type = searchParams.get('type');
+    const articleId = searchParams.get('articleId');
     const newsId = searchParams.get('newsId');
-    const modelId = searchParams.get('modelId');
-    const secondHandId = searchParams.get('secondHandId');
-    const modId = searchParams.get('modId');
-    const guideId = searchParams.get('guideId');
-
-    if (newsId) {
-      loadNewsContent(newsId);
-    } else if (modelId) {
-      loadModelContent(modelId);
-    } else if (secondHandId) {
-      loadSecondHandContent(secondHandId);
-    } else if (modId) {
-      loadModificationContent(modId);
-    } else if (guideId) {
-      loadMaintenanceContent(guideId);
+    
+    if (articleId) {
+      loadArticleContent(articleId);
+    } else if (newsId) {
+      loadArticleContent(newsId);
     } else {
-      // 默认显示示例内容（雅迪冠能3 S9评测）
-      console.log('显示默认示例内容');
+      navigate('/home');
     }
   }, [searchParams]);
 
@@ -51,91 +104,58 @@ const DetailPage: React.FC = () => {
     setIsFavorited(!isFavorited);
   };
 
-  const handleImageGalleryClick = () => {
-    console.log('图片放大功能');
-    // 实际应用中可以实现图片预览功能
+
+
+  // 格式化时间
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('zh-CN', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+  
+  // 获取文章类型显示名称
+  const getArticleTypeName = (type: string) => {
+    const typeMap: Record<string, string> = {
+      'news': '新车资讯',
+      'maintenance': '使用维护',
+      'modification': '改装知识'
+    };
+    return typeMap[type] || type;
+  };
+  
+  // 获取返回链接
+  const getBackLink = () => {
+    if (!article) return '/home';
+    const typeMap: Record<string, string> = {
+      'news': '/news',
+      'maintenance': '/maintenance',
+      'modification': '/modification'
+    };
+    return typeMap[article.article_type] || '/home';
   };
 
-  // 内容加载函数
-  const loadNewsContent = (newsId: string) => {
-    // 模拟加载资讯内容
-    const mockNews: Record<string, any> = {
-      "news1": {
-        title: "2024年最新电动车技术趋势深度解析",
-        author: "电动车专家",
-        date: "2024年1月15日",
-        category: "新车评测",
-        views: "1,234",
-        comments: "23"
-      }
-    };
-    
-    const news = mockNews[newsId];
-    if (news) {
-      // 这里可以更新页面内容
-      console.log('加载资讯内容:', news);
-    }
-  };
-
-  const loadModelContent = (modelId: string) => {
-    // 模拟加载车型内容
-    const mockModels: Record<string, any> = {
-      "model1": {
-        title: "雅迪冠能3 S9",
-        category: "车型数据库"
-      }
-    };
-    
-    const model = mockModels[modelId];
-    if (model) {
-      console.log('加载车型内容:', model);
-    }
-  };
-
-  const loadSecondHandContent = (secondHandId: string) => {
-    // 模拟加载二手车内容
-    const mockSecondHand: Record<string, any> = {
-      "second1": {
-        title: "二手小牛电动NQi 2023款",
-        category: "二手车"
-      }
-    };
-    
-    const secondHand = mockSecondHand[secondHandId];
-    if (secondHand) {
-      console.log('加载二手车内容:', secondHand);
-    }
-  };
-
-  const loadModificationContent = (modId: string) => {
-    // 模拟加载改装内容
-    const mockModifications: Record<string, any> = {
-      "mod1": {
-        title: "小牛NQi极限续航改装：轻松突破200公里",
-        category: "改装知识"
-      }
-    };
-    
-    const modification = mockModifications[modId];
-    if (modification) {
-      console.log('加载改装内容:', modification);
-    }
-  };
-
-  const loadMaintenanceContent = (guideId: string) => {
-    // 模拟加载维护指南内容
-    const mockMaintenance: Record<string, any> = {
-      "guide1": {
-        title: "电动车电池保养完全指南",
-        category: "使用维护"
-      }
-    };
-    
-    const maintenance = mockMaintenance[guideId];
-    if (maintenance) {
-      console.log('加载维护内容:', maintenance);
-    }
-  };
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        <span className="ml-3 text-text-secondary">加载中...</span>
+      </div>
+    );
+  }
+  
+  if (!article) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-text-primary mb-4">文章不存在</h2>
+          <Link to="/home" className="text-primary hover:underline">返回首页</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -148,11 +168,11 @@ const DetailPage: React.FC = () => {
               <nav className="text-sm text-text-secondary mb-2">
                 <Link to="/home" className="hover:text-primary">首页</Link>
                 <span className="mx-2">/</span>
-                <Link to="/news" className="hover:text-primary">新车资讯</Link>
+                <Link to={getBackLink()} className="hover:text-primary">{getArticleTypeName(article.article_type)}</Link>
                 <span className="mx-2">/</span>
                 <span className="text-text-primary">详情页</span>
               </nav>
-              <h1 className="text-3xl font-bold text-text-primary">雅迪冠能3 S9评测：续航与性能的完美平衡</h1>
+              <h1 className="text-3xl font-bold text-text-primary">{article.title}</h1>
             </div>
             <div className="flex items-center space-x-4">
               <button 
@@ -180,25 +200,26 @@ const DetailPage: React.FC = () => {
               <div className="flex items-center space-x-6">
                 <div className="flex items-center space-x-2">
                   <i className="fas fa-user text-text-secondary"></i>
-                  <span className="text-text-secondary">骑行达人</span>
+                  <span className="text-text-secondary">{article.author}</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <i className="fas fa-calendar text-text-secondary"></i>
-                  <span className="text-text-secondary">2024年1月15日</span>
+                  <span className="text-text-secondary">{formatDate(article.created_at)}</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <i className="fas fa-eye text-text-secondary"></i>
-                  <span className="text-text-secondary">1,234 次阅读</span>
+                  <span className="text-text-secondary">{article.view_count} 次阅读</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <i className="fas fa-comment text-text-secondary"></i>
-                  <span className="text-text-secondary">23 条评论</span>
+                  <span className="text-text-secondary">{article.comment_count} 条评论</span>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
-                <span className="bg-primary text-white text-xs px-2 py-1 rounded">新车评测</span>
-                <span className="bg-secondary text-white text-xs px-2 py-1 rounded">雅迪</span>
-                <span className="bg-tertiary text-white text-xs px-2 py-1 rounded">长续航</span>
+                <span className="bg-primary text-white text-xs px-2 py-1 rounded">{article.category}</span>
+                {article.tags && article.tags.slice(0, 2).map((tag, index) => (
+                  <span key={index} className="bg-secondary text-white text-xs px-2 py-1 rounded">{tag}</span>
+                ))}
               </div>
             </div>
           </div>
@@ -206,217 +227,35 @@ const DetailPage: React.FC = () => {
 
         {/* 内容展示区域 */}
         <section className="bg-white rounded-xl shadow-card p-8 mb-8 animate-slide-up">
-          {/* 主图 */}
-          <div className={styles.contentSection}>
-            <img 
-              src="https://s.coze.cn/image/ymie3cCqvZs/" 
-              alt="雅迪冠能3 S9电动车" 
-              className="w-full h-96 object-cover rounded-xl"
-            />
-          </div>
-
+          {/* 封面图 */}
+          {article.cover_image && (
+            <div className={styles.contentSection}>
+              <img 
+                src={article.cover_image} 
+                alt={article.title} 
+                className="w-full h-96 object-cover rounded-xl mb-6"
+              />
+            </div>
+          )}
+          
+          {/* 小标题 */}
+          {article.subtitle && (
+            <div className={styles.contentSection}>
+              <p className="text-xl text-text-secondary mb-6 leading-relaxed">{article.subtitle}</p>
+            </div>
+          )}
+          
           {/* 内容正文 */}
           <div className={styles.contentSection}>
             <div className="prose prose-lg max-w-none text-text-primary">
-              <p className="text-lg leading-relaxed mb-6">
-                雅迪冠能3 S9作为2024年的旗舰车型，在续航里程、动力性能和智能化配置方面都有显著提升。经过一周的深度测试，这款车型给我们留下了深刻印象。
-              </p>
-
-              <h2 className="text-2xl font-bold mb-4 mt-8">外观设计</h2>
-              <p className="mb-4">
-                雅迪冠能3 S9采用了全新的设计语言，整车线条流畅，充满科技感。前脸采用了LED矩阵大灯，夜间照明效果出色。车身颜色提供了多种选择，其中星空蓝和珍珠白最受欢迎。
-              </p>
-
-              <h2 className="text-2xl font-bold mb-4 mt-8">性能表现</h2>
-              <p className="mb-4">
-                搭载了最新的TTFAR 8.0增程系统，电机功率达到1200W，峰值扭矩28N·m。在实际测试中，0-50km/h加速仅需6.8秒，最高时速可达55km/h。
-              </p>
-
-              <h2 className="text-2xl font-bold mb-4 mt-8">续航测试</h2>
-              <p className="mb-4">
-                配备了72V38Ah的石墨烯电池，在标准工况下续航可达150公里。我们进行了严格的续航测试：
-              </p>
-              <ul className="list-disc list-inside mb-4 space-y-2">
-                <li>城市道路：145公里</li>
-                <li>郊区道路：155公里</li>
-                <li>混合道路：148公里</li>
-              </ul>
-
-              <h2 className="text-2xl font-bold mb-4 mt-8">智能功能</h2>
-              <p className="mb-4">
-                内置了雅迪智能APP，可以实现远程控制、车辆定位、电池状态监控等功能。还支持NFC卡片解锁和蓝牙钥匙，使用起来非常便捷。
-              </p>
+              <div dangerouslySetInnerHTML={{ __html: article.content.replace(/\n/g, '<br>') }} />
             </div>
-          </div>
-
-          {/* 参数表格 */}
-          <div className={styles.contentSection}>
-            <h3 className="text-xl font-bold mb-4">详细参数</h3>
-            <table className={styles.parameterTable}>
-              <tbody>
-                <tr>
-                  <th>电机功率</th>
-                  <td>1200W TTFAR电机</td>
-                </tr>
-                <tr>
-                  <th>电池容量</th>
-                  <td>72V38Ah 石墨烯电池</td>
-                </tr>
-                <tr>
-                  <th>续航里程</th>
-                  <td>150公里（标准工况）</td>
-                </tr>
-                <tr>
-                  <th>最高时速</th>
-                  <td>55km/h</td>
-                </tr>
-                <tr>
-                  <th>充电时间</th>
-                  <td>6-8小时</td>
-                </tr>
-                <tr>
-                  <th>车辆重量</th>
-                  <td>85kg</td>
-                </tr>
-                <tr>
-                  <th>载重能力</th>
-                  <td>150kg</td>
-                </tr>
-                <tr>
-                  <th>刹车系统</th>
-                  <td>前后碟刹</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          {/* 图片画廊 */}
-          <div className={styles.contentSection}>
-            <h3 className="text-xl font-bold mb-4">车型图片</h3>
-            <div className={styles.imageGallery}>
-              <img 
-                src="https://s.coze.cn/image/yAjX2kjORZw/" 
-                alt="雅迪冠能3 S9侧面" 
-                className="w-full h-48 object-cover"
-                onClick={handleImageGalleryClick}
-              />
-              <img 
-                src="https://s.coze.cn/image/bw1fDZQT3iA/" 
-                alt="雅迪冠能3 S9仪表盘" 
-                className="w-full h-48 object-cover"
-                onClick={handleImageGalleryClick}
-              />
-              <img 
-                src="https://s.coze.cn/image/MHOND3L2Djo/" 
-                alt="雅迪冠能3 S9电池仓" 
-                className="w-full h-48 object-cover"
-                onClick={handleImageGalleryClick}
-              />
-              <img 
-                src="https://s.coze.cn/image/ZpodEKPe0Yw/" 
-                alt="雅迪冠能3 S9充电口" 
-                className="w-full h-48 object-cover"
-                onClick={handleImageGalleryClick}
-              />
-            </div>
-          </div>
-
-          {/* 视频展示 */}
-          <div className={styles.contentSection}>
-            <h3 className="text-xl font-bold mb-4">测试视频</h3>
-            <div className={styles.videoContainer}>
-              <iframe 
-                src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
-                title="雅迪冠能3 S9深度评测" 
-                frameBorder="0" 
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                allowFullScreen
-              ></iframe>
-            </div>
-          </div>
-        </section>
-
-        {/* 相关推荐区 */}
-        <section className="animate-slide-up">
-          <h2 className="text-2xl font-bold text-text-primary mb-6">相关推荐</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Link to="/detail?newsId=news1" className={`block bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 ${styles.cardHoverEffect}`}>
-              <img 
-                src="https://s.coze.cn/image/lP5P3eZ9dJs/" 
-                alt="小牛电动NQi评测" 
-                className="w-full h-48 object-cover rounded-t-xl"
-              />
-              <div className="p-6">
-                <div className="flex items-center space-x-2 mb-2">
-                  <span className="bg-primary text-white text-xs px-2 py-1 rounded">新车评测</span>
-                  <span className="text-text-secondary text-sm">1天前</span>
-                </div>
-                <h3 className="text-lg font-semibold text-text-primary mb-2 hover:text-primary">小牛电动NQi 2024款全面评测</h3>
-                <p className="text-text-secondary text-sm mb-4">经典车型的再次升级，看看小牛NQi在新的一年有哪些改进...</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-text-secondary text-sm">
-                    <i className="fas fa-user mr-1"></i>电动车专家
-                  </span>
-                  <div className="flex items-center space-x-4 text-text-secondary text-sm">
-                    <span><i className="fas fa-eye mr-1"></i>856</span>
-                    <span><i className="fas fa-comment mr-1"></i>18</span>
-                  </div>
-                </div>
-              </div>
-            </Link>
-
-            <Link to="/detail?newsId=news2" className={`block bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 ${styles.cardHoverEffect}`}>
-              <img 
-                src="https://s.coze.cn/image/ti0UjjxS7fI/" 
-                alt="九号E100评测" 
-                className="w-full h-48 object-cover rounded-t-xl"
-              />
-              <div className="p-6">
-                <div className="flex items-center space-x-2 mb-2">
-                  <span className="bg-secondary text-white text-xs px-2 py-1 rounded">车型导购</span>
-                  <span className="text-text-secondary text-sm">3天前</span>
-                </div>
-                <h3 className="text-lg font-semibold text-text-primary mb-2 hover:text-primary">九号E100：智能电动车的标杆之作</h3>
-                <p className="text-text-secondary text-sm mb-4">智能化配置让人眼前一亮，九号E100是否值得入手...</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-text-secondary text-sm">
-                    <i className="fas fa-user mr-1"></i>科技极客
-                  </span>
-                  <div className="flex items-center space-x-4 text-text-secondary text-sm">
-                    <span><i className="fas fa-eye mr-1"></i>643</span>
-                    <span><i className="fas fa-comment mr-1"></i>12</span>
-                  </div>
-                </div>
-              </div>
-            </Link>
-
-            <Link to="/detail?newsId=news3" className={`block bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 ${styles.cardHoverEffect}`}>
-              <img 
-                src="https://s.coze.cn/image/kNPyeLqP4AM/" 
-                alt="爱玛指挥官评测" 
-                className="w-full h-48 object-cover rounded-t-xl"
-              />
-              <div className="p-6">
-                <div className="flex items-center space-x-2 mb-2">
-                  <span className="bg-tertiary text-white text-xs px-2 py-1 rounded">行业新闻</span>
-                  <span className="text-text-secondary text-sm">5天前</span>
-                </div>
-                <h3 className="text-lg font-semibold text-text-primary mb-2 hover:text-primary">爱玛指挥官2024：舒适骑行新体验</h3>
-                <p className="text-text-secondary text-sm mb-4">主打舒适性的爱玛指挥官，在座椅设计和减震系统上有何亮点...</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-text-secondary text-sm">
-                    <i className="fas fa-user mr-1"></i>骑行达人
-                  </span>
-                  <div className="flex items-center space-x-4 text-text-secondary text-sm">
-                    <span><i className="fas fa-eye mr-1"></i>432</span>
-                    <span><i className="fas fa-comment mr-1"></i>9</span>
-                  </div>
-                </div>
-              </div>
-            </Link>
           </div>
         </section>
       </div>
+      
+      {/* Toast 通知 */}
+      <Toast {...toast} onClose={hideToast} />
     </div>
   );
 };

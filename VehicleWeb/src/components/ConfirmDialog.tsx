@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface ConfirmDialogProps {
-  isOpen: boolean;
+  isVisible: boolean;
   title: string;
   message: string;
   confirmText?: string;
@@ -12,7 +12,7 @@ interface ConfirmDialogProps {
 }
 
 const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
-  isOpen,
+  isVisible,
   title,
   message,
   confirmText = '确认',
@@ -21,7 +21,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   onCancel
 }) => {
-  if (!isOpen) return null;
+  if (!isVisible) return null;
 
   const getTypeStyles = () => {
     switch (type) {

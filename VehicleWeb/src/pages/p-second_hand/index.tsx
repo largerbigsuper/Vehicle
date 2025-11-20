@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Breadcrumb from '../../components/Breadcrumb';
 
 interface FilterState {
   brand: string[];
@@ -155,6 +156,13 @@ const SecondHandPage: React.FC = () => {
       <div className="p-3 md:p-4 lg:p-6" ref={mainContentRef}>
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
+          <Breadcrumb 
+            items={[
+              { label: '首页', path: '/home' },
+              { label: '二手车' }
+            ]}
+            className="text-blue-100 mb-4"
+          />
           <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-3 md:space-y-0">
             <div>
               <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-3">二手车交易市场</h1>

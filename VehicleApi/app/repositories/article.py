@@ -66,7 +66,8 @@ class ArticleRepository:
         category: Optional[str] = None,
         keyword: Optional[str] = None,
         skip: int = 0,
-        limit: int = 20
+        limit: int = 20,
+        sort_by: Optional[str] = None
     ) -> Tuple[List[Article], int]:
         """获取文章列表"""
         query = select(Article)
@@ -91,12 +92,27 @@ class ArticleRepository:
             query = query.where(*conditions)
             count_query = count_query.where(*conditions)
         
-        # 排序和分页
-        query = query.order_by(
-            Article.is_top.desc(),
-            Article.sort_order.desc(),
-            Article.created_at.desc()
-        ).offset(skip).limit(limit)
+        # 排序逻辑
+        if sort_by == "popularity":
+            query = query.order_by(
+                Article.is_top.desc(),
+                Article.like_count.desc(),
+                Article.view_count.desc(),
+                Article.created_at.desc()
+            )
+        elif sort_by == "views":
+            query = query.order_by(
+                Article.is_top.desc(),
+                Article.view_count.desc(),
+                Article.created_at.desc()
+            )
+        else:  # 默认按时间排序 (time/latest)
+            query = query.order_by(
+                Article.is_top.desc(),
+                Article.created_at.desc()
+            )
+        
+        query = query.offset(skip).limit(limit)
         
         # 执行查询
         result = await self.db.execute(query)
@@ -195,3 +211,14 @@ class ArticleRepository:
             'total_shares': stats[1] or 0,
             'total_likes': stats[2] or 0
         }
+    
+    async def get_categories(self, article_type: Optional[str] = None) -> list[str]:
+        """获取文章分类列表"""
+        query = select(Article.category).distinct().where(Article.is_deleted == False)
+        
+        if article_type:
+            query = query.where(Article.article_type == article_type)
+        
+        result = await self.db.execute(query)
+        categories = [row[0] for row in result.fetchall() if row[0]]
+        return sorted(categories)

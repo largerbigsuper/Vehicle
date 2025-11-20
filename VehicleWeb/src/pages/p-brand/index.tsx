@@ -7,6 +7,7 @@ import { Brand } from './types';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { useConfirm } from '../../hooks/useConfirm';
 import Toast from '../../components/Toast';
+import Breadcrumb from '../../components/Breadcrumb';
 import { useToast } from '../../hooks/useToast';
 
 const BrandManagementPage: React.FC = () => {
@@ -524,6 +525,13 @@ const BrandManagementPage: React.FC = () => {
       <div className="p-3 md:p-4 lg:p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-4 md:p-6 mb-4 md:mb-6 text-white">
+          <Breadcrumb 
+            items={[
+              { label: '首页', path: '/home' },
+              { label: '品牌数据库' }
+            ]}
+            className="text-purple-100 mb-4"
+          />
           <div className="text-center md:text-left">
             <h1 className="text-2xl md:text-3xl font-bold mb-2">品牌数据库</h1>
             <p className="text-purple-100 text-sm md:text-base">浏览电动车品牌信息</p>

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Breadcrumb from '../../components/Breadcrumb';
 
 interface ModelData {
   id: string;
@@ -387,6 +388,13 @@ const DatabasePage: React.FC = () => {
       <div className="p-3 md:p-4 lg:p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
+          <Breadcrumb 
+            items={[
+              { label: '首页', path: '/home' },
+              { label: '车型数据库' }
+            ]}
+            className="text-emerald-100 mb-4"
+          />
           <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-3 md:space-y-0">
             <div>
               <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-3">车型数据库</h1>
