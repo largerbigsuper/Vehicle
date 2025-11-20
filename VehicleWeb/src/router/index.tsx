@@ -12,7 +12,7 @@ import P_second_hand_publish from '../pages/p-second_hand_publish';
 import P_modification from '../pages/p-modification';
 import P_compare from '../pages/p-compare';
 import P_maintenance from '../pages/p-maintenance';
-import P_database from '../pages/p-database';
+
 import P_detail from '../pages/p-detail';
 import P_search_result from '../pages/p-search_result';
 import P_user_center from '../pages/p-user_center';
@@ -22,6 +22,10 @@ import P_brand_edit from '../pages/p-brand-edit';
 import P_brand_manage from '../pages/p-brand-manage';
 import P_article_manage from '../pages/p-article-manage';
 import P_article_edit from '../pages/p-article-edit';
+import P_vehicle_detail from '../pages/p-vehicle-detail';
+import P_vehicle_manage from '../pages/p-vehicle-manage';
+import P_vehicle_edit from '../pages/p-vehicle-edit';
+import P_vehicle from '../pages/p-vehicle';
 import P_login from '../pages/p-login';
 import NotFoundPage from './NotFoundPage';
 import ErrorPage from './ErrorPage';
@@ -135,19 +139,29 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
       {
-    path: '/database',
+    path: '/vehicle',
     element: (
       <ErrorBoundary>
-        <P_database />
+        <P_vehicle />
       </ErrorBoundary>
     ),
     errorElement: <ErrorPage />,
   },
+
       {
     path: '/detail',
     element: (
       <ErrorBoundary>
         <P_detail />
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/vehicle/:id',
+    element: (
+      <ErrorBoundary>
+        <P_vehicle_detail />
       </ErrorBoundary>
     ),
     errorElement: <ErrorPage />,
@@ -240,6 +254,39 @@ const router = createBrowserRouter([
       <ErrorBoundary>
         <ProtectedRoute>
           <P_article_edit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/vehicle-manage',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_vehicle_manage />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/vehicle-edit',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_vehicle_edit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/vehicle-edit/:id',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_vehicle_edit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),

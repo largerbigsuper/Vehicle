@@ -95,7 +95,7 @@ const Navigation: React.FC<NavigationProps> = ({
             <Link to="/maintenance" className={getNavLinkClass('maintenance')}>使用维护</Link>
             <Link to="/modification" className={getNavLinkClass('modification')}>改装知识</Link>
             <Link to="/brand" className={getNavLinkClass('brand')}>品牌数据库</Link>
-            <Link to="/database" className={getNavLinkClass('database')}>车型数据库</Link>
+            <Link to="/vehicle" className={getNavLinkClass('vehicle')}>车型数据库</Link>
             <Link to="/compare" className={getNavLinkClass('compare')}>产品对比</Link>
             <Link to="/second-hand" className={getNavLinkClass('second-hand')}>二手车</Link>
           </nav>
@@ -225,8 +225,8 @@ const Navigation: React.FC<NavigationProps> = ({
               <i className="fas fa-building w-5 text-center"></i>
               {!isSidebarCollapsed && <span>品牌数据库</span>}
             </Link>
-            <Link to="/database" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
-              currentPage === 'database' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
+            <Link to="/vehicle" className={`flex items-center px-3 py-2 rounded-lg transition-colors ${
+              currentPage === 'vehicle' ? 'bg-primary text-white' : 'text-text-secondary hover:bg-gray-100 hover:text-primary'
             } ${isSidebarCollapsed ? 'justify-center' : 'space-x-3'}`}>
               <i className="fas fa-database w-5 text-center"></i>
               {!isSidebarCollapsed && <span>车型数据库</span>}

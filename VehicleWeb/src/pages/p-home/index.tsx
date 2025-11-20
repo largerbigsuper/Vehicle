@@ -33,7 +33,7 @@ const HomePage: React.FC = () => {
   };
 
   const handleStartExploring = () => {
-    navigate('/database');
+    navigate('/vehicle');
   };
 
   const handleViewFeatures = () => {
@@ -174,7 +174,7 @@ const HomePage: React.FC = () => {
         <section className="mb-6 md:mb-8">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 md:mb-6 space-y-2 md:space-y-0">
             <h2 className="text-xl md:text-2xl font-bold text-text-primary">热门车型</h2>
-            <Link to="/database" className="text-primary hover:text-secondary transition-colors text-sm md:text-base">
+            <Link to="/vehicle" className="text-primary hover:text-secondary transition-colors text-sm md:text-base">
               查看更多 <i className="fas fa-arrow-right ml-1"></i>
             </Link>
           </div>
@@ -532,7 +532,7 @@ const HomePage: React.FC = () => {
             </Link>
 
             <Link 
-              to="/database" 
+              to="/vehicle" 
               className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 p-6 text-center transform hover:-translate-y-1"
             >
               <div className="w-12 h-12 bg-success bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-3">

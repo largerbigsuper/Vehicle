@@ -21,7 +21,7 @@ class BaseRepository(Generic[T], QueryMonitorMixin, ABC):
         self.db = db
         self.model = model
     
-    async def get_by_id(self, id: int) -> Optional[T]:
+    async def get_by_id(self, id) -> Optional[T]:
         """根据ID获取实体"""
         query = select(self.model).where(self.model.id == id)
         result = await self.execute_with_monitoring(self.db, query, query_type=f"{self.model.__name__}_get_by_id")
@@ -73,7 +73,7 @@ class BaseRepository(Generic[T], QueryMonitorMixin, ABC):
         await self.db.refresh(db_obj)
         return db_obj
     
-    async def update(self, id: int, obj_in: UpdateSchemaType) -> Optional[T]:
+    async def update(self, id, obj_in: UpdateSchemaType) -> Optional[T]:
         """更新实体"""
         db_obj = await self.get_by_id(id)
         if not db_obj:
@@ -98,7 +98,7 @@ class BaseRepository(Generic[T], QueryMonitorMixin, ABC):
         await self.db.refresh(db_obj)
         return db_obj
     
-    async def delete(self, id: int) -> bool:
+    async def delete(self, id) -> bool:
         """删除实体"""
         db_obj = await self.get_by_id(id)
         if db_obj:
@@ -115,7 +115,7 @@ class BaseRepository(Generic[T], QueryMonitorMixin, ABC):
         result = await self.execute_with_monitoring(self.db, query, query_type=f"{self.model.__name__}_count")
         return result.scalar()
     
-    async def exists(self, id: int) -> bool:
+    async def exists(self, id) -> bool:
         """检查实体是否存在"""
         result = await self.db.execute(select(self.model).where(self.model.id == id))
         return result.scalar_one_or_none() is not None

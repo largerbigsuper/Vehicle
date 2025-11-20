@@ -512,6 +512,17 @@ const UserCenter: React.FC = () => {
                 </div>
               </div>
             </Link>
+            <Link to="/vehicle-manage" className="bg-white rounded-xl shadow-card p-6 hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1">
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                  <i className="fas fa-motorcycle text-orange-600 text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">车型管理</h3>
+                  <p className="text-gray-600 text-sm">管理车型信息和参数</p>
+                </div>
+              </div>
+            </Link>
             <Link to="/brand-manage" className="bg-white rounded-xl shadow-card p-6 hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1">
               <div className="flex items-center space-x-4">
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">

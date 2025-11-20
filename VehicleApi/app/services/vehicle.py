@@ -83,7 +83,7 @@ class VehicleService(BaseService):
         
         # 更新车型
         update_data = vehicle_data.model_dump(exclude_unset=True)
-        vehicle = await self.repository.update(vehicle, update_data)
+        vehicle = await self.repository.update(vehicle_id, update_data)
         
         return VehicleResponse.model_validate(vehicle)
     
@@ -104,7 +104,7 @@ class VehicleService(BaseService):
         if status_data.publish_status == "published" and vehicle.publish_status != "published":
             update_data["published_at"] = datetime.utcnow()
         
-        vehicle = await self.repository.update(vehicle, update_data)
+        vehicle = await self.repository.update(vehicle_id, update_data)
         return VehicleResponse.model_validate(vehicle)
     
     async def delete_vehicle(self, vehicle_id: str) -> bool:
@@ -195,7 +195,7 @@ class VehicleService(BaseService):
             raise NotFoundError("车型不存在")
         
         update_data = stats_data.model_dump(exclude_unset=True)
-        await self.repository.update(vehicle, update_data)
+        await self.repository.update(vehicle_id, update_data)
         
         stats = await self.repository.get_vehicle_stats(vehicle_id)
         return stats or {}

@@ -16,7 +16,30 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const getCurrentPage = () => {
     const path = location.pathname;
     if (path === '/home' || path === '/') return 'home';
-    return path.substring(1);
+    
+    // 处理带参数的路径
+    const segments = path.split('/').filter(Boolean);
+    if (segments.length === 0) return 'home';
+    
+    // 处理特殊路径映射
+    const firstSegment = segments[0];
+    switch (firstSegment) {
+      case 'vehicle-manage':
+      case 'vehicle-edit':
+        return 'vehicle-manage';
+      case 'article-manage':
+      case 'article-edit':
+        return 'article-manage';
+      case 'brand-manage':
+      case 'brand-edit':
+        return 'brand-manage';
+      case 'second-hand':
+        return 'second-hand';
+      case 'user-center':
+        return 'user-center';
+      default:
+        return firstSegment;
+    }
   };
 
   const handleSidebarToggle = () => {
