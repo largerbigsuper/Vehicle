@@ -257,25 +257,25 @@ const NewsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* 主内容区 */}
-      <div className="p-6">
+      <div className="p-3 md:p-4 lg:p-6">
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-green-600 to-blue-600 rounded-2xl p-8 mb-8 text-white">
+        <div className="bg-gradient-to-r from-green-600 to-blue-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-4xl font-bold mb-3">新车资讯</h1>
-              <p className="text-green-100 text-lg">最新电动车资讯，专业评测和行业动态</p>
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-3">新车资讯</h1>
+              <p className="text-green-100 text-sm md:text-base lg:text-lg">最新电动车资讯，专业评测和行业动态</p>
             </div>
-            <div className="text-6xl opacity-20">
+            <div className="text-3xl md:text-4xl lg:text-6xl opacity-20">
               <i className="fas fa-newspaper"></i>
             </div>
           </div>
         </div>
 
         {/* 工具栏区域 */}
-        <section className="bg-white rounded-xl shadow-card p-6 mb-6 animate-slide-up">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+        <section className="bg-white rounded-xl shadow-card p-4 md:p-6 mb-4 md:mb-6 animate-slide-up">
+          <div className="flex flex-col space-y-3 md:space-y-4">
             {/* 搜索框 */}
-            <div className="flex-1 max-w-md">
+            <div className="w-full">
               <div className="relative">
                 <input 
                   type="text" 
@@ -283,48 +283,48 @@ const NewsPage: React.FC = () => {
                   value={newsSearchValue}
                   onChange={(e) => setNewsSearchValue(e.target.value)}
                   onKeyPress={handleNewsSearchKeyPress}
-                  className="w-full pl-10 pr-4 py-3 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  className="w-full pl-8 md:pl-10 pr-4 py-2 md:py-3 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm md:text-base"
                 />
-                <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-secondary"></i>
+                <i className="fas fa-search absolute left-2 md:left-3 top-1/2 transform -translate-y-1/2 text-text-secondary text-sm"></i>
               </div>
             </div>
 
             {/* 筛选和排序 */}
-            <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-3 md:space-y-0">
               {/* 分类筛选 */}
-              <div className="flex space-x-2">
+              <div className="flex flex-wrap gap-2">
                 <button 
                   onClick={() => handleFilterClick('all')}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeFilter === 'all' ? styles.filterActive : `${styles.filterInactive} hover:bg-gray-50`}`}
+                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${activeFilter === 'all' ? styles.filterActive : `${styles.filterInactive} hover:bg-gray-50`}`}
                 >
                   全部
                 </button>
                 <button 
                   onClick={() => handleFilterClick('review')}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeFilter === 'review' ? styles.filterActive : `${styles.filterInactive} hover:bg-gray-50`}`}
+                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${activeFilter === 'review' ? styles.filterActive : `${styles.filterInactive} hover:bg-gray-50`}`}
                 >
                   新车评测
                 </button>
                 <button 
                   onClick={() => handleFilterClick('guide')}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeFilter === 'guide' ? styles.filterActive : `${styles.filterInactive} hover:bg-gray-50`}`}
+                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${activeFilter === 'guide' ? styles.filterActive : `${styles.filterInactive} hover:bg-gray-50`}`}
                 >
                   车型导购
                 </button>
                 <button 
                   onClick={() => handleFilterClick('news')}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeFilter === 'news' ? styles.filterActive : `${styles.filterInactive} hover:bg-gray-50`}`}
+                  className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-colors ${activeFilter === 'news' ? styles.filterActive : `${styles.filterInactive} hover:bg-gray-50`}`}
                 >
                   行业新闻
                 </button>
               </div>
 
               {/* 排序选项 */}
-              <div className="flex space-x-2">
+              <div className="w-full md:w-auto">
                 <select 
                   value={sortBy}
                   onChange={handleSortChange}
-                  className="px-4 py-2 border border-border-light rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full md:w-auto px-3 md:px-4 py-1.5 md:py-2 border border-border-light rounded-lg text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="time">按时间排序</option>
                   <option value="popularity">按热度排序</option>
@@ -336,47 +336,47 @@ const NewsPage: React.FC = () => {
         </section>
 
         {/* 内容展示区域 */}
-        <section className="mb-8 animate-slide-up">
+        <section className="mb-6 md:mb-8 animate-slide-up">
           {loading ? (
-            <div className="flex justify-center items-center py-20">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-              <span className="ml-3 text-text-secondary">加载中...</span>
+            <div className="flex justify-center items-center py-12 md:py-20">
+              <div className="animate-spin rounded-full h-8 w-8 md:h-12 md:w-12 border-b-2 border-primary"></div>
+              <span className="ml-2 md:ml-3 text-text-secondary text-sm md:text-base">加载中...</span>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-4 md:space-y-6">
               {newsItems.map((item) => (
                 <article 
                   key={item.id}
                   onClick={() => handleNewsItemClick(item.id)}
                   className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 cursor-pointer`}
                 >
-                  <div className="flex flex-col lg:flex-row">
-                    <div className="lg:w-1/3">
+                  <div className="flex flex-col md:flex-row">
+                    <div className="md:w-1/3">
                       <img 
                         src={item.image_urls?.[0] || 'https://via.placeholder.com/400x200'}
                         alt={item.title}
-                        className="w-full h-48 object-cover rounded-t-xl lg:rounded-t-none lg:rounded-l-xl"
+                        className="w-full h-40 md:h-48 object-cover rounded-t-xl md:rounded-t-none md:rounded-l-xl"
                       />
                     </div>
-                    <div className="lg:w-2/3 p-6">
-                      <div className="flex items-center space-x-2 mb-3">
+                    <div className="md:w-2/3 p-4 md:p-6">
+                      <div className="flex items-center space-x-2 mb-2 md:mb-3">
                         <span className={`${getCategoryColor(item.category)} text-white text-xs px-2 py-1 rounded`}>
                           {item.category}
                         </span>
-                        <span className="text-text-secondary text-sm">{formatTimeAgo(item.created_at)}</span>
+                        <span className="text-text-secondary text-xs md:text-sm">{formatTimeAgo(item.created_at)}</span>
                       </div>
-                      <h3 className="text-xl font-semibold text-text-primary mb-3 hover:text-primary transition-colors">
+                      <h3 className="text-base md:text-lg lg:text-xl font-semibold text-text-primary mb-2 md:mb-3 hover:text-primary transition-colors line-clamp-2">
                         {item.title}
                       </h3>
-                      <p className="text-text-secondary text-sm mb-4 line-clamp-3">
-                        {item.content.substring(0, 200)}...
+                      <p className="text-text-secondary text-xs md:text-sm mb-3 md:mb-4 line-clamp-2 md:line-clamp-3">
+                        {item.content.substring(0, 150)}...
                       </p>
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-4 text-text-secondary text-sm">
-                          <span><i className="fas fa-user mr-1"></i>{item.author}</span>
+                        <div className="flex items-center space-x-2 md:space-x-4 text-text-secondary text-xs md:text-sm">
+                          <span className="truncate"><i className="fas fa-user mr-1"></i>{item.author}</span>
                           <span><i className="fas fa-eye mr-1"></i>{item.views}</span>
                           {item.tags && (
-                            <div className="flex space-x-1">
+                            <div className="hidden md:flex space-x-1">
                               {item.tags.slice(0, 2).map((tag, index) => (
                                 <span key={index} className="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs">
                                   {tag}
@@ -395,41 +395,67 @@ const NewsPage: React.FC = () => {
         </section>
 
       {/* 分页区域 */}
-      <section className="flex items-center justify-between bg-white rounded-xl shadow-card p-6 animate-slide-up">
-        <div className="text-sm text-text-secondary">
-          显示第 <span className="font-medium text-text-primary">{(currentPage - 1) * 10 + 1}-{Math.min(currentPage * 10, total)}</span> 条，共 <span className="font-medium text-text-primary">{total}</span> 条记录
+      <section className="bg-white rounded-xl shadow-card p-4 md:p-6 animate-slide-up">
+        {/* 移动端分页 */}
+        <div className="md:hidden">
+          <div className="text-xs text-text-secondary text-center mb-3">
+            第 {currentPage} 页 · 共 {total} 条记录
+          </div>
+          <div className="flex justify-center space-x-2">
+            <button 
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage <= 1}
+              className="px-3 py-2 text-xs border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              上一页
+            </button>
+            <button 
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage >= totalPages}
+              className="px-3 py-2 text-xs border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              下一页
+            </button>
+          </div>
         </div>
-        <div className="flex items-center space-x-2">
-          <button 
-            onClick={() => handlePageChange(currentPage - 1)}
-            disabled={currentPage <= 1}
-            className="px-3 py-2 text-sm border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <i className="fas fa-chevron-left mr-1"></i>上一页
-          </button>
-          {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-            const page = i + 1;
-            return (
-              <button 
-                key={page}
-                onClick={() => handlePageChange(page)}
-                className={`px-3 py-2 text-sm rounded-lg ${
-                  page === currentPage 
-                    ? 'bg-primary text-white' 
-                    : 'border border-border-light text-text-secondary hover:bg-gray-50'
-                } transition-colors`}
-              >
-                {page}
-              </button>
-            );
-          })}
-          <button 
-            onClick={() => handlePageChange(currentPage + 1)}
-            disabled={currentPage >= totalPages}
-            className="px-3 py-2 text-sm border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            下一页<i className="fas fa-chevron-right ml-1"></i>
-          </button>
+        
+        {/* 桌面端分页 */}
+        <div className="hidden md:flex items-center justify-between">
+          <div className="text-sm text-text-secondary">
+            显示第 <span className="font-medium text-text-primary">{(currentPage - 1) * 10 + 1}-{Math.min(currentPage * 10, total)}</span> 条，共 <span className="font-medium text-text-primary">{total}</span> 条记录
+          </div>
+          <div className="flex items-center space-x-2">
+            <button 
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage <= 1}
+              className="px-3 py-2 text-sm border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i className="fas fa-chevron-left mr-1"></i>上一页
+            </button>
+            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+              const page = i + 1;
+              return (
+                <button 
+                  key={page}
+                  onClick={() => handlePageChange(page)}
+                  className={`px-3 py-2 text-sm rounded-lg ${
+                    page === currentPage 
+                      ? 'bg-primary text-white' 
+                      : 'border border-border-light text-text-secondary hover:bg-gray-50'
+                  } transition-colors`}
+                >
+                  {page}
+                </button>
+              );
+            })}
+            <button 
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage >= totalPages}
+              className="px-3 py-2 text-sm border border-border-light rounded-lg text-text-secondary hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              下一页<i className="fas fa-chevron-right ml-1"></i>
+            </button>
+          </div>
         </div>
       </section>
       

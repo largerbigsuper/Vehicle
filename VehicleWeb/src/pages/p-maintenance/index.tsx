@@ -239,76 +239,76 @@ const PMaintenance: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* 主内容区 */}
-      <div className="p-6">
+      <div className="p-3 md:p-4 lg:p-6">
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-8 mb-8 text-white">
+        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-4xl font-bold mb-3">使用维护指南</h1>
-              <p className="text-indigo-100 text-lg">专业维护指导，让您的电动车始终保持最佳状态</p>
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-3">使用维护指南</h1>
+              <p className="text-indigo-100 text-sm md:text-base lg:text-lg">专业维护指导，让您的电动车始终保持最佳状态</p>
             </div>
-            <div className="text-6xl opacity-20">
+            <div className="text-3xl md:text-4xl lg:text-6xl opacity-20">
               <i className="fas fa-wrench"></i>
             </div>
           </div>
         </div>
 
         {/* 工具栏区域 */}
-        <section className="bg-white rounded-xl shadow-card p-6 mb-6 animate-slide-up">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+        <section className="bg-white rounded-xl shadow-card p-4 md:p-6 mb-4 md:mb-6 animate-slide-up">
+          <div className="flex flex-col space-y-3 md:space-y-4">
             {/* 搜索框 */}
-            <div className="flex-1 max-w-md">
+            <div className="w-full">
               <div className="relative">
                 <input 
                   type="text" 
                   placeholder="搜索维护指南..." 
                   value={guideSearchValue}
                   onChange={handleGuideSearchChange}
-                  className="w-full pl-10 pr-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  className="w-full pl-8 md:pl-10 pr-4 py-2 md:py-3 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm md:text-base"
                 />
-                <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-secondary"></i>
+                <i className="fas fa-search absolute left-2 md:left-3 top-1/2 transform -translate-y-1/2 text-text-secondary text-sm"></i>
               </div>
             </div>
 
             {/* 筛选和排序 */}
-            <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
+            <div className="flex flex-col space-y-3">
               {/* 分类筛选 */}
-              <div className="flex items-center space-x-2">
-                <span className="text-sm text-text-secondary">分类：</span>
-                <div className="flex space-x-2">
+              <div className="flex flex-col md:flex-row md:items-center space-y-2 md:space-y-0 md:space-x-2">
+                <span className="text-xs md:text-sm text-text-secondary">分类：</span>
+                <div className="flex flex-wrap gap-2">
                   <button 
                     onClick={() => handleCategoryFilterClick('all')}
-                    className={`px-3 py-1 text-sm rounded-lg transition-colors ${currentCategory === 'all' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
+                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentCategory === 'all' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
                   >
                     全部
                   </button>
                   <button 
                     onClick={() => handleCategoryFilterClick('maintenance')}
-                    className={`px-3 py-1 text-sm rounded-lg transition-colors ${currentCategory === 'maintenance' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
+                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentCategory === 'maintenance' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
                   >
                     保养
                   </button>
                   <button 
                     onClick={() => handleCategoryFilterClick('troubleshoot')}
-                    className={`px-3 py-1 text-sm rounded-lg transition-colors ${currentCategory === 'troubleshoot' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
+                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentCategory === 'troubleshoot' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
                   >
                     故障
                   </button>
                   <button 
                     onClick={() => handleCategoryFilterClick('battery')}
-                    className={`px-3 py-1 text-sm rounded-lg transition-colors ${currentCategory === 'battery' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
+                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentCategory === 'battery' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
                   >
                     电池
                   </button>
                   <button 
                     onClick={() => handleCategoryFilterClick('safety')}
-                    className={`px-3 py-1 text-sm rounded-lg transition-colors ${currentCategory === 'safety' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
+                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentCategory === 'safety' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
                   >
                     安全
                   </button>
                   <button 
                     onClick={() => handleCategoryFilterClick('cleaning')}
-                    className={`px-3 py-1 text-sm rounded-lg transition-colors ${currentCategory === 'cleaning' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
+                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentCategory === 'cleaning' ? styles.filterActive : styles.filterInactive} hover:bg-gray-100`}
                   >
                     清洁
                   </button>
@@ -316,18 +316,18 @@ const PMaintenance: React.FC = () => {
               </div>
 
               {/* 排序选项 */}
-              <div className="flex items-center space-x-2">
-                <span className="text-sm text-text-secondary">排序：</span>
+              <div className="flex flex-col md:flex-row md:items-center space-y-2 md:space-y-0 md:space-x-2">
+                <span className="text-xs md:text-sm text-text-secondary">排序：</span>
                 <div className="flex space-x-2">
                   <button 
                     onClick={() => handleSortClick('latest')}
-                    className={`px-3 py-1 text-sm rounded-lg transition-colors ${currentSort === 'latest' ? styles.sortActive : styles.sortInactive} hover:bg-gray-100`}
+                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentSort === 'latest' ? styles.sortActive : styles.sortInactive} hover:bg-gray-100`}
                   >
                     最新
                   </button>
                   <button 
                     onClick={() => handleSortClick('popular')}
-                    className={`px-3 py-1 text-sm rounded-lg transition-colors ${currentSort === 'popular' ? styles.sortActive : styles.sortInactive} hover:bg-gray-100`}
+                    className={`px-2 md:px-3 py-1 text-xs md:text-sm rounded-lg transition-colors ${currentSort === 'popular' ? styles.sortActive : styles.sortInactive} hover:bg-gray-100`}
                   >
                     最热
                   </button>
@@ -338,8 +338,8 @@ const PMaintenance: React.FC = () => {
         </section>
 
         {/* 内容展示区域 */}
-        <section className="mb-8 animate-slide-up">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <section className="mb-6 md:mb-8 animate-slide-up">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {filteredGuides.map((card) => (
               <article 
                 key={card.id}
@@ -348,29 +348,29 @@ const PMaintenance: React.FC = () => {
                 <img 
                   src={card.imageUrl}
                   alt={card.title}
-                  className="w-full h-48 object-cover rounded-t-xl"
+                  className="w-full h-40 md:h-48 object-cover rounded-t-xl"
                 />
-                <div className="p-6">
+                <div className="p-4 md:p-6">
                   <div className="flex items-center space-x-2 mb-2">
                     <span className={`${getCategoryBadgeStyle(card.category)} text-white text-xs px-2 py-1 rounded`}>
                       {getCategoryDisplayName(card.category)}
                     </span>
-                    <span className="text-text-secondary text-sm">{card.timeAgo}</span>
+                    <span className="text-text-secondary text-xs md:text-sm">{card.timeAgo}</span>
                   </div>
                   <h3 
-                    className="text-lg font-semibold text-text-primary mb-2 hover:text-primary cursor-pointer"
+                    className="text-base md:text-lg font-semibold text-text-primary mb-2 hover:text-primary cursor-pointer line-clamp-2"
                     onClick={() => handleGuideTitleClick(card.guideId)}
                   >
                     {card.title}
                   </h3>
-                  <p className="text-text-secondary text-sm mb-4">{card.summary}</p>
+                  <p className="text-text-secondary text-xs md:text-sm mb-3 md:mb-4 line-clamp-2">{card.summary}</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-text-secondary text-sm">
+                    <span className="text-text-secondary text-xs md:text-sm truncate">
                       <i className="fas fa-user mr-1"></i>{card.author}
                     </span>
-                    <div className="flex items-center space-x-4 text-text-secondary text-sm">
+                    <div className="flex items-center space-x-2 md:space-x-4 text-text-secondary text-xs md:text-sm">
                       <span><i className="fas fa-eye mr-1"></i>{card.views}</span>
-                      <span><i className="fas fa-comment mr-1"></i>{card.comments}</span>
+                      <span className="hidden md:inline"><i className="fas fa-comment mr-1"></i>{card.comments}</span>
                     </div>
                   </div>
                 </div>

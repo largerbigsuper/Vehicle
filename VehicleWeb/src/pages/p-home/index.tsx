@@ -48,42 +48,42 @@ const HomePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* 主内容区 */}
-      <div className="p-6">
+      <div className="p-3 md:p-4 lg:p-6">
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 mb-8 text-white relative overflow-hidden">
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white relative overflow-hidden">
             <div className="absolute inset-0 bg-black bg-opacity-20"></div>
             <div className="relative z-10">
-              <h1 className="text-3xl font-bold mb-2">欢迎来到懂摩帝</h1>
-              <p className="text-lg opacity-90 mb-4">您的专业两轮电动车资讯与交易平台</p>
-              <div className="flex space-x-4">
+              <h1 className="text-xl md:text-2xl lg:text-3xl font-bold mb-2">欢迎来到懂摩帝</h1>
+              <p className="text-sm md:text-base lg:text-lg opacity-90 mb-3 md:mb-4">您的专业两轮电动车资讯与交易平台</p>
+              <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 md:space-x-4">
                 <button 
                   onClick={handleStartExploring}
-                  className="bg-white text-primary px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors"
+                  className="bg-white text-primary px-4 md:px-5 lg:px-6 py-2 md:py-2.5 lg:py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors text-sm md:text-base"
                 >
-                  <i className="fas fa-rocket mr-2"></i>开始探索
+                  <i className="fas fa-rocket mr-1 md:mr-2"></i>开始探索
                 </button>
                 <button 
                   onClick={handleViewFeatures}
-                  className="border-2 border-white text-white px-6 py-3 rounded-lg font-medium hover:bg-white hover:text-primary transition-colors"
+                  className="border-2 border-white text-white px-4 md:px-5 lg:px-6 py-2 md:py-2.5 lg:py-3 rounded-lg font-medium hover:bg-white hover:text-primary transition-colors text-sm md:text-base"
                 >
-                  <i className="fas fa-eye mr-2"></i>查看功能
+                  <i className="fas fa-eye mr-1 md:mr-2"></i>查看功能
                 </button>
               </div>
             </div>
-            <div className="absolute right-4 top-4 opacity-20">
-              <i className="fas fa-motorcycle text-6xl"></i>
+            <div className="absolute right-2 md:right-4 top-2 md:top-4 opacity-20">
+              <i className="fas fa-motorcycle text-3xl md:text-4xl lg:text-6xl"></i>
             </div>
           </div>
 
         {/* 最新资讯区 */}
-        <section className="mb-8 animate-slide-up">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-text-primary">最新资讯</h2>
-            <Link to="/news" className="text-primary hover:text-secondary transition-colors">
+        <section className="mb-6 md:mb-8 animate-slide-up">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 md:mb-6 space-y-2 md:space-y-0">
+            <h2 className="text-xl md:text-2xl font-bold text-text-primary">最新资讯</h2>
+            <Link to="/news" className="text-primary hover:text-secondary transition-colors text-sm md:text-base">
               查看更多 <i className="fas fa-arrow-right ml-1"></i>
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             <article 
               onClick={() => handleNewsCardClick('news1')}
               className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
@@ -93,20 +93,20 @@ const HomePage: React.FC = () => {
                 alt="2024年最新电动车技术趋势" 
                 className="w-full h-48 object-cover rounded-t-xl"
               />
-              <div className="p-6">
+              <div className="p-4 md:p-6">
                 <div className="flex items-center space-x-2 mb-2">
                   <span className="bg-primary text-white text-xs px-2 py-1 rounded">新车评测</span>
-                  <span className="text-text-secondary text-sm">2小时前</span>
+                  <span className="text-text-secondary text-xs md:text-sm">2小时前</span>
                 </div>
-                <h3 className="text-lg font-semibold text-text-primary mb-2 hover:text-primary">2024年最新电动车技术趋势深度解析</h3>
-                <p className="text-text-secondary text-sm mb-4">从电池技术到智能驾驶，全面解读今年电动车行业的最新发展趋势...</p>
+                <h3 className="text-base md:text-lg font-semibold text-text-primary mb-2 hover:text-primary line-clamp-2">2024年最新电动车技术趋势深度解析</h3>
+                <p className="text-text-secondary text-xs md:text-sm mb-3 md:mb-4 line-clamp-2">从电池技术到智能驾驶，全面解读今年电动车行业的最新发展趋势...</p>
                 <div className="flex items-center justify-between">
-                  <span className="text-text-secondary text-sm">
+                  <span className="text-text-secondary text-xs md:text-sm truncate">
                     <i className="fas fa-user mr-1"></i>电动车专家
                   </span>
-                  <div className="flex items-center space-x-4 text-text-secondary text-sm">
+                  <div className="flex items-center space-x-2 md:space-x-4 text-text-secondary text-xs md:text-sm">
                     <span><i className="fas fa-eye mr-1"></i>1.2k</span>
-                    <span><i className="fas fa-comment mr-1"></i>23</span>
+                    <span className="hidden md:inline"><i className="fas fa-comment mr-1"></i>23</span>
                   </div>
                 </div>
               </div>
@@ -171,14 +171,14 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* 热门车型推荐区 */}
-        <section className="mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-text-primary">热门车型</h2>
-            <Link to="/database" className="text-primary hover:text-secondary transition-colors">
+        <section className="mb-6 md:mb-8">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 md:mb-6 space-y-2 md:space-y-0">
+            <h2 className="text-xl md:text-2xl font-bold text-text-primary">热门车型</h2>
+            <Link to="/database" className="text-primary hover:text-secondary transition-colors text-sm md:text-base">
               查看更多 <i className="fas fa-arrow-right ml-1"></i>
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 lg:gap-6">
             <div 
               onClick={() => handleModelCardClick('model1')}
               className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
@@ -188,17 +188,17 @@ const HomePage: React.FC = () => {
                 alt="小牛电动NQi" 
                 className="w-full h-40 object-cover rounded-t-xl"
               />
-              <div className="p-4">
-                <h3 className="font-semibold text-text-primary mb-1">小牛电动NQi</h3>
-                <p className="text-text-secondary text-sm mb-2">都市通勤首选</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-primary font-bold">¥3,299</span>
-                  <div className="flex items-center space-x-1 text-warning text-sm">
+              <div className="p-3 md:p-4">
+                <h3 className="font-semibold text-text-primary mb-1 text-sm md:text-base truncate">小牛电动NQi</h3>
+                <p className="text-text-secondary text-xs md:text-sm mb-2 truncate">都市通勤首选</p>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-primary font-bold text-sm md:text-base">¥3,299</span>
+                  <div className="flex items-center space-x-1 text-warning text-xs md:text-sm">
                     <i className="fas fa-star"></i>
                     <span>4.8</span>
                   </div>
                 </div>
-                <div className="flex items-center space-x-4 mt-3 text-text-secondary text-sm">
+                <div className="flex flex-col md:flex-row md:items-center md:space-x-4 space-y-1 md:space-y-0 text-text-secondary text-xs">
                   <span><i className="fas fa-battery-three-quarters mr-1"></i>续航80km</span>
                   <span><i className="fas fa-motorcycle mr-1"></i>750W电机</span>
                 </div>
@@ -497,18 +497,18 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* 功能入口区 */}
-        <section className="mb-8">
-          <h2 className="text-2xl font-bold text-text-primary mb-6">快速入口</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <section className="mb-6 md:mb-8">
+          <h2 className="text-xl md:text-2xl font-bold text-text-primary mb-4 md:mb-6">快速入口</h2>
+          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-4">
             <a 
               href="#" 
               onClick={handlePublishSecondHand}
-              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 p-6 text-center transform hover:-translate-y-1"
+              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 p-3 md:p-4 lg:p-6 text-center transform hover:-translate-y-1"
             >
-              <div className="w-12 h-12 bg-primary bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-3">
-                <i className="fas fa-plus text-primary text-xl"></i>
+              <div className="w-8 h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 bg-primary bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-2 md:mb-3">
+                <i className="fas fa-plus text-primary text-sm md:text-lg lg:text-xl"></i>
               </div>
-              <span className="text-text-primary font-medium">发布二手车</span>
+              <span className="text-text-primary font-medium text-xs md:text-sm lg:text-base">发布二手车</span>
             </a>
 
             <Link 

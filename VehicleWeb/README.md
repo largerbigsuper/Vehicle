@@ -397,6 +397,8 @@ const MyPage: React.FC = () => {
 - **使用Layout组件**：用户中心、设置页面、管理后台等需要导航栏的页面
 - **使用独立布局**：登录页、主要内容页面（新车资讯、改装知识、维护指南等）
 
+**注意**：无论选择哪种布局模式，都必须遵循移动端适配规范，使用响应式设计。
+
 ### 布局组件说明
 
 #### Layout组件特性
@@ -477,13 +479,20 @@ const MyPage: React.FC = () => {
 - `confirm()` - 使用ConfirmDialog替代
 - 直接在页面中写导航栏 - 根据页面类型选择合适的布局模式
 - 在Layout组件内部再次创建容器包装 - Layout已提供容器
+- 固定布局（如`flex space-x-8`）- 必须使用响应式布局
+- 固定大间距（如`p-8 mb-8`）- 必须使用渐进式间距
+- 固定大字体（如`text-3xl`）- 必须使用响应式字体
 
 ✅ **必须使用**:
 - 根据页面类型选择正确的布局模式（Layout组件 vs 独立布局）
 - Toast组件处理所有操作反馈
 - ConfirmDialog组件处理所有确认操作
 - 成功提示必须带🎉表情符号
-- 独立布局必须使用标准结构：`min-h-screen bg-gray-50` + `p-6` 容器
+- 独立布局必须使用标准结构：`min-h-screen bg-gray-50` + `p-3 md:p-4 lg:p-6` 容器
+- 响应式布局：`flex-col md:flex-row`
+- 渐进式间距：`p-3 md:p-4 lg:p-6`、`mb-4 md:mb-6 lg:mb-8`
+- 响应式字体：`text-sm md:text-base`、`text-xl md:text-2xl lg:text-3xl`
+- 移动端按钮优化：`hidden md:inline`隐藏非必要文字
 
 ### 样式规范
 
@@ -493,23 +502,183 @@ const MyPage: React.FC = () => {
 - 圆角：`rounded-xl`（12px）
 - 阴影：`shadow-card`、`shadow-card-hover`
 
+## 📱 移动端适配规范
+
+### 响应式断点
+
+本项目采用Tailwind CSS的响应式断点系统：
+
+- **sm**: 640px+ (小屏设备)
+- **md**: 768px+ (平板设备) 
+- **lg**: 1024px+ (桌面设备)
+- **xl**: 1280px+ (大屏桌面)
+- **2xl**: 1536px+ (超大屏)
+
+### 移动端适配原则
+
+#### 1. 布局适配
+```tsx
+// ✅ 正确：移动端垂直布局，桌面端水平布局
+<div className="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-6">
+
+// ✅ 正确：移动端单列，桌面端多列
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+// ❌ 错误：固定水平布局
+<div className="flex space-x-8">
+```
+
+#### 2. 间距适配
+```tsx
+// ✅ 正确：渐进式间距
+<div className="p-3 md:p-4 lg:p-6">           // 内边距
+<div className="mb-4 md:mb-6 lg:mb-8">         // 外边距
+<div className="space-y-3 md:space-y-4">      // 子元素间距
+
+// ❌ 错误：固定大间距
+<div className="p-8 mb-8">
+```
+
+#### 3. 字体大小适配
+```tsx
+// ✅ 正确：响应式字体
+<h1 className="text-xl md:text-2xl lg:text-3xl">     // 标题
+<p className="text-sm md:text-base">               // 正文
+<span className="text-xs md:text-sm">             // 辅助文字
+
+// ❌ 错误：固定大字体
+<h1 className="text-3xl">
+```
+
+#### 4. 图片尺寸适配
+```tsx
+// ✅ 正确：响应式图片
+<img className="w-16 h-16 md:w-20 md:h-20 lg:w-24 lg:h-24" />
+
+// ❌ 错误：固定大尺寸
+<img className="w-32 h-32" />
+```
+
+#### 5. 按钮适配
+```tsx
+// ✅ 正确：移动端隐藏文字，只显示图标
+<button className="px-3 md:px-4 py-2">
+  <i className="fas fa-heart"></i>
+  <span className="hidden md:inline ml-2">收藏</span>
+</button>
+
+// ✅ 正确：移动端紧凑按钮组
+<div className="flex space-x-2 md:space-x-4">
+```
+
+### 移动端优化检查清单
+
+#### 布局检查
+- [ ] 页面在375px宽度下正常显示（iPhone SE）
+- [ ] 使用`flex-col md:flex-row`实现响应式布局
+- [ ] 避免水平滚动条出现
+- [ ] 合理使用`hidden md:block`隐藏非必要元素
+
+#### 交互检查
+- [ ] 按钮点击区域≥44px（Apple推荐）
+- [ ] 表单输入框在移动端易于操作
+- [ ] 导航菜单在小屏幕下可用
+- [ ] 长文本支持换行，使用`break-all`或`break-words`
+
+#### 性能检查
+- [ ] 图片使用响应式尺寸，避免加载过大图片
+- [ ] 移动端隐藏不必要的装饰元素
+- [ ] 使用合适的字体大小，避免用户缩放
+
+### 常用移动端适配模式
+
+#### 1. 卡片布局适配
+```tsx
+// 移动端单列，桌面端多列
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+  <div className="bg-white rounded-xl p-4 md:p-6">
+    {/* 卡片内容 */}
+  </div>
+</div>
+```
+
+#### 2. 信息展示适配
+```tsx
+// 移动端垂直堆叠，桌面端水平排列
+<div className="flex flex-col md:flex-row md:items-center space-y-2 md:space-y-0 md:space-x-4">
+  <div className="text-center md:text-left">
+    <h3 className="text-lg md:text-xl font-bold">标题</h3>
+    <p className="text-sm md:text-base text-gray-600">描述</p>
+  </div>
+</div>
+```
+
+#### 3. 操作按钮适配
+```tsx
+// 移动端图标按钮，桌面端文字按钮
+<div className="flex items-center space-x-2 md:space-x-4">
+  <button className="flex items-center px-3 md:px-4 py-2 bg-primary text-white rounded-lg">
+    <i className="fas fa-plus"></i>
+    <span className="hidden md:inline ml-2">添加</span>
+  </button>
+</div>
+```
+
+#### 4. 表格适配
+```tsx
+// 移动端卡片式，桌面端表格式
+<div className="block md:hidden">
+  {/* 移动端卡片布局 */}
+  {items.map(item => (
+    <div key={item.id} className="bg-white rounded-lg p-4 mb-4">
+      <h3 className="font-bold">{item.name}</h3>
+      <p className="text-gray-600">{item.description}</p>
+    </div>
+  ))}
+</div>
+
+<div className="hidden md:block">
+  {/* 桌面端表格布局 */}
+  <table className="w-full">
+    {/* 表格内容 */}
+  </table>
+</div>
+```
+
+### 测试建议
+
+1. **浏览器开发者工具**：使用设备模拟器测试不同屏幕尺寸
+2. **真机测试**：在实际移动设备上测试交互体验
+3. **关键断点测试**：重点测试768px和1024px断点
+4. **横竖屏测试**：确保横屏模式下布局正常
+
 ## 贡献指南
 
 1. Fork 项目
 2. 创建功能分支: `git checkout -b feature/new-feature`
-3. **遵循上述UI组件规范开发**
+3. **遵循上述UI组件规范和移动端适配规范开发**
 4. 提交更改: `git commit -am 'Add new feature'`
 5. 推送分支: `git push origin feature/new-feature`
 6. 提交 Pull Request
 
 ### Code Review检查点
 
+#### 基础规范检查
 - [ ] 是否选择了正确的布局模式（Layout组件 vs 独立布局）
-- [ ] 独立布局是否使用标准结构（`min-h-screen bg-gray-50` + `p-6`）
+- [ ] 独立布局是否使用标准结构（`min-h-screen bg-gray-50` + `p-3 md:p-4 lg:p-6`）
 - [ ] 是否正确使用Toast替代alert
 - [ ] 是否正确使用ConfirmDialog替代confirm
 - [ ] 成功提示是否包含🎉表情符号
 - [ ] 是否遵循Tailwind CSS规范
 - [ ] 页面结构是否包含：页面头部、工具栏、内容区域、分页区域
+
+#### 移动端适配检查
+- [ ] 是否使用响应式布局（`flex-col md:flex-row`）
+- [ ] 间距是否采用渐进式设计（`p-3 md:p-4 lg:p-6`）
+- [ ] 字体大小是否响应式（`text-sm md:text-base`）
+- [ ] 按钮在移动端是否易于点击（≥44px点击区域）
+- [ ] 是否在375px宽度下测试通过
+- [ ] 长文本是否正确换行（`break-all`）
+- [ ] 移动端是否隐藏非必要元素（`hidden md:block`）
 
 

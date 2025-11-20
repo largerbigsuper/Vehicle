@@ -152,48 +152,48 @@ const SecondHandPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 text-text-primary">
       {/* 主内容区 */}
-      <div className="p-6" ref={mainContentRef}>
+      <div className="p-3 md:p-4 lg:p-6" ref={mainContentRef}>
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 mb-8 text-white">
-          <div className="flex items-center justify-between">
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-3 md:space-y-0">
             <div>
-              <h1 className="text-4xl font-bold mb-3">二手车交易市场</h1>
-              <p className="text-blue-100 text-lg">发现优质二手电动车，让出行更经济实惠</p>
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-3">二手车交易市场</h1>
+              <p className="text-blue-100 text-sm md:text-base lg:text-lg">发现优质二手电动车，让出行更经济实惠</p>
             </div>
             <button 
               onClick={handlePublishSecondHandClick}
-              className="bg-white text-blue-600 px-8 py-4 rounded-xl font-semibold hover:bg-blue-50 transition-all duration-300 flex items-center space-x-3 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+              className="bg-white text-blue-600 px-4 md:px-6 lg:px-8 py-2 md:py-3 lg:py-4 rounded-xl font-semibold hover:bg-blue-50 transition-all duration-300 flex items-center justify-center space-x-2 md:space-x-3 shadow-lg hover:shadow-xl transform hover:-translate-y-1 text-sm md:text-base"
             >
-              <i className="fas fa-plus text-lg"></i>
+              <i className="fas fa-plus text-sm md:text-lg"></i>
               <span>发布二手车</span>
             </button>
           </div>
         </div>
 
         {/* 搜索和筛选工具栏 */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
+        <div className="bg-white rounded-xl shadow-lg p-3 md:p-4 mb-4 md:mb-6">
           {/* 搜索框 */}
-          <div className="mb-8">
-            <div className="relative max-w-2xl mx-auto">
+          <div className="mb-3 md:mb-4">
+            <div className="relative w-full">
               <input 
                 type="text" 
                 placeholder="搜索车型、品牌、地区..." 
                 value={localSearchValue}
                 onChange={handleLocalSearchChange}
-                className="w-full pl-14 pr-6 py-4 text-lg border-2 border-gray-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all duration-300 shadow-sm"
+                className="w-full pl-8 md:pl-10 pr-4 py-2 md:py-2.5 text-sm md:text-base border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all duration-300"
               />
-              <i className="fas fa-search absolute left-5 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg"></i>
+              <i className="fas fa-search absolute left-2.5 md:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
             </div>
           </div>
 
           {/* 筛选条件 */}
-          <div className="space-y-6">
+          <div className="space-y-3 md:space-y-4">
             {/* 品牌筛选 */}
-            <div className="bg-gray-50 rounded-xl p-6">
-              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                <i className="fas fa-tags text-blue-500 mr-2"></i>品牌筛选
+            <div className="bg-gray-50 rounded-lg p-3 md:p-4">
+              <h3 className="text-sm md:text-base font-semibold text-gray-800 mb-2 md:mb-3 flex items-center">
+                <i className="fas fa-tags text-blue-500 mr-1 md:mr-2 text-sm"></i>品牌筛选
               </h3>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-1.5 md:gap-2">
                 {['不限', '小牛', '雅迪', '九号', '爱玛', '台铃'].map((brand) => (
                   <label key={brand} className={`px-4 py-2 rounded-xl text-sm font-medium cursor-pointer transition-all duration-300 ${
                     brand === '不限' 
@@ -221,11 +221,11 @@ const SecondHandPage: React.FC = () => {
             </div>
 
             {/* 价格筛选 */}
-            <div className="bg-gray-50 rounded-xl p-6">
-              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                <i className="fas fa-dollar-sign text-green-500 mr-2"></i>价格区间
+            <div className="bg-gray-50 rounded-lg p-3 md:p-4">
+              <h3 className="text-sm md:text-base font-semibold text-gray-800 mb-2 md:mb-3 flex items-center">
+                <i className="fas fa-dollar-sign text-green-500 mr-1 md:mr-2 text-sm"></i>价格区间
               </h3>
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-1.5 md:gap-2">
                 {[
                   { value: '', label: '不限' },
                   { value: '0-2000', label: '2000元以下' },
@@ -251,10 +251,10 @@ const SecondHandPage: React.FC = () => {
             </div>
 
             {/* 车龄和里程筛选 */}
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="bg-gray-50 rounded-xl p-6">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                  <i className="fas fa-calendar-alt text-orange-500 mr-2"></i>车龄
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+              <div className="bg-gray-50 rounded-lg p-3 md:p-4">
+                <h3 className="text-sm md:text-base font-semibold text-gray-800 mb-2 md:mb-3 flex items-center">
+                  <i className="fas fa-calendar-alt text-orange-500 mr-1 md:mr-2 text-sm"></i>车龄
                 </h3>
                 <div className="space-y-2">
                   {[
@@ -281,9 +281,9 @@ const SecondHandPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-gray-50 rounded-xl p-6">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                  <i className="fas fa-tachometer-alt text-purple-500 mr-2"></i>里程
+              <div className="bg-gray-50 rounded-lg p-3 md:p-4">
+                <h3 className="text-sm md:text-base font-semibold text-gray-800 mb-2 md:mb-3 flex items-center">
+                  <i className="fas fa-tachometer-alt text-purple-500 mr-1 md:mr-2 text-sm"></i>里程
                 </h3>
                 <div className="space-y-2">
                   {[
@@ -312,11 +312,11 @@ const SecondHandPage: React.FC = () => {
             </div>
 
             {/* 地区筛选 */}
-            <div className="bg-gray-50 rounded-xl p-6">
-              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                <i className="fas fa-map-marker-alt text-red-500 mr-2"></i>地区筛选
+            <div className="bg-gray-50 rounded-lg p-3 md:p-4">
+              <h3 className="text-sm md:text-base font-semibold text-gray-800 mb-2 md:mb-3 flex items-center">
+                <i className="fas fa-map-marker-alt text-red-500 mr-1 md:mr-2 text-sm"></i>地区筛选
               </h3>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-1.5 md:gap-2">
                 {['不限', '北京', '上海', '广州', '深圳', '杭州'].map((region) => (
                   <label key={region} className={`px-4 py-2 rounded-xl text-sm font-medium cursor-pointer transition-all duration-300 ${
                     region === '不限' 
@@ -347,31 +347,33 @@ const SecondHandPage: React.FC = () => {
             <div className="flex justify-center">
               <button 
                 onClick={handleResetFilters}
-                className="px-8 py-3 bg-gray-100 text-gray-600 rounded-xl font-medium hover:bg-gray-200 transition-all duration-300 flex items-center space-x-2 shadow-sm hover:shadow-md"
+                className="px-4 md:px-6 py-2 bg-gray-100 text-gray-600 rounded-lg font-medium hover:bg-gray-200 transition-all duration-300 flex items-center space-x-1 md:space-x-2 text-sm md:text-base"
               >
-                <i className="fas fa-undo"></i>
+                <i className="fas fa-undo text-sm"></i>
                 <span>重置筛选</span>
               </button>
             </div>
           </div>
 
           {/* 排序选项 */}
-          <div className="mt-8 pt-6 border-t border-gray-200">
-            <div className="flex items-center justify-center space-x-3">
-              <span className="text-lg font-semibold text-gray-700 mr-4">排序方式：</span>
-              {sortOptions.map((option) => (
-                <button 
-                  key={option.id}
-                  onClick={() => handleSortOptionClick(option.id)}
-                  className={`px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300 ${
-                    option.active 
-                      ? 'bg-blue-500 text-white shadow-lg transform scale-105' 
-                      : 'bg-white text-gray-600 hover:bg-blue-50 hover:text-blue-600 shadow-sm'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
+          <div className="mt-4 pt-3 border-t border-gray-200">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-center space-y-2 md:space-y-0 md:space-x-3">
+              <span className="text-sm md:text-base font-semibold text-gray-700">排序方式：</span>
+              <div className="flex flex-wrap gap-1.5 md:gap-2 justify-center">
+                {sortOptions.map((option) => (
+                  <button 
+                    key={option.id}
+                    onClick={() => handleSortOptionClick(option.id)}
+                    className={`px-2 md:px-3 py-1 text-xs md:text-sm font-medium rounded-lg transition-all duration-300 ${
+                      option.active 
+                        ? 'bg-blue-500 text-white' 
+                        : 'bg-white text-gray-600 hover:bg-blue-50 hover:text-blue-600 border border-gray-200'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -408,7 +410,7 @@ const SecondHandPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {/* 二手车卡片1 */}
             <div 
               onClick={() => handleSecondHandCardClick('sh001')}
@@ -425,23 +427,23 @@ const SecondHandPage: React.FC = () => {
                   <i className="fas fa-heart mr-1"></i>收藏
                 </span>
               </div>
-              <div className="p-6">
-                <h3 className="text-lg font-semibold text-text-primary mb-2">小牛电动NQi 2023款</h3>
-                <div className="flex items-center space-x-4 mb-3 text-text-secondary text-sm">
+              <div className="p-4 md:p-6">
+                <h3 className="text-base md:text-lg font-semibold text-text-primary mb-2 line-clamp-1">小牛电动NQi 2023款</h3>
+                <div className="flex flex-col md:flex-row md:items-center md:space-x-4 space-y-1 md:space-y-0 mb-3 text-text-secondary text-xs md:text-sm">
                   <span><i className="fas fa-calendar mr-1"></i>2023年</span>
                   <span><i className="fas fa-tachometer-alt mr-1"></i>5000km</span>
                   <span><i className="fas fa-map-marker-alt mr-1"></i>北京</span>
                 </div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-primary font-bold text-xl">¥2,199</span>
-                  <span className="text-text-secondary text-sm line-through">新车¥3,299</span>
+                  <span className="text-primary font-bold text-lg md:text-xl">¥2,199</span>
+                  <span className="text-text-secondary text-xs md:text-sm line-through">新车¥3,299</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-1 text-warning text-sm">
+                  <div className="flex items-center space-x-1 text-warning text-xs md:text-sm">
                     <i className="fas fa-star"></i>
                     <span>车况良好</span>
                   </div>
-                  <span className="text-text-secondary text-sm">2天前发布</span>
+                  <span className="text-text-secondary text-xs md:text-sm">2天前发布</span>
                 </div>
               </div>
             </div>

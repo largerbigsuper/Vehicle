@@ -9,7 +9,7 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false); // 桌面端默认展开，移动端默认收起
   const [globalSearchValue, setGlobalSearchValue] = useState('');
 
   // 获取当前页面名称
@@ -20,6 +20,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   };
 
   const handleSidebarToggle = () => {
+    console.log('Sidebar toggle clicked, current state:', isSidebarCollapsed);
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
 
@@ -46,20 +47,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       
       {/* 主内容区域 */}
       <main className={`pt-16 transition-all duration-300 ${
-        isSidebarCollapsed ? 'lg:pl-14' : 'lg:pl-60'
+        isSidebarCollapsed ? 'lg:pl-16' : 'lg:pl-64'
       } pl-0`}>
         <div className="p-6">
           {children}
         </div>
       </main>
       
-      {/* 移动端遮罩 */}
-      {!isSidebarCollapsed && (
-        <div 
-          className="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden"
-          onClick={handleSidebarToggle}
-        />
-      )}
+
     </div>
   );
 };

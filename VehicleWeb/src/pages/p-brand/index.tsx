@@ -521,74 +521,70 @@ const BrandManagementPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* 主内容区 */}
-      <div className="p-6">
+      <div className="p-3 md:p-4 lg:p-6">
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl p-8 mb-8 text-white">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-4xl font-bold mb-3">品牌数据库</h1>
-              <p className="text-purple-100 text-lg">浏览电动车品牌信息，了解品牌历史与产品</p>
-            </div>
-
+        <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-4 md:p-6 mb-4 md:mb-6 text-white">
+          <div className="text-center md:text-left">
+            <h1 className="text-2xl md:text-3xl font-bold mb-2">品牌数据库</h1>
+            <p className="text-purple-100 text-sm md:text-base">浏览电动车品牌信息</p>
           </div>
         </div>
 
-        {/* 工具栏区域 */}
-        <section className="mb-6 animate-slide-up">
-          <div className="bg-white rounded-xl shadow-card p-6">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
-              {/* 搜索框 */}
-              <div className="flex-1 lg:max-w-md">
-                <div className="relative">
-                  <input 
-                    type="text" 
-                    placeholder="搜索品牌名称..." 
-                    value={brandSearchTerm}
-                    onChange={handleBrandSearchChange}
-                    className="w-full pl-10 pr-4 py-3 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
-                  <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-secondary"></i>
-                </div>
-              </div>
+        {/* 搜索框 */}
+        <section className="mb-4 animate-slide-up">
+          <div className="bg-white rounded-lg shadow-sm p-3">
+            <div className="relative">
+              <input 
+                type="text" 
+                placeholder="搜索品牌名称..." 
+                value={brandSearchTerm}
+                onChange={handleBrandSearchChange}
+                className="w-full pl-8 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-500"
+              />
+              <i className="fas fa-search absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+            </div>
+          </div>
+        </section>
+
+        {/* 筛选条件 */}
+        <section className="mb-4 animate-slide-up">
+          <div className="bg-white rounded-lg shadow-sm p-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+              <select 
+                value={regionFilterValue}
+                onChange={handleRegionFilterChange}
+                className="px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-purple-500"
+              >
+                <option value="">全部地区</option>
+                <option value="china">中国</option>
+                <option value="taiwan">台湾</option>
+                <option value="italy">意大利</option>
+                <option value="usa">美国</option>
+              </select>
               
-              {/* 筛选条件 */}
-              <div className="flex flex-wrap items-center gap-4">
-                <select 
-                  value={regionFilterValue}
-                  onChange={handleRegionFilterChange}
-                  className="px-4 py-3 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="">全部地区</option>
-                  <option value="china">中国</option>
-                  <option value="taiwan">台湾</option>
-                  <option value="italy">意大利</option>
-                  <option value="usa">美国</option>
-                </select>
-                
-                <select 
-                  value={typeFilterValue}
-                  onChange={handleTypeFilterChange}
-                  className="px-4 py-3 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="">品牌类型</option>
-                  <option value="electric-bicycle">电动自行车</option>
-                  <option value="electric-motorcycle">电动摩托车</option>
-                  <option value="both">两者皆有</option>
-                </select>
-                
-                <select 
-                  value={sortFilterValue}
-                  onChange={handleSortFilterChange}
-                  className="px-4 py-3 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="models-desc">车型数量 ↓</option>
-                  <option value="models-asc">车型数量 ↑</option>
-                  <option value="year-desc">成立时间 ↓</option>
-                  <option value="year-asc">成立时间 ↑</option>
-                  <option value="name-asc">品牌名称 A-Z</option>
-                  <option value="name-desc">品牌名称 Z-A</option>
-                </select>
-              </div>
+              <select 
+                value={typeFilterValue}
+                onChange={handleTypeFilterChange}
+                className="px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-purple-500"
+              >
+                <option value="">品牌类型</option>
+                <option value="electric-bicycle">电动自行车</option>
+                <option value="electric-motorcycle">电动摩托车</option>
+                <option value="both">两者皆有</option>
+              </select>
+              
+              <select 
+                value={sortFilterValue}
+                onChange={handleSortFilterChange}
+                className="px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-purple-500 col-span-2 md:col-span-1"
+              >
+                <option value="models-desc">车型数量 ↓</option>
+                <option value="models-asc">车型数量 ↑</option>
+                <option value="year-desc">成立时间 ↓</option>
+                <option value="year-asc">成立时间 ↑</option>
+                <option value="name-asc">品牌名称 A-Z</option>
+                <option value="name-desc">品牌名称 Z-A</option>
+              </select>
             </div>
           </div>
         </section>
@@ -601,48 +597,41 @@ const BrandManagementPage: React.FC = () => {
               <span className="ml-3 text-text-secondary">加载中...</span>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-4">
               {currentBrands.map(brand => (
               <div
                 key={brand.id}
                 className={`bg-white rounded-xl shadow-card hover:shadow-card-hover ${styles.cardHoverEffect} transition-all duration-300 ${styles.brandCard} cursor-pointer`}
                 onClick={() => handleBrandCardClick(brand.id)}
               >
-                <div className="p-6">
-                  <div className="flex items-center space-x-4 mb-4">
+                <div className="p-3 md:p-4">
+                  {/* 品牌 Logo */}
+                  <div className="flex justify-center mb-3">
                     <img 
                       src={brand.logo} 
                       alt={`${brand.name} logo`}
-                      className="w-16 h-16 rounded-lg object-cover" 
+                      className="w-12 h-12 md:w-16 md:h-16 rounded-lg object-cover" 
                       data-category={brand.category}
                     />
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-text-primary mb-1">{brand.name}</h3>
-                      <div className="flex items-center space-x-4 text-sm text-text-secondary">
-                        <span><i className="fas fa-calendar mr-1"></i>{brand.establishYear}年成立</span>
-                        <span><i className="fas fa-map-marker-alt mr-1"></i>{getRegionName(brand.region)}</span>
-                      </div>
-                    </div>
                   </div>
                   
-                  <div 
-                    className="text-text-secondary text-sm mb-4 line-clamp-2 prose prose-sm max-w-none"
-                    dangerouslySetInnerHTML={{ __html: brand.description }}
-                  />
+                  {/* 品牌名称 */}
+                  <h3 className="text-sm md:text-base font-semibold text-center text-gray-900 mb-2 truncate">{brand.name}</h3>
                   
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4 text-sm">
-                      <span className="text-text-secondary">旗下车型：</span>
-                      <span className="text-primary font-semibold">{brand.modelsCount}款</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <button 
-                        className="px-3 py-1 text-xs bg-primary text-white rounded-lg hover:bg-secondary transition-colors"
-                        onClick={(e) => handleViewBrand(e, brand.id)}
-                      >
-                        <i className="fas fa-eye mr-1"></i>查看详情
-                      </button>
-                    </div>
+                  {/* 基本信息 */}
+                  <div className="text-xs text-gray-600 text-center space-y-1">
+                    <div className="truncate">{brand.establishYear}年 · {getRegionName(brand.region)}</div>
+                    <div className="text-purple-600 font-medium">{brand.modelsCount}款车型</div>
+                  </div>
+                  
+                  {/* 查看按钮 */}
+                  <div className="mt-3 text-center">
+                    <button 
+                      className="w-full px-2 py-1.5 text-xs bg-purple-600 text-white rounded hover:bg-purple-700 transition-colors"
+                      onClick={(e) => handleViewBrand(e, brand.id)}
+                    >
+                      查看详情
+                    </button>
                   </div>
                 </div>
                 </div>
@@ -653,45 +642,71 @@ const BrandManagementPage: React.FC = () => {
 
         {/* 分页区域 */}
         <section className="animate-slide-up">
-          <div className="flex items-center justify-between bg-white rounded-xl shadow-card p-6">
-            <div className="text-sm text-text-secondary">
-              显示第 <span>{filteredBrands.length > 0 ? startIndex : 0}</span> - <span>{endIndex}</span> 条，共 <span>{filteredBrands.length}</span> 条记录
+          <div className="bg-white rounded-lg shadow-sm p-3">
+            {/* 移动端显示 */}
+            <div className="md:hidden">
+              <div className="text-xs text-gray-600 text-center mb-2">
+                第 {currentPage} 页 · 共 {filteredBrands.length} 个品牌
+              </div>
+              <div className="flex justify-center space-x-2">
+                <button 
+                  className="px-3 py-1.5 text-sm border border-gray-300 rounded disabled:opacity-50"
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage <= 1}
+                >
+                  上一页
+                </button>
+                <button 
+                  className="px-3 py-1.5 text-sm border border-gray-300 rounded disabled:opacity-50"
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage >= totalPages}
+                >
+                  下一页
+                </button>
+              </div>
             </div>
             
-            <div className="flex items-center space-x-2">
-              <button 
-                className="px-4 py-2 border border-border-light rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage <= 1}
-              >
-                <i className="fas fa-chevron-left"></i>
-              </button>
-              
-              <div className="flex items-center space-x-1">
-                {generatePageNumbers()}
+            {/* 桌面端显示 */}
+            <div className="hidden md:flex items-center justify-between">
+              <div className="text-sm text-gray-600">
+                显示第 {filteredBrands.length > 0 ? startIndex : 0}-{endIndex} 条，共 {filteredBrands.length} 条
               </div>
               
-              <button 
-                className="px-4 py-2 border border-border-light rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage >= totalPages}
-              >
-                <i className="fas fa-chevron-right"></i>
-              </button>
-            </div>
-            
-            <div className="flex items-center space-x-2 text-sm">
-              <span className="text-text-secondary">每页显示</span>
-              <select 
-                value={pageSize}
-                onChange={handlePageSizeChange}
-                className="px-3 py-1 border border-border-light rounded focus:outline-none focus:ring-2 focus:ring-primary"
-              >
-                <option value="12">12</option>
-                <option value="24">24</option>
-                <option value="48">48</option>
-              </select>
-              <span className="text-text-secondary">条</span>
+              <div className="flex items-center space-x-2">
+                <button 
+                  className="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50"
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage <= 1}
+                >
+                  <i className="fas fa-chevron-left"></i>
+                </button>
+                
+                <div className="flex items-center space-x-1">
+                  {generatePageNumbers()}
+                </div>
+                
+                <button 
+                  className="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50"
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage >= totalPages}
+                >
+                  <i className="fas fa-chevron-right"></i>
+                </button>
+              </div>
+              
+              <div className="flex items-center space-x-2 text-sm">
+                <span className="text-gray-600">每页</span>
+                <select 
+                  value={pageSize}
+                  onChange={handlePageSizeChange}
+                  className="px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-purple-500"
+                >
+                  <option value="20">20</option>
+                  <option value="40">40</option>
+                  <option value="60">60</option>
+                </select>
+                <span className="text-gray-600">条</span>
+              </div>
             </div>
           </div>
         </section>
