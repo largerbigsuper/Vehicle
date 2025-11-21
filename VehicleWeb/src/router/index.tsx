@@ -17,25 +17,26 @@ import P_search_result from '../pages/p-search_result';
 import P_user_center from '../pages/p-user_center';
 import P_brand from '../pages/p-brand';
 import P_brand_detail from '../pages/p-brand_detail';
-import P_brand_edit from '../pages/p-brand-edit';
-import P_brand_manage from '../pages/p-brand-manage';
-import P_article_manage from '../pages/p-article-manage';
-import P_article_edit from '../pages/p-article-edit';
 import P_vehicle_detail from '../pages/p-vehicle-detail';
-import P_vehicle_manage from '../pages/p-vehicle-manage';
-import P_vehicle_edit from '../pages/p-vehicle-edit';
 import P_vehicle from '../pages/p-vehicle';
-import P_user_manage from '../pages/p-user-manage';
-import P_user_create from '../pages/p-user-create';
-import P_user_edit from '../pages/p-user-edit';
-import P_role_manage from '../pages/p-role-manage';
-import P_role_edit from '../pages/p-role-edit';
-import P_role_detail from '../pages/p-role-detail';
-import P_permission_manage from '../pages/p-permission-manage';
-import P_permission_edit from '../pages/p-permission-edit';
-import P_permission_detail from '../pages/p-permission-detail';
-import P_user_detail from '../pages/p-user-detail';
-import P_admin from '../pages/p-admin';
+// 管理后台页面
+import AdminDashboard from '../pages/admin/dashboard';
+import AdminUserManage from '../pages/admin/user-manage';
+import AdminUserCreate from '../pages/admin/user-create';
+import AdminUserEdit from '../pages/admin/user-edit';
+import AdminUserDetail from '../pages/admin/user-detail';
+import AdminRoleManage from '../pages/admin/role-manage';
+import AdminRoleEdit from '../pages/admin/role-edit';
+import AdminRoleDetail from '../pages/admin/role-detail';
+import AdminPermissionManage from '../pages/admin/permission-manage';
+import AdminPermissionEdit from '../pages/admin/permission-edit';
+import AdminPermissionDetail from '../pages/admin/permission-detail';
+import AdminVehicleManage from '../pages/admin/vehicle-manage';
+import AdminVehicleEdit from '../pages/admin/vehicle-edit';
+import AdminBrandManage from '../pages/admin/brand-manage';
+import AdminBrandEdit from '../pages/admin/brand-edit';
+import AdminArticleManage from '../pages/admin/article-manage';
+import AdminArticleEdit from '../pages/admin/article-edit';
 import P_login from '../pages/p-login';
 import NotFoundPage from './NotFoundPage';
 import ErrorPage from './ErrorPage';
@@ -217,7 +218,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_brand_edit />
+          <AdminBrandEdit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -228,7 +229,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_brand_manage />
+          <AdminBrandManage />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -239,7 +240,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_article_manage />
+          <AdminArticleManage />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -250,7 +251,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_article_edit />
+          <AdminArticleEdit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -261,7 +262,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_article_edit />
+          <AdminArticleEdit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -272,7 +273,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_vehicle_manage />
+          <AdminVehicleManage />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -283,7 +284,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_vehicle_edit />
+          <AdminVehicleEdit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -294,7 +295,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_vehicle_edit />
+          <AdminVehicleEdit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -305,7 +306,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_user_manage />
+          <AdminUserManage />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -316,7 +317,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_user_create />
+          <AdminUserCreate />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -327,7 +328,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_user_edit />
+          <AdminUserEdit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -338,7 +339,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_role_manage />
+          <AdminRoleManage />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -349,7 +350,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_role_edit />
+          <AdminRoleEdit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -360,7 +361,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_role_edit />
+          <AdminRoleEdit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -372,7 +373,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_permission_manage />
+          <AdminPermissionManage />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -383,7 +384,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_permission_edit />
+          <AdminPermissionEdit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -394,7 +395,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_permission_edit />
+          <AdminPermissionEdit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -407,7 +408,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_admin />
+          <AdminDashboard />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -425,7 +426,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_user_detail />
+          <AdminUserDetail />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -436,7 +437,7 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_role_detail />
+          <AdminRoleDetail />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
@@ -447,12 +448,11 @@ const router = createBrowserRouter([
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
-          <P_permission_detail />
+          <AdminPermissionDetail />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
     errorElement: <ErrorPage />,
-  }
   }
 ]);
 
