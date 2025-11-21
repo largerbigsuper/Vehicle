@@ -17,6 +17,7 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     password: str
     is_active: Optional[bool] = True
+    roles: Optional[List[str]] = []
 
 class UserUpdate(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
@@ -57,3 +58,6 @@ class UserProfileUpdate(BaseModel):
     avatar: Optional[str] = None
     email: Optional[EmailStr] = None
     phone: Optional[str] = None
+
+class UserStatusUpdate(BaseModel):
+    status: str  # 'active' or 'inactive'

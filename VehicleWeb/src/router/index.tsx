@@ -27,6 +27,7 @@ import P_vehicle_manage from '../pages/p-vehicle-manage';
 import P_vehicle_edit from '../pages/p-vehicle-edit';
 import P_vehicle from '../pages/p-vehicle';
 import P_user_manage from '../pages/p-user-manage';
+import P_user_create from '../pages/p-user-create';
 import P_role_manage from '../pages/p-role-manage';
 import P_role_edit from '../pages/p-role-edit';
 import P_permission_manage from '../pages/p-permission-manage';
@@ -303,6 +304,17 @@ const router = createBrowserRouter([
       <ErrorBoundary>
         <ProtectedRoute>
           <P_user_manage />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/user-create',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_user_create />
         </ProtectedRoute>
       </ErrorBoundary>
     ),

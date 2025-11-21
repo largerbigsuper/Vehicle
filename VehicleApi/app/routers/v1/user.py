@@ -9,7 +9,7 @@ from ...models.user import User
 from ...core.auth.decorators import get_current_active_user, require_permission
 from ...core.response_wrapper import api_response, paginated_api_response
 from ...dependencies import get_user_service
-from ...schemas.user import UserCreate, UserUpdate, UserResponse, UserProfileUpdate
+from ...schemas.user import UserCreate, UserUpdate, UserResponse, UserProfileUpdate, UserStatusUpdate
 from ...schemas.role import RolesResponse
 from ...schemas.responses import SuccessResponse, PaginatedResponse
 from ...services.user import UserService
@@ -41,12 +41,17 @@ async def get_users(
         user_data = {
             "id": user.id,
             "username": user.username,
+            "nickname": user.nickname,
             "email": user.email,
+            "phone": user.phone,
+            "avatar": user.avatar,
             "is_active": user.is_active,
             "is_verified": user.is_verified,
             "created_at": user.created_at,
             "updated_at": user.updated_at,
-            "roles": [role.name for role in user.roles] if user.roles else []
+            "last_login_date": user.last_login_date,
+            "roles": [role.name for role in user.roles] if user.roles else [],
+            "role_names": [role.display_name for role in user.roles] if user.roles else []
         }
         user_items.append(user_data)
     
@@ -127,12 +132,17 @@ async def get_user(
     user_data = {
         "id": user.id,
         "username": user.username,
+        "nickname": user.nickname,
         "email": user.email,
+        "phone": user.phone,
+        "avatar": user.avatar,
         "is_active": user.is_active,
         "is_verified": user.is_verified,
         "created_at": user.created_at,
         "updated_at": user.updated_at,
-        "roles": [role.name for role in user.roles] if user.roles else []
+        "last_login_date": user.last_login_date,
+        "roles": [role.name for role in user.roles] if user.roles else [],
+        "role_names": [role.display_name for role in user.roles] if user.roles else []
     }
     return user_data
 
@@ -146,17 +156,22 @@ async def create_user(
 ):
     """创建用户（需要权限）"""
     user = await service.create_user(user_data)
-    user_data = {
+    user_response = {
         "id": user.id,
         "username": user.username,
+        "nickname": user.nickname,
         "email": user.email,
+        "phone": user.phone,
+        "avatar": user.avatar,
         "is_active": user.is_active,
         "is_verified": user.is_verified,
         "created_at": user.created_at,
         "updated_at": user.updated_at,
-        "roles": [role.name for role in user.roles] if user.roles else []
+        "last_login_date": user.last_login_date,
+        "roles": [role.name for role in user.roles] if user.roles else [],
+        "role_names": [role.display_name for role in user.roles] if user.roles else []
     }
-    return user_data
+    return user_response
 
 @router.put("/{user_id}", response_model=SuccessResponse[UserResponse])
 @api_response("更新用户成功")
@@ -175,12 +190,17 @@ async def update_user(
     user_response = {
         "id": user.id,
         "username": user.username,
+        "nickname": user.nickname,
         "email": user.email,
+        "phone": user.phone,
+        "avatar": user.avatar,
         "is_active": user.is_active,
         "is_verified": user.is_verified,
         "created_at": user.created_at,
         "updated_at": user.updated_at,
-        "roles": [role.name for role in user.roles] if user.roles else []
+        "last_login_date": user.last_login_date,
+        "roles": [role.name for role in user.roles] if user.roles else [],
+        "role_names": [role.display_name for role in user.roles] if user.roles else []
     }
     return user_response
 
@@ -274,5 +294,30 @@ async def remove_role(
     success = await service.remove_role(user_id, role_name)
     if not success:
         raise ResourceNotFoundException("用户或角色")
+    
+    return None
+
+@router.put("/{user_id}/status", response_model=SuccessResponse[None])
+@api_response("更新用户状态成功")
+async def update_user_status(
+    user_id: int,
+    status_data: UserStatusUpdate,
+    request: Request,
+    current_user: User = Depends(require_permission(["user:update"])),
+    service: UserService = Depends(get_user_service)
+):
+    """更新用户状态（需要权限）"""
+    if user_id == current_user.id and status_data.status == 'inactive':
+        raise ValidationException("不能禁用自己")
+    
+    if status_data.status == 'active':
+        success = await service.activate_user(user_id)
+    elif status_data.status == 'inactive':
+        success = await service.deactivate_user(user_id)
+    else:
+        raise ValidationException("无效的状态值")
+    
+    if not success:
+        raise ResourceNotFoundException("用户", user_id)
     
     return None

@@ -85,27 +85,31 @@ class UserRepository(BaseRepository[User]):
     
     async def assign_role(self, user_id: int, role_name: str) -> bool:
         """分配角色给用户"""
-        # 获取用户和角色
-        user_result = await self.db.execute(
-            select(User).where(User.id == user_id)
-            .options(selectinload(User.roles))
-        )
-        user = user_result.scalar_one_or_none()
-        if not user:
-            return False
+        from ..models.role import user_roles
         
+        # 获取角色ID
         role_result = await self.db.execute(
-            select(Role).where(Role.name == role_name)
+            select(Role.id).where(Role.name == role_name)
         )
-        role = role_result.scalar_one_or_none()
-        if not role:
+        role_id = role_result.scalar_one_or_none()
+        if not role_id:
             return False
         
         # 检查是否已有该角色
-        if role not in user.roles:
-            user.roles.append(role)
-            await self.db.commit()
+        existing = await self.db.execute(
+            select(user_roles).where(
+                (user_roles.c.user_id == user_id) & 
+                (user_roles.c.role_id == role_id)
+            )
+        )
+        if existing.first():
+            return True
         
+        # 添加角色关联
+        await self.db.execute(
+            user_roles.insert().values(user_id=user_id, role_id=role_id)
+        )
+        await self.db.commit()
         return True
     
     async def remove_role(self, user_id: int, role_name: str) -> bool:
@@ -154,6 +158,8 @@ class UserRepository(BaseRepository[User]):
             await self.db.execute(
                 user_roles.insert().values(user_id=user.id, role_id=default_role.id)
             )
+        
+        await self.db.commit()
         
         # 重新查询用户以获取完整的关系数据
         result = await self.db.execute(

@@ -67,11 +67,15 @@ class BaseRepository(Generic[T], QueryMonitorMixin, ABC):
         if hasattr(self.model, 'updated_at') and 'updated_at' not in filtered_data:
             filtered_data['updated_at'] = datetime.utcnow()
         
-        db_obj = self.model(**filtered_data)
-        self.db.add(db_obj)
-        await self.db.commit()
-        await self.db.refresh(db_obj)
-        return db_obj
+        try:
+            db_obj = self.model(**filtered_data)
+            self.db.add(db_obj)
+            await self.db.commit()
+            await self.db.refresh(db_obj)
+            return db_obj
+        except Exception as e:
+            await self.db.rollback()
+            raise e
     
     async def update(self, id, obj_in: UpdateSchemaType) -> Optional[T]:
         """更新实体"""

@@ -2,6 +2,7 @@ from typing import List, Optional, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException
 from .base import BusinessService
+from ..core.exceptions import ValidationError
 from ..repositories.user import UserRepository
 from ..schemas.user import UserCreate, UserUpdate, UserProfileUpdate
 from ..models import User
@@ -38,22 +39,32 @@ class UserService(BusinessService[User]):
         # 检查用户名是否已存在
         existing_user = await self._repository.get_by_username(user_data.username)
         if existing_user:
-            raise HTTPException(status_code=400, detail="用户名已存在")
+            raise ValidationError(f"用户名 {user_data.username} 已存在")
         
         # 检查邮箱是否已存在
         if user_data.email:
             existing_email = await self._repository.get_by_email(user_data.email)
             if existing_email:
-                raise HTTPException(status_code=400, detail="邮箱已存在")
+                raise ValidationError(f"邮箱 {user_data.email} 已存在")
         
         # 创建用户对象
-        user_dict = user_data.model_dump()
+        user_dict = user_data.model_dump(exclude={'roles'})
         if 'password' in user_dict:
             # 加密密码
-            user_dict['password_hash'] = jwt_handler.hash_password(user_dict.pop('password'))
+            user_dict['password_hash'] = jwt_handler.get_password_hash(user_dict.pop('password'))
         
-        user = User(**user_dict)
-        return await self._repository.create(user)
+        # 获取默认角色
+        default_role = user_data.roles[0] if user_data.roles else 'user'
+        
+        # 使用专门的方法创建用户并分配角色
+        created_user = await self._repository.create_user_with_role(user_dict, default_role)
+        
+        # 分配其他角色
+        if user_data.roles and len(user_data.roles) > 1:
+            for role_name in user_data.roles[1:]:
+                await self._repository.assign_role(created_user.id, role_name)
+        
+        return created_user
     
     async def update_user(self, user_id: int, user_data: UserUpdate) -> Optional[User]:
         """更新用户"""
@@ -77,7 +88,7 @@ class UserService(BusinessService[User]):
         update_dict = user_data.model_dump(exclude_unset=True)
         if 'password' in update_dict:
             # 加密新密码
-            update_dict['password_hash'] = jwt_handler.hash_password(update_dict.pop('password'))
+            update_dict['password_hash'] = jwt_handler.get_password_hash(update_dict.pop('password'))
         
         return await self._repository.update(user_id, update_dict)
     
