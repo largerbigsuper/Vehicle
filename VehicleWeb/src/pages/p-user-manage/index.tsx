@@ -175,7 +175,7 @@ const UserManagePage: React.FC = () => {
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
           <nav className="text-sm text-blue-100 mb-4">
-            <Link to="/user-center" className="hover:text-white transition-colors">个人中心</Link>
+            <Link to="/admin" className="hover:text-white transition-colors">管理后台</Link>
             <span className="mx-2">/</span>
             <span className="text-white">用户管理</span>
           </nav>

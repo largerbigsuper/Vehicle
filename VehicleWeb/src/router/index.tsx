@@ -33,6 +33,7 @@ import P_role_manage from '../pages/p-role-manage';
 import P_role_edit from '../pages/p-role-edit';
 import P_permission_manage from '../pages/p-permission-manage';
 import P_permission_edit from '../pages/p-permission-edit';
+import P_admin from '../pages/p-admin';
 import P_login from '../pages/p-login';
 import NotFoundPage from './NotFoundPage';
 import ErrorPage from './ErrorPage';
@@ -393,6 +394,17 @@ const router = createBrowserRouter([
       <ErrorBoundary>
         <ProtectedRoute>
           <P_permission_edit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+      {
+    path: '/admin',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_admin />
         </ProtectedRoute>
       </ErrorBoundary>
     ),
