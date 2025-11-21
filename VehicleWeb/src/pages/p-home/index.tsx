@@ -3,16 +3,46 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../../contexts/UserContext';
+import { apiClient } from '../../utils/api';
+
+interface Vehicle {
+  id: string;
+  name: string;
+  brand: string;
+  price_range: string;
+  motor_power: number;
+  range: number;
+  main_image: string | null;
+  subtitle: string;
+}
 
 const HomePage: React.FC = () => {
   const { user } = useUser();
   const navigate = useNavigate();
+  const [hotVehicles, setHotVehicles] = useState<Vehicle[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const originalTitle = document.title;
     document.title = '电动车之家 - 两轮电动车专业平台';
     return () => { document.title = originalTitle; };
   }, []);
+
+  useEffect(() => {
+    loadHotVehicles();
+  }, []);
+
+  const loadHotVehicles = async () => {
+    try {
+      setLoading(true);
+      const response = await apiClient.get('/vehicles/popular?limit=4');
+      setHotVehicles(response.data || []);
+    } catch (error) {
+      console.error('加载热门车型失败:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
 
 
@@ -179,109 +209,45 @@ const HomePage: React.FC = () => {
             </Link>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 lg:gap-6">
-            <div 
-              onClick={() => handleModelCardClick('model1')}
-              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
-            >
-              <img 
-                src="https://s.coze.cn/image/RCieaQ-Un3c/" 
-                alt="小牛电动NQi" 
-                className="w-full h-40 object-cover rounded-t-xl"
-              />
-              <div className="p-3 md:p-4">
-                <h3 className="font-semibold text-text-primary mb-1 text-sm md:text-base truncate">小牛电动NQi</h3>
-                <p className="text-text-secondary text-xs md:text-sm mb-2 truncate">都市通勤首选</p>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-primary font-bold text-sm md:text-base">¥3,299</span>
-                  <div className="flex items-center space-x-1 text-warning text-xs md:text-sm">
-                    <i className="fas fa-star"></i>
-                    <span>4.8</span>
+            {loading ? (
+              Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="bg-white rounded-xl shadow-card p-4 animate-pulse">
+                  <div className="w-full h-40 bg-gray-200 rounded-t-xl mb-4"></div>
+                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                  <div className="h-3 bg-gray-200 rounded mb-2"></div>
+                  <div className="h-4 bg-gray-200 rounded"></div>
+                </div>
+              ))
+            ) : (
+              hotVehicles.map((vehicle) => (
+                <div 
+                  key={vehicle.id}
+                  onClick={() => handleModelCardClick(vehicle.id)}
+                  className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
+                >
+                  <img 
+                    src={vehicle.main_image || 'https://s.coze.cn/image/RCieaQ-Un3c/'} 
+                    alt={vehicle.name} 
+                    className="w-full h-40 object-cover rounded-t-xl"
+                  />
+                  <div className="p-3 md:p-4">
+                    <h3 className="font-semibold text-text-primary mb-1 text-sm md:text-base truncate">{vehicle.brand} {vehicle.name}</h3>
+                    <p className="text-text-secondary text-xs md:text-sm mb-2 truncate">{vehicle.subtitle}</p>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-primary font-bold text-sm md:text-base">¥{vehicle.price_range}</span>
+                      <div className="flex items-center space-x-1 text-warning text-xs md:text-sm">
+                        <i className="fas fa-star"></i>
+                        <span>4.8</span>
+                      </div>
+                    </div>
+                    <div className="flex flex-col md:flex-row md:items-center md:space-x-4 space-y-1 md:space-y-0 text-text-secondary text-xs">
+                      <span><i className="fas fa-battery-three-quarters mr-1"></i>续航{vehicle.range}km</span>
+                      <span><i className="fas fa-motorcycle mr-1"></i>{vehicle.motor_power}W电机</span>
+                    </div>
                   </div>
                 </div>
-                <div className="flex flex-col md:flex-row md:items-center md:space-x-4 space-y-1 md:space-y-0 text-text-secondary text-xs">
-                  <span><i className="fas fa-battery-three-quarters mr-1"></i>续航80km</span>
-                  <span><i className="fas fa-motorcycle mr-1"></i>750W电机</span>
-                </div>
-              </div>
-            </div>
-
-            <div 
-              onClick={() => handleModelCardClick('model2')}
-              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
-            >
-              <img 
-                src="https://s.coze.cn/image/J_5FPVHOFk0/" 
-                alt="雅迪冠能3 S9" 
-                className="w-full h-40 object-cover rounded-t-xl"
-              />
-              <div className="p-4">
-                <h3 className="font-semibold text-text-primary mb-1">雅迪冠能3 S9</h3>
-                <p className="text-text-secondary text-sm mb-2">长续航旗舰</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-primary font-bold">¥4,599</span>
-                  <div className="flex items-center space-x-1 text-warning text-sm">
-                    <i className="fas fa-star"></i>
-                    <span>4.9</span>
-                  </div>
-                </div>
-                <div className="flex items-center space-x-4 mt-3 text-text-secondary text-sm">
-                  <span><i className="fas fa-battery-three-quarters mr-1"></i>续航150km</span>
-                  <span><i className="fas fa-motorcycle mr-1"></i>1200W电机</span>
-                </div>
-              </div>
-            </div>
-
-            <div 
-              onClick={() => handleModelCardClick('model3')}
-              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
-            >
-              <img 
-                src="https://s.coze.cn/image/L2-PsyegaBQ/" 
-                alt="九号E系列" 
-                className="w-full h-40 object-cover rounded-t-xl"
-              />
-              <div className="p-4">
-                <h3 className="font-semibold text-text-primary mb-1">九号E系列</h3>
-                <p className="text-text-secondary text-sm mb-2">智能科技先锋</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-primary font-bold">¥5,199</span>
-                  <div className="flex items-center space-x-1 text-warning text-sm">
-                    <i className="fas fa-star"></i>
-                    <span>4.7</span>
-                  </div>
-                </div>
-                <div className="flex items-center space-x-4 mt-3 text-text-secondary text-sm">
-                  <span><i className="fas fa-battery-three-quarters mr-1"></i>续航120km</span>
-                  <span><i className="fas fa-motorcycle mr-1"></i>1500W电机</span>
-                </div>
-              </div>
-            </div>
-
-            <div 
-              onClick={() => handleModelCardClick('model4')}
-              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
-            >
-              <img 
-                src="https://s.coze.cn/image/Ec0tZK0ByuY/" 
-                alt="爱玛指挥官2024" 
-                className="w-full h-40 object-cover rounded-t-xl"
-              />
-              <div className="p-4">
-                <h3 className="font-semibold text-text-primary mb-1">爱玛指挥官2024</h3>
-                <p className="text-text-secondary text-sm mb-2">豪华舒适体验</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-primary font-bold">¥3,899</span>
-                  <div className="flex items-center space-x-1 text-warning text-sm">
-                    <i className="fas fa-star"></i>
-                    <span>4.6</span>
-                  </div>
-                </div>
-                <div className="flex items-center space-x-4 mt-3 text-text-secondary text-sm">
-                  <span><i className="fas fa-battery-three-quarters mr-1"></i>续航100km</span>
-                  <span><i className="fas fa-motorcycle mr-1"></i>1000W电机</span>
-                </div>
-              </div>
-            </div>
+              ))
+            )}
           </div>
         </section>
 
