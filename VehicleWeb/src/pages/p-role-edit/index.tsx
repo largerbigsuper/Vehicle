@@ -8,6 +8,7 @@ import { roleApi } from '../../utils/api';
 
 interface Permission {
   id: string;
+  code: string;
   name: string;
   description: string;
   resource: string;
@@ -35,6 +36,7 @@ const RoleEditPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [role, setRole] = useState<Role | null>(null);
   const [permissions, setPermissions] = useState<Permission[]>([]);
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -55,7 +57,8 @@ const RoleEditPage: React.FC = () => {
         isEdit ? roleApi.getRoleById(id!) : Promise.resolve(null)
       ]);
       
-      setPermissions(permissionsRes.data.items || permissionsRes.data || []);
+      const allPermissions = permissionsRes.data.items || permissionsRes.data || [];
+      setPermissions(allPermissions);
       
       if (roleRes) {
         const roleData = roleRes.data;
@@ -65,6 +68,13 @@ const RoleEditPage: React.FC = () => {
           description: roleData.description,
           permissions: roleData.permissions || []
         });
+        // 展开有权限的分组
+        const hasPermissionGroups = new Set<string>();
+        (roleData.permissions || []).forEach(permCode => {
+          const perm = allPermissions.find((p: Permission) => p.code === permCode);
+          if (perm) hasPermissionGroups.add(perm.resource);
+        });
+        setExpandedGroups(hasPermissionGroups);
       }
     } catch (error: any) {
       showToast(error.message || '加载数据失败', 'error');
@@ -126,6 +136,18 @@ const RoleEditPage: React.FC = () => {
     return acc;
   }, {} as Record<string, Permission[]>);
 
+  const toggleGroup = (resource: string) => {
+    setExpandedGroups(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(resource)) {
+        newSet.delete(resource);
+      } else {
+        newSet.add(resource);
+      }
+      return newSet;
+    });
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -159,7 +181,7 @@ const RoleEditPage: React.FC = () => {
 
         {/* 表单区域 */}
         <div className="bg-white rounded-xl shadow-card p-6 mb-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 relative">
             {/* 基本信息 */}
             <div className="lg:col-span-1">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">基本信息</h3>
@@ -206,52 +228,75 @@ const RoleEditPage: React.FC = () => {
             <div className="lg:col-span-2">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">权限配置</h3>
               <div className="max-h-96 overflow-y-auto border rounded-lg">
+                <div className="p-3 bg-blue-50 border-b">
+                  <button
+                    onClick={() => {
+                      const allGroups = new Set(Object.keys(groupedPermissions));
+                      setExpandedGroups(expandedGroups.size === allGroups.size ? new Set() : allGroups);
+                    }}
+                    className="text-sm text-blue-600 hover:text-blue-800"
+                  >
+                    {expandedGroups.size === Object.keys(groupedPermissions).length ? '全部折叠' : '全部展开'}
+                  </button>
+                </div>
                 {Object.entries(groupedPermissions).map(([resource, resourcePermissions]) => {
-                  const resourcePermissionIds = resourcePermissions.map(p => p.id);
-                  const allChecked = resourcePermissionIds.every(id => formData.permissions.includes(id));
-                  const someChecked = resourcePermissionIds.some(id => formData.permissions.includes(id));
+                  const resourcePermissionCodes = resourcePermissions.map(p => p.code);
+                  const allChecked = resourcePermissionCodes.every(code => formData.permissions.includes(code));
+                  const someChecked = resourcePermissionCodes.some(code => formData.permissions.includes(code));
+                  const isExpanded = expandedGroups.has(resource);
+                  const checkedCount = resourcePermissionCodes.filter(code => formData.permissions.includes(code)).length;
                   
                   return (
                     <div key={resource} className="border-b last:border-b-0">
                       <div className="p-3 bg-gray-50">
-                        <label className="flex items-center space-x-3 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={allChecked}
-                            ref={el => {
-                              if (el) el.indeterminate = someChecked && !allChecked;
-                            }}
-                            onChange={(e) => {
-                              const checked = e.target.checked;
-                              resourcePermissionIds.forEach(permissionId => {
-                                handlePermissionChange(permissionId, checked);
-                              });
-                            }}
-                            className="text-purple-600 focus:ring-purple-500"
-                          />
-                          <span className="font-medium text-gray-900 capitalize">{resource}</span>
-                          <span className="text-xs text-gray-500">({resourcePermissions.length})</span>
-                        </label>
-                      </div>
-                      <div className="p-3 pl-6 space-y-2">
-                        {resourcePermissions.map(permission => (
-                          <label key={permission.id} className="flex items-center space-x-3 cursor-pointer">
+                        <div className="flex items-center justify-between">
+                          <label className="flex items-center space-x-3 cursor-pointer flex-1">
                             <input
                               type="checkbox"
-                              checked={formData.permissions.includes(permission.id)}
-                              onChange={(e) => handlePermissionChange(permission.id, e.target.checked)}
+                              checked={allChecked}
+                              ref={el => {
+                                if (el) el.indeterminate = someChecked && !allChecked;
+                              }}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                resourcePermissionCodes.forEach(permissionCode => {
+                                  handlePermissionChange(permissionCode, checked);
+                                });
+                              }}
                               className="text-purple-600 focus:ring-purple-500"
                             />
-                            <div className="flex-1">
-                              <div className="text-sm text-gray-900">{permission.name}</div>
-                              <div className="text-xs text-gray-500">{permission.description}</div>
-                            </div>
-                            <span className="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded">
-                              {permission.action}
-                            </span>
+                            <span className="font-medium text-gray-900 capitalize">{resource}</span>
+                            <span className="text-xs text-gray-500">({checkedCount}/{resourcePermissions.length})</span>
                           </label>
-                        ))}
+                          <button
+                            onClick={() => toggleGroup(resource)}
+                            className="p-1 hover:bg-gray-200 rounded transition-colors"
+                          >
+                            <i className={`fas fa-chevron-${isExpanded ? 'up' : 'down'} text-gray-500`}></i>
+                          </button>
+                        </div>
                       </div>
+                      {isExpanded && (
+                        <div className="p-3 pl-6 space-y-2">
+                          {resourcePermissions.map(permission => (
+                            <label key={permission.id} className="flex items-center space-x-3 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={formData.permissions.includes(permission.code)}
+                                onChange={(e) => handlePermissionChange(permission.code, e.target.checked)}
+                                className="text-purple-600 focus:ring-purple-500"
+                              />
+                              <div className="flex-1">
+                                <div className="text-sm text-gray-900">{permission.name}</div>
+                                <div className="text-xs text-gray-500">{permission.description}</div>
+                              </div>
+                              <span className="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded">
+                                {permission.action}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 })}

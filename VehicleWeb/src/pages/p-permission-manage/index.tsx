@@ -8,6 +8,7 @@ import { roleApi } from '../../utils/api';
 
 interface Permission {
   id: string;
+  code: string;
   name: string;
   description: string;
   category: string;
@@ -25,6 +26,8 @@ const PermissionManagePage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+  const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
 
   const categories = ['用户管理', '角色管理', '内容管理', '系统管理'];
 
@@ -79,6 +82,73 @@ const PermissionManagePage: React.FC = () => {
     }
   };
 
+  const handleBatchDelete = async () => {
+    const systemPermissions = Array.from(selectedPermissions).filter(id => 
+      permissions.find(p => p.id === id)?.is_system
+    );
+    
+    if (systemPermissions.length > 0) {
+      showToast('选中的权限包含系统权限，无法删除', 'error');
+      return;
+    }
+
+    const confirmed = await confirm({
+      title: '批量删除确认',
+      message: `确定要删除选中的 ${selectedPermissions.size} 个权限吗？此操作不可恢复。`,
+      confirmText: '删除',
+      type: 'danger'
+    });
+
+    if (!confirmed) return;
+
+    try {
+      await Promise.all(Array.from(selectedPermissions).map(id => roleApi.deletePermission(id)));
+      setPermissions(prev => prev.filter(p => !selectedPermissions.has(p.id)));
+      setSelectedPermissions(new Set());
+      showToast('🎉 批量删除成功', 'success');
+    } catch (error: any) {
+      showToast(error.message || '批量删除失败', 'error');
+    }
+  };
+
+  const toggleGroup = (resource: string) => {
+    setExpandedGroups(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(resource)) {
+        newSet.delete(resource);
+      } else {
+        newSet.add(resource);
+      }
+      return newSet;
+    });
+  };
+
+  const handleSelectPermission = (permissionId: string, checked: boolean) => {
+    setSelectedPermissions(prev => {
+      const newSet = new Set(prev);
+      if (checked) {
+        newSet.add(permissionId);
+      } else {
+        newSet.delete(permissionId);
+      }
+      return newSet;
+    });
+  };
+
+  const handleSelectGroup = (groupPermissions: Permission[], checked: boolean) => {
+    setSelectedPermissions(prev => {
+      const newSet = new Set(prev);
+      groupPermissions.forEach(p => {
+        if (checked) {
+          newSet.add(p.id);
+        } else {
+          newSet.delete(p.id);
+        }
+      });
+      return newSet;
+    });
+  };
+
   const filteredPermissions = permissions.filter(permission => {
     const matchesSearch = permission.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          permission.description.toLowerCase().includes(searchTerm.toLowerCase());
@@ -130,90 +200,128 @@ const PermissionManagePage: React.FC = () => {
                 ))}
               </select>
             </div>
-            <button
-              onClick={handleCreatePermission}
-              className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
-            >
-              <i className="fas fa-plus mr-2"></i>
-              创建权限
-            </button>
+            <div className="flex space-x-3">
+              {selectedPermissions.size > 0 && (
+                <button
+                  onClick={handleBatchDelete}
+                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                >
+                  <i className="fas fa-trash mr-2"></i>
+                  删除选中 ({selectedPermissions.size})
+                </button>
+              )}
+              <button
+                onClick={handleCreatePermission}
+                className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+              >
+                <i className="fas fa-plus mr-2"></i>
+                创建权限
+              </button>
+            </div>
           </div>
         </section>
 
         {/* 权限列表 */}
-        <section className="space-y-6">
+        <section className="bg-white rounded-xl shadow-card">
           {loading ? (
             <div className="text-center py-12">
               <i className="fas fa-spinner fa-spin text-3xl text-gray-400 mb-4"></i>
               <p className="text-gray-500">加载中...</p>
             </div>
           ) : (
-            Object.entries(groupedPermissions).map(([category, categoryPermissions]) => (
-              <div key={category} className="bg-white rounded-xl shadow-card overflow-hidden">
-                <div className="bg-gray-50 px-6 py-4 border-b">
-                  <h3 className="text-lg font-semibold text-gray-900">{category}</h3>
-                  <p className="text-sm text-gray-600">{categoryPermissions.length} 个权限</p>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">权限名称</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">类型</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">管理</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
-                      {categoryPermissions.map(permission => (
-                        <tr key={permission.id} className="hover:bg-gray-50">
-                          <td className="px-4 py-3">
-                            <div>
-                              <div className="text-sm font-medium text-gray-900">{permission.name}</div>
-                              <div className="text-xs text-gray-500">{permission.description}</div>
+            <div className="border rounded-lg">
+              <div className="p-3 bg-blue-50 border-b">
+                <button
+                  onClick={() => {
+                    const allGroups = new Set(Object.keys(groupedPermissions));
+                    setExpandedGroups(expandedGroups.size === allGroups.size ? new Set() : allGroups);
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-800"
+                >
+                  {expandedGroups.size === Object.keys(groupedPermissions).length ? '全部折叠' : '全部展开'}
+                </button>
+              </div>
+              {Object.entries(groupedPermissions).map(([resource, resourcePermissions]) => {
+                const isExpanded = expandedGroups.has(resource);
+                const groupSelectedCount = resourcePermissions.filter(p => selectedPermissions.has(p.id)).length;
+                const allGroupSelected = groupSelectedCount === resourcePermissions.length;
+                const someGroupSelected = groupSelectedCount > 0;
+                
+                return (
+                  <div key={resource} className="border-b last:border-b-0">
+                    <div className="p-3 bg-gray-50">
+                      <div className="flex items-center justify-between">
+                        <label className="flex items-center space-x-3 cursor-pointer flex-1">
+                          <input
+                            type="checkbox"
+                            checked={allGroupSelected}
+                            ref={el => {
+                              if (el) el.indeterminate = someGroupSelected && !allGroupSelected;
+                            }}
+                            onChange={(e) => handleSelectGroup(resourcePermissions, e.target.checked)}
+                            className="text-indigo-600 focus:ring-indigo-500"
+                          />
+                          <span className="font-medium text-gray-900 capitalize">{resource}</span>
+                          <span className="text-xs text-gray-500">({groupSelectedCount}/{resourcePermissions.length})</span>
+                        </label>
+                        <button
+                          onClick={() => toggleGroup(resource)}
+                          className="p-1 hover:bg-gray-200 rounded transition-colors"
+                        >
+                          <i className={`fas fa-chevron-${isExpanded ? 'up' : 'down'} text-gray-500`}></i>
+                        </button>
+                      </div>
+                    </div>
+                    {isExpanded && (
+                      <div className="p-3 pl-6 space-y-2">
+                        {resourcePermissions.map(permission => (
+                          <label key={permission.id} className="flex items-center space-x-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={selectedPermissions.has(permission.id)}
+                              onChange={(e) => handleSelectPermission(permission.id, e.target.checked)}
+                              className="text-indigo-600 focus:ring-indigo-500"
+                            />
+                            <div className="flex-1">
+                              <div className="flex items-center space-x-2">
+                                <span className="text-sm font-medium text-gray-900">{permission.name}</span>
+                                <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded">{permission.action}</span>
+                                {permission.is_system && (
+                                  <span className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded">系统</span>
+                                )}
+                              </div>
+                              <p className="text-xs text-gray-500 mt-1">{permission.description}</p>
                             </div>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
-                              {permission.action}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3">
-                            {permission.is_system ? (
-                              <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
-                                系统
-                              </span>
-                            ) : (
-                              <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
-                                自定义
-                              </span>
-                            )}
-                          </td>
-                          <td className="px-4 py-3 text-sm font-medium">
                             <div className="flex items-center space-x-2">
                               <button
-                                onClick={() => handleEditPermission(permission)}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  handleEditPermission(permission);
+                                }}
                                 className="text-indigo-600 hover:text-indigo-900 transition-colors"
                               >
                                 <i className="fas fa-edit"></i>
                               </button>
                               {!permission.is_system && (
                                 <button
-                                  onClick={() => handleDeletePermission(permission.id, permission.name)}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    handleDeletePermission(permission.id, permission.name);
+                                  }}
                                   className="text-red-600 hover:text-red-900 transition-colors"
                                 >
                                   <i className="fas fa-trash"></i>
                                 </button>
                               )}
                             </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ))
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           )}
 
           {!loading && filteredPermissions.length === 0 && (
