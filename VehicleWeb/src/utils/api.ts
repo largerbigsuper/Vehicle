@@ -161,6 +161,9 @@ export const userApi = {
     return apiClient.get(`/users${query ? `?${query}` : ''}`);
   },
   
+  getUser: (id: string) =>
+    apiClient.get(`/users/${id}`),
+  
   getUserById: (id: string) =>
     apiClient.get(`/users/${id}`),
   
@@ -178,6 +181,15 @@ export const userApi = {
   
   resetUserPassword: (id: string) =>
     apiClient.post(`/users/${id}/reset-password`, {}),
+  
+  assignUserRole: (userId: string, roleName: string) =>
+    apiClient.post(`/users/${userId}/roles/${roleName}`, {}),
+  
+  removeUserRole: (userId: string, roleName: string) =>
+    apiClient.delete(`/users/${userId}/roles/${roleName}`),
+  
+  getUserRoles: (userId: string) =>
+    apiClient.get(`/users/${userId}/roles`),
 };
 
 // Role Management API
@@ -220,6 +232,47 @@ export const roleApi = {
   
   createPermissionsBatch: (permissions: any[]) =>
     apiClient.post('/permissions/batch', { permissions }),
+};
+
+// File Upload API
+export const uploadApi = {
+  uploadAvatar: (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('file_types', 'image');
+    
+    return fetch(`${API_BASE_URL}/oss/upload`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+      },
+      body: formData
+    }).then(response => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    });
+  },
+  
+  uploadImage: (file: File, fileTypes: string = 'image') => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('file_types', fileTypes);
+    
+    return fetch(`${API_BASE_URL}/oss/upload`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+      },
+      body: formData
+    }).then(response => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    });
+  }
 };
 
 export default apiClient;

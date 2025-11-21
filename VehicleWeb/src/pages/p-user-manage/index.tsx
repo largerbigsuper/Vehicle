@@ -304,6 +304,13 @@ const UserManagePage: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex items-center space-x-2">
+                        <Link
+                          to={`/user-edit/${user.id}`}
+                          className="text-blue-600 hover:text-blue-900 transition-colors"
+                          title="编辑用户"
+                        >
+                          <i className="fas fa-edit"></i>
+                        </Link>
                         <button
                           onClick={() => handleStatusChange(user.id, !user.is_active)}
                           className={`text-xs px-2 py-1 rounded ${user.is_active ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-green-100 text-green-700 hover:bg-green-200'}`}
