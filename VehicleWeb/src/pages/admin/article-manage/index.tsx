@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import Breadcrumb from '../../../components/Breadcrumb';
@@ -171,33 +172,32 @@ const ArticleManagePage: React.FC = () => {
   };
   
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-3 md:p-4 lg:p-6">
+    <AdminLayout>
+      <div className="p-6">
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
-          <Breadcrumb 
-            items={[
-              { label: '首页', path: '/home' },
-              { label: '个人中心', path: '/user-center' },
-              { label: '文章管理' }
-            ]}
-            className="text-purple-100 mb-4"
-          />
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-3">文章管理</h1>
-              <p className="text-purple-100 text-sm md:text-base lg:text-lg">管理所有文章内容</p>
-            </div>
+      <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-6 mb-6 text-white shadow-lg">
+        <nav className="text-sm text-purple-100 mb-4">
+          <Link to="/admin/dashboard" className="hover:text-white transition-colors">管理后台</Link>
+          <span className="mx-2">/</span>
+          <span className="text-white">文章管理</span>
+        </nav>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">文章管理</h1>
+            <p className="text-purple-100">管理所有文章内容</p>
+          </div>
+          <div className="flex items-center space-x-4">
             <Link
-              to="/article-edit"
-              className="px-3 md:px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-purple-50 flex items-center text-sm md:text-base font-medium"
+              to="/admin/article-edit"
+              className="bg-white text-purple-600 px-6 py-3 rounded-lg font-semibold hover:bg-purple-50 transition-all flex items-center space-x-2 shadow-md hover:shadow-lg"
             >
-              <i className="fas fa-plus mr-2"></i>
-              <span className="hidden md:inline">创建文章</span>
-              <span className="md:hidden">创建</span>
+              <i className="fas fa-plus"></i>
+              <span>创建文章</span>
             </Link>
+            <i className="fas fa-newspaper text-4xl opacity-20"></i>
           </div>
         </div>
+      </div>
         
         {/* 筛选工具栏 */}
         <section className="bg-white rounded-xl shadow-card p-4 md:p-6 mb-4 md:mb-6 animate-slide-up">
@@ -317,7 +317,7 @@ const ArticleManagePage: React.FC = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                           <div className="flex space-x-2">
                             <Link
-                              to={`/article-edit?id=${article.id}`}
+                              to={`/admin/article-edit?id=${article.id}`}
                               className="text-primary hover:text-primary-dark"
                             >
                               编辑
@@ -403,11 +403,11 @@ const ArticleManagePage: React.FC = () => {
             </>
           )}
         </section>
+        
+        <ConfirmDialog {...confirmState} />
+        <Toast {...toast} onClose={hideToast} />
       </div>
-      
-      <ConfirmDialog {...confirmState} />
-      <Toast {...toast} onClose={hideToast} />
-    </div>
+    </AdminLayout>
   );
 };
 

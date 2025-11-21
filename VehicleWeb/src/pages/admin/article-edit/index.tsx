@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import RichTextEditor from '../../../components/RichTextEditor';
@@ -95,7 +96,7 @@ const ArticleEditPage: React.FC = () => {
       });
     } catch (error: any) {
       showToast(error.message || '加载文章失败', 'error');
-      navigate('/article-manage');
+      navigate('/admin/article-manage');
     } finally {
       setLoading(false);
     }
@@ -135,7 +136,7 @@ const ArticleEditPage: React.FC = () => {
         showToast('🎉 文章创建成功', 'success');
       }
       
-      navigate('/article-manage');
+      navigate('/admin/article-manage');
     } catch (error: any) {
       showToast(error.message || '保存失败', 'error');
     } finally {
@@ -152,7 +153,7 @@ const ArticleEditPage: React.FC = () => {
     });
     
     if (confirmed) {
-      navigate('/article-manage');
+      navigate('/admin/article-manage');
     }
   };
   
@@ -178,36 +179,37 @@ const ArticleEditPage: React.FC = () => {
   }
   
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-3 md:p-4 lg:p-6">
+    <AdminLayout>
+      <div className="p-6">
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
-          <Breadcrumb 
-            items={[
-              { label: '首页', path: '/home' },
-              { label: '个人中心', path: '/user-center' },
-              { label: '文章管理', path: '/article-manage' },
-              { label: isEdit ? '编辑文章' : '创建文章' }
-            ]}
-            className="text-purple-100 mb-4"
-          />
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-3">
-                {isEdit ? '编辑文章' : '创建文章'}
-              </h1>
-              <p className="text-purple-100 text-sm md:text-base lg:text-lg">
-                {isEdit ? '修改文章内容和设置' : '创建新的文章内容'}
-              </p>
-            </div>
+      <div className="bg-gradient-to-r from-pink-600 to-rose-600 rounded-xl p-6 mb-6 text-white shadow-lg">
+        <nav className="text-sm text-pink-100 mb-4">
+          <Link to="/admin/dashboard" className="hover:text-white transition-colors">管理后台</Link>
+          <span className="mx-2">/</span>
+          <Link to="/admin/article-manage" className="hover:text-white transition-colors">文章管理</Link>
+          <span className="mx-2">/</span>
+          <span className="text-white">{isEdit ? '编辑文章' : '创建文章'}</span>
+        </nav>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">
+              {isEdit ? '编辑文章' : '创建文章'}
+            </h1>
+            <p className="text-pink-100">
+              {isEdit ? '修改文章内容和设置' : '创建新的文章内容'}
+            </p>
+          </div>
+          <div className="flex items-center space-x-4">
             <button
               onClick={handleCancel}
-              className="text-white hover:text-purple-200 text-xl"
+              className="text-white hover:text-pink-200 text-xl p-2 rounded-lg hover:bg-pink-700 transition-colors"
             >
               <i className="fas fa-times"></i>
             </button>
+            <i className="fas fa-edit text-4xl opacity-20"></i>
           </div>
         </div>
+      </div>
         
         <div className="w-full">
           <div className="bg-white rounded-xl shadow-card p-4 md:p-6">
@@ -400,11 +402,11 @@ const ArticleEditPage: React.FC = () => {
           </form>
           </div>
         </div>
+        
+        <ConfirmDialog {...confirmState} />
+        <Toast {...toast} onClose={hideToast} />
       </div>
-      
-      <ConfirmDialog {...confirmState} />
-      <Toast {...toast} onClose={hideToast} />
-    </div>
+    </AdminLayout>
   );
 };
 

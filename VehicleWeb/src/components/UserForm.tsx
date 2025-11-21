@@ -228,7 +228,7 @@ const UserForm: React.FC<UserFormProps> = ({ userId, isEdit = false }) => {
       }
 
       showToast(`🎉 用户${isEdit ? '更新' : '创建'}成功`, 'success');
-      navigate('/user-manage');
+      navigate('/admin/user-manage');
     } catch (error: any) {
       showToast(error.message || `${isEdit ? '保存' : '创建'}失败`, 'error');
     } finally {
@@ -418,7 +418,7 @@ const UserForm: React.FC<UserFormProps> = ({ userId, isEdit = false }) => {
         <div className="flex items-center justify-end space-x-4 pt-6 border-t">
           <button
             type="button"
-            onClick={() => navigate('/user-manage')}
+            onClick={() => navigate('/admin/user-manage')}
             className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
           >
             取消

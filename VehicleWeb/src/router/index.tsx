@@ -213,198 +213,21 @@ const router = createBrowserRouter([
     ),
     errorElement: <ErrorPage />,
   },
-      {
-    path: '/brand-edit',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminBrandEdit />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/brand-manage',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminBrandManage />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/article-manage',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminArticleManage />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/article-edit',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminArticleEdit />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/article-edit/:id',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminArticleEdit />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/vehicle-manage',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminVehicleManage />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/vehicle-edit',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminVehicleEdit />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/vehicle-edit/:id',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminVehicleEdit />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/user-manage',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminUserManage />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/user-create',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminUserCreate />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/user-edit/:id',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminUserEdit />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/role-manage',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminRoleManage />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/role-edit',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminRoleEdit />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/role-edit/:id',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminRoleEdit />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-
-      {
-    path: '/permission-manage',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminPermissionManage />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/permission-edit',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminPermissionEdit />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
-      {
-    path: '/permission-edit/:id',
-    element: (
-      <ErrorBoundary>
-        <ProtectedRoute>
-          <AdminPermissionEdit />
-        </ProtectedRoute>
-      </ErrorBoundary>
-    ),
-    errorElement: <ErrorPage />,
-  },
 
 
       {
+    path: '*',
+    element: <NotFoundPage />,
+  },
+    ]
+  },
+  // 管理后台路由（独立布局）
+  {
     path: '/admin',
+    element: <Navigate to='/admin/dashboard' replace={true} />,
+  },
+  {
+    path: '/admin/dashboard',
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
@@ -414,15 +237,41 @@ const router = createBrowserRouter([
     ),
     errorElement: <ErrorPage />,
   },
-
-      {
-    path: '*',
-    element: <NotFoundPage />,
-  },
-    ]
+  {
+    path: '/admin/user-manage',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminUserManage />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
   },
   {
-    path: '/user-detail/:id',
+    path: '/admin/user-create',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminUserCreate />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/user-edit/:id',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminUserEdit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/user-detail/:id',
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
@@ -433,7 +282,40 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-    path: '/role-detail/:id',
+    path: '/admin/role-manage',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminRoleManage />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/role-edit',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminRoleEdit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/role-edit/:id',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminRoleEdit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/role-detail/:id',
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
@@ -444,11 +326,132 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
   },
   {
-    path: '/permission-detail/:id',
+    path: '/admin/permission-manage',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminPermissionManage />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/permission-edit',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminPermissionEdit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/permission-edit/:id',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminPermissionEdit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/permission-detail/:id',
     element: (
       <ErrorBoundary>
         <ProtectedRoute>
           <AdminPermissionDetail />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/vehicle-manage',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminVehicleManage />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/vehicle-edit',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminVehicleEdit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/vehicle-edit/:id',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminVehicleEdit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/brand-manage',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminBrandManage />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/brand-edit',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminBrandEdit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/article-manage',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminArticleManage />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/article-edit',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminArticleEdit />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/admin/article-edit/:id',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <AdminArticleEdit />
         </ProtectedRoute>
       </ErrorBoundary>
     ),

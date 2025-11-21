@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import Layout from '../../../components/Layout';
 import Toast from '../../../components/Toast';
 import { useToast } from '../../../hooks/useToast';
 import { roleApi } from '../../../utils/api';
@@ -68,8 +69,8 @@ const PermissionDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-3 md:p-4 lg:p-6">
+    <Layout>
+      <div className="p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
           <div className="flex items-center justify-between">
@@ -215,10 +216,10 @@ const PermissionDetailPage: React.FC = () => {
             </div>
           </div>
         </section>
+        
+        <Toast {...toast} onClose={hideToast} />
       </div>
-      
-      <Toast {...toast} onClose={hideToast} />
-    </div>
+    </Layout>
   );
 };
 

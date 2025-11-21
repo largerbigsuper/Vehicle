@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import AdminLayout from '../../../components/AdminLayout';
 import { Brand } from '../../p-brand/types';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import { useConfirm } from '../../../hooks/useConfirm';
@@ -136,24 +137,32 @@ const BrandManagePage: React.FC = () => {
   }, [brandSearchTerm, regionFilterValue]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <AdminLayout>
       <div className="p-6">
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 mb-8 text-white">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-4xl font-bold mb-3">品牌管理</h1>
-              <p className="text-blue-100 text-lg">管理电动车品牌信息，构建完整品牌生态</p>
-            </div>
+      <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-6 mb-6 text-white shadow-lg">
+        <nav className="text-sm text-blue-100 mb-4">
+          <Link to="/admin/dashboard" className="hover:text-white transition-colors">管理后台</Link>
+          <span className="mx-2">/</span>
+          <span className="text-white">品牌管理</span>
+        </nav>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">品牌管理</h1>
+            <p className="text-blue-100">管理电动车品牌信息，构建完整品牌生态</p>
+          </div>
+          <div className="flex items-center space-x-4">
             <Link
-              to="/brand-edit"
-              className="bg-white text-blue-600 px-8 py-4 rounded-xl font-semibold hover:bg-blue-50 transition-all duration-300 flex items-center space-x-3 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+              to="/admin/brand-edit"
+              className="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-all flex items-center space-x-2 shadow-md hover:shadow-lg"
             >
-              <i className="fas fa-plus text-lg"></i>
+              <i className="fas fa-plus"></i>
               <span>添加品牌</span>
             </Link>
+            <i className="fas fa-tags text-4xl opacity-20"></i>
           </div>
         </div>
+      </div>
 
         {/* 工具栏区域 */}
         <section className="bg-white rounded-xl shadow-card p-6 mb-6 animate-slide-up">
@@ -232,7 +241,7 @@ const BrandManagePage: React.FC = () => {
                         </td>
                         <td className="px-6 py-4 text-sm font-medium space-x-2">
                           <Link
-                            to={`/brand-edit?id=${brand.id}`}
+                            to={`/admin/brand-edit?id=${brand.id}`}
                             className="text-blue-600 hover:text-blue-900 transition-colors"
                           >
                             <i className="fas fa-edit mr-1"></i>编辑
@@ -284,11 +293,11 @@ const BrandManagePage: React.FC = () => {
             </button>
           </div>
         </section>
+        
+        <ConfirmDialog {...confirmState} />
+        <Toast {...toast} onClose={hideToast} />
       </div>
-      
-      <ConfirmDialog {...confirmState} />
-      <Toast {...toast} onClose={hideToast} />
-    </div>
+    </AdminLayout>
   );
 };
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import ImageUpload from '../../../components/ImageUpload';
@@ -108,7 +109,7 @@ const VehicleEdit: React.FC = () => {
       });
     } catch (error: any) {
       showToast(error.message || '加载车型信息失败', 'error');
-      navigate('/vehicle-manage');
+      navigate('/admin/vehicle-manage');
     } finally {
       setLoading(false);
     }
@@ -133,7 +134,7 @@ const VehicleEdit: React.FC = () => {
         showToast('🎉 车型创建成功', 'success');
       }
       
-      navigate('/vehicle-manage');
+      navigate('/admin/vehicle-manage');
     } catch (error: any) {
       showToast(error.message || '保存失败', 'error');
     } finally {
@@ -150,7 +151,7 @@ const VehicleEdit: React.FC = () => {
     });
     
     if (confirmed) {
-      navigate('/vehicle-manage');
+      navigate('/admin/vehicle-manage');
     }
   };
 
@@ -181,25 +182,28 @@ const VehicleEdit: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <AdminLayout>
       <div className="p-6">
-        <div className="bg-gradient-to-r from-orange-600 to-red-600 rounded-2xl p-8 mb-8 text-white">
-          <nav className="text-sm text-orange-100 mb-4">
-            <Link to="/home" className="hover:text-white transition-colors">首页</Link>
-            <span className="mx-2">/</span>
-            <Link to="/user-center" className="hover:text-white transition-colors">个人中心</Link>
-            <span className="mx-2">/</span>
-            <Link to="/vehicle-manage" className="hover:text-white transition-colors">车型管理</Link>
-            <span className="mx-2">/</span>
-            <span className="text-white">{isEditing ? '编辑车型' : '添加车型'}</span>
-          </nav>
-          <h1 className="text-4xl font-bold mb-3">
-            {isEditing ? '编辑车型' : '添加车型'}
-          </h1>
-          <p className="text-orange-100 text-lg">
-            {isEditing ? '修改车型信息和参数' : '创建新的车型信息'}
-          </p>
+        <div className="bg-gradient-to-r from-teal-600 to-green-600 rounded-xl p-6 mb-6 text-white shadow-lg">
+        <nav className="text-sm text-teal-100 mb-4">
+          <Link to="/admin/dashboard" className="hover:text-white transition-colors">管理后台</Link>
+          <span className="mx-2">/</span>
+          <Link to="/admin/vehicle-manage" className="hover:text-white transition-colors">车型管理</Link>
+          <span className="mx-2">/</span>
+          <span className="text-white">{isEditing ? '编辑车型' : '添加车型'}</span>
+        </nav>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">
+              {isEditing ? '编辑车型' : '添加车型'}
+            </h1>
+            <p className="text-teal-100">
+              {isEditing ? '修改车型信息和参数' : '创建新的车型信息'}
+            </p>
+          </div>
+          <i className="fas fa-motorcycle text-4xl opacity-20"></i>
         </div>
+      </div>
 
         <div className="bg-white rounded-xl shadow-card p-6">
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -410,11 +414,11 @@ const VehicleEdit: React.FC = () => {
             </div>
           </form>
         </div>
+        
+        <Toast {...toast} onClose={hideToast} />
+        <ConfirmDialog {...confirmState} />
       </div>
-      
-      <Toast {...toast} onClose={hideToast} />
-      <ConfirmDialog {...confirmState} />
-    </div>
+    </AdminLayout>
   );
 };
 

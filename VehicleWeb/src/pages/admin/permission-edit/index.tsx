@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import Layout from '../../../components/Layout';
 import Toast from '../../../components/Toast';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import { useToast } from '../../../hooks/useToast';
@@ -104,7 +105,7 @@ const PermissionEditPage: React.FC = () => {
         await roleApi.createPermission(singleForm);
         showToast('🎉 权限创建成功', 'success');
       }
-      navigate('/permission-manage');
+      navigate('/admin/permission-manage');
     } catch (error: any) {
       showToast(error.message || '保存失败', 'error');
     } finally {
@@ -132,7 +133,7 @@ const PermissionEditPage: React.FC = () => {
     try {
       await roleApi.createPermissionsBatch(permissions);
       showToast(`🎉 成功创建 ${permissions.length} 个权限`, 'success');
-      navigate('/permission-manage');
+      navigate('/admin/permission-manage');
     } catch (error: any) {
       showToast(error.message || '批量创建失败', 'error');
     } finally {
@@ -149,7 +150,7 @@ const PermissionEditPage: React.FC = () => {
     });
 
     if (confirmed) {
-      navigate('/permission-manage');
+      navigate('/admin/permission-manage');
     }
   };
 
@@ -174,24 +175,29 @@ const PermissionEditPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-3 md:p-4 lg:p-6">
+    <Layout>
+      <div className="p-6">
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
-          <nav className="text-sm text-indigo-100 mb-4">
-            <Link to="/user-center" className="hover:text-white transition-colors">个人中心</Link>
-            <span className="mx-2">/</span>
-            <Link to="/permission-manage" className="hover:text-white transition-colors">权限管理</Link>
-            <span className="mx-2">/</span>
-            <span className="text-white">{isEdit ? '编辑权限' : '创建权限'}</span>
-          </nav>
-          <h1 className="text-xl md:text-2xl lg:text-3xl font-bold mb-3">
-            {isEdit ? '编辑权限' : '创建权限'}
-          </h1>
-          <p className="text-sm md:text-base lg:text-lg opacity-90">
-            {isEdit ? '修改权限信息' : '创建新的系统权限'}
-          </p>
+      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl p-6 mb-6 text-white shadow-lg">
+        <nav className="text-sm text-indigo-100 mb-4">
+          <Link to="/admin" className="hover:text-white transition-colors">管理后台</Link>
+          <span className="mx-2">/</span>
+          <Link to="/permission-manage" className="hover:text-white transition-colors">权限管理</Link>
+          <span className="mx-2">/</span>
+          <span className="text-white">{isEdit ? '编辑权限' : '创建权限'}</span>
+        </nav>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">
+              {isEdit ? '编辑权限' : '创建权限'}
+            </h1>
+            <p className="text-indigo-100">
+              {isEdit ? '修改权限信息' : '创建新的系统权限'}
+            </p>
+          </div>
+          <i className="fas fa-key-skeleton text-4xl opacity-20"></i>
         </div>
+      </div>
 
         {/* 模式选择 */}
         {!isEdit && (
@@ -373,11 +379,11 @@ const PermissionEditPage: React.FC = () => {
             )}
           </button>
         </div>
-      </div>
 
-      <ConfirmDialog {...confirmState} />
-      <Toast {...toast} onClose={hideToast} />
-    </div>
+        <ConfirmDialog {...confirmState} />
+        <Toast {...toast} onClose={hideToast} />
+      </div>
+    </Layout>
   );
 };
 

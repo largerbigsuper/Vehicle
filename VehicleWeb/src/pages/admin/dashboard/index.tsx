@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import Layout from '../../../components/Layout';
+import AdminLayout from '../../../components/AdminLayout';
 
 const AdminPage: React.FC = () => {
   const adminModules = [
@@ -10,9 +10,9 @@ const AdminPage: React.FC = () => {
       icon: 'fas fa-users',
       color: 'from-blue-500 to-blue-600',
       items: [
-        { name: '用户管理', path: '/user-manage', icon: 'fas fa-user' },
-        { name: '角色管理', path: '/role-manage', icon: 'fas fa-user-tag' },
-        { name: '权限管理', path: '/permission-manage', icon: 'fas fa-key' }
+        { name: '用户管理', path: '/admin/user-manage', icon: 'fas fa-user' },
+        { name: '角色管理', path: '/admin/role-manage', icon: 'fas fa-user-tag' },
+        { name: '权限管理', path: '/admin/permission-manage', icon: 'fas fa-key' }
       ]
     },
     {
@@ -21,9 +21,9 @@ const AdminPage: React.FC = () => {
       icon: 'fas fa-car',
       color: 'from-green-500 to-green-600',
       items: [
-        { name: '车辆管理', path: '/vehicle-manage', icon: 'fas fa-car' },
-        { name: '品牌管理', path: '/brand-manage', icon: 'fas fa-tags' },
-        { name: '文章管理', path: '/article-manage', icon: 'fas fa-newspaper' }
+        { name: '车辆管理', path: '/admin/vehicle-manage', icon: 'fas fa-car' },
+        { name: '品牌管理', path: '/admin/brand-manage', icon: 'fas fa-tags' },
+        { name: '文章管理', path: '/admin/article-manage', icon: 'fas fa-newspaper' }
       ]
     },
     {
@@ -32,25 +32,24 @@ const AdminPage: React.FC = () => {
       icon: 'fas fa-cogs',
       color: 'from-purple-500 to-purple-600',
       items: [
-        { name: '系统配置', path: '/system-config', icon: 'fas fa-cog' },
-        { name: '数据备份', path: '/data-backup', icon: 'fas fa-database' },
-        { name: '操作日志', path: '/operation-log', icon: 'fas fa-history' }
+        { name: '系统配置', path: '/admin/system-config', icon: 'fas fa-cog' },
+        { name: '数据备份', path: '/admin/data-backup', icon: 'fas fa-database' },
+        { name: '操作日志', path: '/admin/operation-log', icon: 'fas fa-history' }
       ]
     }
   ];
 
   return (
-    <Layout currentPage="admin">
-      {/* 页面头部 */}
-      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
+    <AdminLayout>
+      <div className="p-6">
+        {/* 页面头部 */}
+      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl p-6 mb-6 text-white shadow-lg">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl md:text-2xl lg:text-3xl font-bold mb-3">管理后台</h1>
-            <p className="text-sm md:text-base lg:text-lg opacity-90">系统管理和配置中心</p>
+            <h1 className="text-3xl font-bold mb-2">管理后台</h1>
+            <p className="text-indigo-100">系统管理和配置中心</p>
           </div>
-          <div className="hidden md:block">
-            <i className="fas fa-shield-alt text-4xl opacity-20"></i>
-          </div>
+          <i className="fas fa-shield-alt text-4xl opacity-20"></i>
         </div>
       </div>
 
@@ -118,7 +117,8 @@ const AdminPage: React.FC = () => {
           </div>
         </div>
       </div>
-    </Layout>
+      </div>
+    </AdminLayout>
   );
 };
 

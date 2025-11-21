@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import RichTextEditor from '../../../components/RichTextEditor';
 import { useToast } from '../../../hooks/useToast';
@@ -160,7 +161,7 @@ const BrandEditPage: React.FC = () => {
         showToast('品牌创建成功 ✨', 'success');
       }
       
-      navigate('/brand');
+      navigate('/admin/brand-manage');
     } catch (error: any) {
       console.error('保存品牌失败:', error);
       showToast(error.message || '保存品牌失败 😔', 'error');
@@ -193,24 +194,33 @@ const BrandEditPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* 主内容区 */}
+    <AdminLayout>
       <div className="p-6">
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-green-600 to-blue-600 rounded-2xl p-8 mb-8 text-white">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-4xl font-bold mb-3">{isEdit ? '编辑品牌' : '添加品牌'}</h1>
-              <p className="text-green-100 text-lg">管理品牌基本信息</p>
-            </div>
+      <div className="bg-gradient-to-r from-cyan-600 to-blue-600 rounded-xl p-6 mb-6 text-white shadow-lg">
+        <nav className="text-sm text-cyan-100 mb-4">
+          <Link to="/admin/dashboard" className="hover:text-white transition-colors">管理后台</Link>
+          <span className="mx-2">/</span>
+          <Link to="/admin/brand-manage" className="hover:text-white transition-colors">品牌管理</Link>
+          <span className="mx-2">/</span>
+          <span className="text-white">{isEdit ? '编辑品牌' : '添加品牌'}</span>
+        </nav>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">{isEdit ? '编辑品牌' : '添加品牌'}</h1>
+            <p className="text-cyan-100">管理品牌基本信息</p>
+          </div>
+          <div className="flex items-center space-x-4">
             <button 
-              onClick={() => navigate('/brand')}
-              className="bg-white text-green-600 px-6 py-3 rounded-xl font-semibold hover:bg-green-50 transition-all duration-300"
+              onClick={() => navigate('/admin/brand-manage')}
+              className="bg-white text-cyan-600 px-4 py-2 rounded-lg font-semibold hover:bg-cyan-50 transition-all"
             >
               返回列表
             </button>
+            <i className="fas fa-tag text-4xl opacity-20"></i>
           </div>
         </div>
+      </div>
 
         {/* 表单区域 */}
         <div className="bg-white rounded-xl shadow-card p-8">
@@ -348,7 +358,7 @@ const BrandEditPage: React.FC = () => {
             {/* 操作按钮 */}
             <div className="flex justify-end space-x-4 mt-8 pt-6 border-t">
               <button
-                onClick={() => navigate('/brand')}
+                onClick={() => navigate('/admin/brand-manage')}
                 className="px-6 py-3 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
                 disabled={saving}
               >
@@ -364,16 +374,16 @@ const BrandEditPage: React.FC = () => {
             </div>
           </div>
         </div>
+        
+        {/* Toast 提示 */}
+        <Toast 
+          message={toast.message}
+          type={toast.type}
+          show={toast.show}
+          onClose={hideToast}
+        />
       </div>
-      
-      {/* Toast 提示 */}
-      <Toast 
-        message={toast.message}
-        type={toast.type}
-        show={toast.show}
-        onClose={hideToast}
-      />
-    </div>
+    </AdminLayout>
   );
 };
 

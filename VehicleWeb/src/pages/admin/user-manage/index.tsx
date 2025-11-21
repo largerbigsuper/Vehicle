@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import { useToast } from '../../../hooks/useToast';
@@ -202,18 +203,23 @@ const UserManagePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-3 md:p-4 lg:p-6">
+    <AdminLayout>
+      <div className="p-6">
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
-          <nav className="text-sm text-blue-100 mb-4">
-            <Link to="/admin" className="hover:text-white transition-colors">管理后台</Link>
-            <span className="mx-2">/</span>
-            <span className="text-white">用户管理</span>
-          </nav>
-          <h1 className="text-xl md:text-2xl lg:text-3xl font-bold mb-3">用户管理</h1>
-          <p className="text-sm md:text-base lg:text-lg opacity-90">管理系统用户账户和权限</p>
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-6 mb-6 text-white shadow-lg">
+        <nav className="text-sm text-blue-100 mb-4">
+          <Link to="/admin/dashboard" className="hover:text-white transition-colors">管理后台</Link>
+          <span className="mx-2">/</span>
+          <span className="text-white">用户管理</span>
+        </nav>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">用户管理</h1>
+            <p className="text-blue-100">管理系统用户账户和权限</p>
+          </div>
+          <i className="fas fa-users text-4xl opacity-20"></i>
         </div>
+      </div>
 
         {/* 工具栏 */}
         <section className="bg-white rounded-xl shadow-card p-4 md:p-6 mb-4 md:mb-6">
@@ -270,7 +276,7 @@ const UserManagePage: React.FC = () => {
                 </button>
               </>
             )}
-            <Link to="/user-create" className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors inline-flex items-center">
+            <Link to="/admin/user-create" className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors inline-flex items-center">
               <i className="fas fa-plus mr-2"></i>
               添加用户
             </Link>
@@ -350,14 +356,14 @@ const UserManagePage: React.FC = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex items-center space-x-2">
                         <Link
-                          to={`/user-detail/${user.id}`}
+                          to={`/admin/user-detail/${user.id}`}
                           className="text-green-600 hover:text-green-900 transition-colors"
                           title="查看详情"
                         >
                           <i className="fas fa-eye"></i>
                         </Link>
                         <Link
-                          to={`/user-edit/${user.id}`}
+                          to={`/admin/user-edit/${user.id}`}
                           className="text-blue-600 hover:text-blue-900 transition-colors"
                           title="编辑用户"
                         >
@@ -391,11 +397,11 @@ const UserManagePage: React.FC = () => {
           </div>
         )}
         </section>
+        
+        <ConfirmDialog {...confirmState} />
+        <Toast {...toast} onClose={hideToast} />
       </div>
-      
-      <ConfirmDialog {...confirmState} />
-      <Toast {...toast} onClose={hideToast} />
-    </div>
+    </AdminLayout>
   );
 };
 

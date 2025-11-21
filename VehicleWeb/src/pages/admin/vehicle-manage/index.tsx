@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import { useToast } from '../../../hooks/useToast';
@@ -85,11 +86,11 @@ const VehicleManage: React.FC = () => {
   };
 
   const handleCreate = () => {
-    navigate('/vehicle-edit');
+    navigate('/admin/vehicle-edit');
   };
 
   const handleEdit = (vehicle: Vehicle) => {
-    navigate(`/vehicle-edit/${vehicle.id}`);
+    navigate(`/admin/vehicle-edit/${vehicle.id}`);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -232,19 +233,22 @@ const VehicleManage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <AdminLayout>
       <div className="p-6">
-        <div className="bg-gradient-to-r from-orange-600 to-red-600 rounded-2xl p-8 mb-8 text-white">
-          <nav className="text-sm text-orange-100 mb-4">
-            <Link to="/home" className="hover:text-white transition-colors">首页</Link>
-            <span className="mx-2">/</span>
-            <Link to="/user-center" className="hover:text-white transition-colors">个人中心</Link>
-            <span className="mx-2">/</span>
-            <span className="text-white">车型管理</span>
-          </nav>
-          <h1 className="text-4xl font-bold mb-3">车型管理</h1>
-          <p className="text-orange-100 text-lg">管理车型信息和参数</p>
+        <div className="bg-gradient-to-r from-orange-600 to-red-600 rounded-xl p-6 mb-6 text-white shadow-lg">
+        <nav className="text-sm text-orange-100 mb-4">
+          <Link to="/admin/dashboard" className="hover:text-white transition-colors">管理后台</Link>
+          <span className="mx-2">/</span>
+          <span className="text-white">车型管理</span>
+        </nav>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">车型管理</h1>
+            <p className="text-orange-100">管理车型信息和参数</p>
+          </div>
+          <i className="fas fa-car text-4xl opacity-20"></i>
         </div>
+      </div>
 
         <section className="bg-white rounded-xl shadow-card p-6 mb-6 animate-slide-up">
         <div className="flex items-center justify-between mb-6">
@@ -543,11 +547,11 @@ const VehicleManage: React.FC = () => {
           </div>
         </div>
         )}
+        
+        <ConfirmDialog {...confirmState} />
+        <Toast {...toast} onClose={hideToast} />
       </div>
-      
-      <ConfirmDialog {...confirmState} />
-      <Toast {...toast} onClose={hideToast} />
-    </div>
+    </AdminLayout>
   );
 };
 

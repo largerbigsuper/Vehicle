@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import { useToast } from '../../../hooks/useToast';
@@ -51,15 +52,15 @@ const RoleManagePage: React.FC = () => {
   };
 
   const handleCreateRole = () => {
-    navigate('/role-edit');
+    navigate('/admin/role-edit');
   };
 
   const handleEditRole = (role: Role) => {
-    navigate(`/role-edit/${role.id}`);
+    navigate(`/admin/role-edit/${role.id}`);
   };
 
   const handleViewRole = (role: Role) => {
-    navigate(`/role-detail/${role.id}`);
+    navigate(`/admin/role-detail/${role.id}`);
   };
 
 
@@ -92,18 +93,23 @@ const RoleManagePage: React.FC = () => {
 
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-3 md:p-4 lg:p-6">
+    <AdminLayout>
+      <div className="p-6">
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
-          <nav className="text-sm text-purple-100 mb-4">
-            <Link to="/admin" className="hover:text-white transition-colors">管理后台</Link>
-            <span className="mx-2">/</span>
-            <span className="text-white">角色管理</span>
-          </nav>
-          <h1 className="text-xl md:text-2xl lg:text-3xl font-bold mb-3">角色管理</h1>
-          <p className="text-sm md:text-base lg:text-lg opacity-90">管理系统角色和权限配置</p>
+      <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-6 mb-6 text-white shadow-lg">
+        <nav className="text-sm text-purple-100 mb-4">
+          <Link to="/admin" className="hover:text-white transition-colors">管理后台</Link>
+          <span className="mx-2">/</span>
+          <span className="text-white">角色管理</span>
+        </nav>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">角色管理</h1>
+            <p className="text-purple-100">管理系统角色和权限配置</p>
+          </div>
+          <i className="fas fa-user-tag text-4xl opacity-20"></i>
         </div>
+      </div>
 
         {/* 工具栏 */}
         <section className="bg-white rounded-xl shadow-card p-4 md:p-6 mb-4 md:mb-6">
@@ -218,13 +224,11 @@ const RoleManagePage: React.FC = () => {
             </div>
           )}
         </section>
+        
+        <ConfirmDialog {...confirmState} />
+        <Toast {...toast} onClose={hideToast} />
       </div>
-
-
-
-      <ConfirmDialog {...confirmState} />
-      <Toast {...toast} onClose={hideToast} />
-    </div>
+    </AdminLayout>
   );
 };
 

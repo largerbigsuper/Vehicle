@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import Layout from '../../../components/Layout';
 import Toast from '../../../components/Toast';
 import { useToast } from '../../../hooks/useToast';
 import { userApi } from '../../../utils/api';
@@ -62,7 +63,7 @@ const UserDetailPage: React.FC = () => {
         <div className="text-center py-20">
           <i className="fas fa-exclamation-triangle text-4xl text-gray-300 mb-4"></i>
           <p className="text-gray-500">用户不存在</p>
-          <Link to="/user-manage" className="text-blue-600 hover:text-blue-800 mt-4 inline-block">
+          <Link to="/admin/user-manage" className="text-blue-600 hover:text-blue-800 mt-4 inline-block">
             返回用户管理
           </Link>
         </div>
@@ -72,8 +73,8 @@ const UserDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-3 md:p-4 lg:p-6">
+    <Layout>
+      <div className="p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
           <div className="flex items-center justify-between">
@@ -217,10 +218,10 @@ const UserDetailPage: React.FC = () => {
             </div>
           </div>
         </section>
+        
+        <Toast {...toast} onClose={hideToast} />
       </div>
-      
-      <Toast {...toast} onClose={hideToast} />
-    </div>
+    </Layout>
   );
 };
 

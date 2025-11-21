@@ -72,9 +72,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <main className={`pt-16 transition-all duration-300 ${
         isSidebarCollapsed ? 'lg:pl-16' : 'lg:pl-64'
       } pl-0`}>
-        <div className="p-6">
-          {children}
-        </div>
+        {children}
       </main>
       
 

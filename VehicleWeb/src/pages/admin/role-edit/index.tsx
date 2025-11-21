@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import { useToast } from '../../../hooks/useToast';
@@ -107,7 +108,7 @@ const RoleEditPage: React.FC = () => {
         await roleApi.createRole(formData);
         showToast('🎉 角色创建成功', 'success');
       }
-      navigate('/role-manage');
+      navigate('/admin/role-manage');
     } catch (error: any) {
       showToast(error.message || '保存失败', 'error');
     } finally {
@@ -124,7 +125,7 @@ const RoleEditPage: React.FC = () => {
     });
 
     if (confirmed) {
-      navigate('/role-manage');
+      navigate('/admin/role-manage');
     }
   };
 
@@ -160,24 +161,29 @@ const RoleEditPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-3 md:p-4 lg:p-6">
+    <AdminLayout>
+      <div className="p-6">
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
-          <nav className="text-sm text-purple-100 mb-4">
-            <Link to="/user-center" className="hover:text-white transition-colors">个人中心</Link>
-            <span className="mx-2">/</span>
-            <Link to="/role-manage" className="hover:text-white transition-colors">角色管理</Link>
-            <span className="mx-2">/</span>
-            <span className="text-white">{isEdit ? '编辑角色' : '创建角色'}</span>
-          </nav>
-          <h1 className="text-xl md:text-2xl lg:text-3xl font-bold mb-3">
-            {isEdit ? '编辑角色' : '创建角色'}
-          </h1>
-          <p className="text-sm md:text-base lg:text-lg opacity-90">
-            {isEdit ? '修改角色信息和权限配置' : '创建新的系统角色'}
-          </p>
+      <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-6 mb-6 text-white shadow-lg">
+        <nav className="text-sm text-purple-100 mb-4">
+          <Link to="/admin" className="hover:text-white transition-colors">管理后台</Link>
+          <span className="mx-2">/</span>
+          <Link to="/role-manage" className="hover:text-white transition-colors">角色管理</Link>
+          <span className="mx-2">/</span>
+          <span className="text-white">{isEdit ? '编辑角色' : '创建角色'}</span>
+        </nav>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">
+              {isEdit ? '编辑角色' : '创建角色'}
+            </h1>
+            <p className="text-purple-100">
+              {isEdit ? '修改角色信息和权限配置' : '创建新的系统角色'}
+            </p>
+          </div>
+          <i className="fas fa-user-cog text-4xl opacity-20"></i>
         </div>
+      </div>
 
         {/* 表单区域 */}
         <div className="bg-white rounded-xl shadow-card p-6 mb-6">
@@ -328,11 +334,11 @@ const RoleEditPage: React.FC = () => {
             )}
           </button>
         </div>
-      </div>
 
-      <ConfirmDialog {...confirmState} />
-      <Toast {...toast} onClose={hideToast} />
-    </div>
+        <ConfirmDialog {...confirmState} />
+        <Toast {...toast} onClose={hideToast} />
+      </div>
+    </AdminLayout>
   );
 };
 
