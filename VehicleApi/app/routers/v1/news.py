@@ -85,3 +85,17 @@ async def search_news(
         "page": page,
         "size": size
     }
+
+@router.get("/latest/", response_model=SuccessResponse[list[NewsResponse]])
+@api_response("获取最新资讯成功")
+async def get_latest_news(
+    request: Request,
+    limit: int = Query(3, ge=1, le=10),
+    news_service: NewsService = Depends(get_news_service)
+):
+    news_items, _ = await news_service.get_news_paginated(
+        page=1,
+        size=limit,
+        sort_by="date"
+    )
+    return news_items

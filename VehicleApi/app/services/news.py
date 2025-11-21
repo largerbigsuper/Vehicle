@@ -12,14 +12,16 @@ class NewsService:
     async def get_news_paginated(
         self,
         page: int = 1,
-        page_size: int = 20,
+        size: int = 20,
         category: Optional[str] = None,
-        keyword: Optional[str] = None
-    ) -> ArticleListResponse:
+        keyword: Optional[str] = None,
+        sort_by: str = "date"
+    ) -> tuple:
         """分页获取新闻列表"""
-        return await self._article_service.get_news(
+        result = await self._article_service.get_news(
             page=page,
-            page_size=page_size,
+            page_size=size,
             category=category,
             keyword=keyword
         )
+        return result.items, result.total

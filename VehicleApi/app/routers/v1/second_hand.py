@@ -142,3 +142,14 @@ async def update_vehicle_status(
         raise ValidationException("更新状态失败")
     
     return None
+
+@router.get("/featured/", response_model=SuccessResponse[list[SecondHandVehicleResponse]])
+@api_response("获取精选二手车成功")
+async def get_featured_second_hand(
+    request: Request,
+    limit: int = Query(3, ge=1, le=10),
+    service = Depends(get_second_hand_vehicle_service)
+):
+    """获取精选二手车（首页用）"""
+    vehicles, _ = await service.get_published_vehicles(page=1, size=limit)
+    return [SecondHandVehicleResponse.model_validate(v).model_dump() for v in vehicles]

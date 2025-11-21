@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useUser } from '../../contexts/UserContext';
 import { apiClient } from '../../utils/api';
 
 interface Vehicle {
@@ -16,29 +15,67 @@ interface Vehicle {
   subtitle: string;
 }
 
+interface News {
+  id: string;
+  title: string;
+  subtitle?: string;
+  cover_image?: string;
+  author: string;
+  category: string;
+  view_count: number;
+  comment_count: number;
+  created_at: string;
+}
+
+interface Modification {
+  id: string;
+  title: string;
+  subtitle?: string;
+  cover_image?: string;
+  author: string;
+  category: string;
+  view_count: number;
+  like_count: number;
+  created_at: string;
+}
+
 const HomePage: React.FC = () => {
-  const { user } = useUser();
   const navigate = useNavigate();
   const [hotVehicles, setHotVehicles] = useState<Vehicle[]>([]);
+  const [latestNews, setLatestNews] = useState<News[]>([]);
+  const [featuredModifications, setFeaturedModifications] = useState<Modification[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const originalTitle = document.title;
     document.title = '电动车之家 - 两轮电动车专业平台';
-    return () => { document.title = originalTitle; };
+    loadAllData();
   }, []);
 
-  useEffect(() => {
-    loadHotVehicles();
-  }, []);
-
-  const loadHotVehicles = async () => {
+  const loadAllData = async () => {
     try {
       setLoading(true);
-      const response = await apiClient.get('/vehicles/popular?limit=4');
-      setHotVehicles(response.data || []);
+      
+      // 并行加载所有数据
+      const [vehiclesRes, newsRes, modificationsRes] = await Promise.allSettled([
+        apiClient.get('/vehicles/popular?limit=4'),
+        apiClient.get('/news/latest/?limit=3'),
+        apiClient.get('/modification/featured/?limit=3')
+      ]);
+      
+      if (vehiclesRes.status === 'fulfilled') {
+        setHotVehicles(vehiclesRes.value.data || []);
+      }
+      
+      if (newsRes.status === 'fulfilled') {
+        setLatestNews(newsRes.value.data || []);
+      }
+      
+      if (modificationsRes.status === 'fulfilled') {
+        setFeaturedModifications(modificationsRes.value.data || []);
+      }
+      
     } catch (error) {
-      console.error('加载热门车型失败:', error);
+      console.error('加载数据失败:', error);
     } finally {
       setLoading(false);
     }
@@ -114,89 +151,57 @@ const HomePage: React.FC = () => {
             </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-            <article 
-              onClick={() => handleNewsCardClick('news1')}
-              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
-            >
-              <img 
-                src="https://s.coze.cn/image/FrGnyaaa0_w/" 
-                alt="2024年最新电动车技术趋势" 
-                className="w-full h-48 object-cover rounded-t-xl"
-              />
-              <div className="p-4 md:p-6">
-                <div className="flex items-center space-x-2 mb-2">
-                  <span className="bg-primary text-white text-xs px-2 py-1 rounded">新车评测</span>
-                  <span className="text-text-secondary text-xs md:text-sm">2小时前</span>
+            {loading ? (
+              Array.from({ length: 3 }).map((_, index) => (
+                <div key={index} className="bg-white rounded-xl shadow-card p-6 animate-pulse">
+                  <div className="w-full h-48 bg-gray-200 rounded-t-xl mb-4"></div>
+                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                  <div className="h-6 bg-gray-200 rounded mb-2"></div>
+                  <div className="h-4 bg-gray-200 rounded"></div>
                 </div>
-                <h3 className="text-base md:text-lg font-semibold text-text-primary mb-2 hover:text-primary line-clamp-2">2024年最新电动车技术趋势深度解析</h3>
-                <p className="text-text-secondary text-xs md:text-sm mb-3 md:mb-4 line-clamp-2">从电池技术到智能驾驶，全面解读今年电动车行业的最新发展趋势...</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-text-secondary text-xs md:text-sm truncate">
-                    <i className="fas fa-user mr-1"></i>电动车专家
-                  </span>
-                  <div className="flex items-center space-x-2 md:space-x-4 text-text-secondary text-xs md:text-sm">
-                    <span><i className="fas fa-eye mr-1"></i>1.2k</span>
-                    <span className="hidden md:inline"><i className="fas fa-comment mr-1"></i>23</span>
+              ))
+            ) : latestNews.length > 0 ? (
+              latestNews.map((news, index) => (
+                <article 
+                  key={news.id}
+                  onClick={() => handleNewsCardClick(news.id)}
+                  className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
+                >
+                  <img 
+                    src={news.cover_image || `https://s.coze.cn/image/${index === 0 ? 'FrGnyaaa0_w' : index === 1 ? '-fGdaq2dZgw' : 'pyCO3sysppo'}/`} 
+                    alt={news.title} 
+                    className="w-full h-48 object-cover rounded-t-xl"
+                  />
+                  <div className="p-4 md:p-6">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <span className={`text-white text-xs px-2 py-1 rounded ${
+                        index === 0 ? 'bg-primary' : index === 1 ? 'bg-secondary' : 'bg-tertiary'
+                      }`}>{news.category}</span>
+                      <span className="text-text-secondary text-xs md:text-sm">
+                        {new Date(news.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <h3 className="text-base md:text-lg font-semibold text-text-primary mb-2 hover:text-primary line-clamp-2">{news.title}</h3>
+                    <p className="text-text-secondary text-xs md:text-sm mb-3 md:mb-4 line-clamp-2">
+                      {news.subtitle || '精彩内容，点击查看详情...'}
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-text-secondary text-xs md:text-sm truncate">
+                        <i className="fas fa-user mr-1"></i>{news.author}
+                      </span>
+                      <div className="flex items-center space-x-2 md:space-x-4 text-text-secondary text-xs md:text-sm">
+                        <span><i className="fas fa-eye mr-1"></i>{news.view_count}</span>
+                        <span className="hidden md:inline"><i className="fas fa-comment mr-1"></i>{news.comment_count}</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                </article>
+              ))
+            ) : (
+              <div className="col-span-full text-center py-8 text-text-secondary">
+                暂无最新资讯
               </div>
-            </article>
-
-            <article 
-              onClick={() => handleNewsCardClick('news2')}
-              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
-            >
-              <img 
-                src="https://s.coze.cn/image/-fGdaq2dZgw/" 
-                alt="雅迪新款电动车评测" 
-                className="w-full h-48 object-cover rounded-t-xl"
-              />
-              <div className="p-6">
-                <div className="flex items-center space-x-2 mb-2">
-                  <span className="bg-secondary text-white text-xs px-2 py-1 rounded">车型导购</span>
-                  <span className="text-text-secondary text-sm">5小时前</span>
-                </div>
-                <h3 className="text-lg font-semibold text-text-primary mb-2 hover:text-primary">雅迪冠能3 S9评测：续航与性能的完美平衡</h3>
-                <p className="text-text-secondary text-sm mb-4">经过一周的深度测试，这款车型在续航里程和动力表现上都有出色表现...</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-text-secondary text-sm">
-                    <i className="fas fa-user mr-1"></i>骑行达人
-                  </span>
-                  <div className="flex items-center space-x-4 text-text-secondary text-sm">
-                    <span><i className="fas fa-eye mr-1"></i>856</span>
-                    <span><i className="fas fa-comment mr-1"></i>18</span>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <article 
-              onClick={() => handleNewsCardClick('news3')}
-              className="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
-            >
-              <img 
-                src="https://s.coze.cn/image/pyCO3sysppo/" 
-                alt="电动车政策解读" 
-                className="w-full h-48 object-cover rounded-t-xl"
-              />
-              <div className="p-6">
-                <div className="flex items-center space-x-2 mb-2">
-                  <span className="bg-tertiary text-white text-xs px-2 py-1 rounded">行业新闻</span>
-                  <span className="text-text-secondary text-sm">1天前</span>
-                </div>
-                <h3 className="text-lg font-semibold text-text-primary mb-2 hover:text-primary">2024年电动车新国标政策全面解读</h3>
-                <p className="text-text-secondary text-sm mb-4">新政策对电动车生产、销售和使用将产生哪些影响，一文读懂...</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-text-secondary text-sm">
-                    <i className="fas fa-user mr-1"></i>政策研究员
-                  </span>
-                  <div className="flex items-center space-x-4 text-text-secondary text-sm">
-                    <span><i className="fas fa-eye mr-1"></i>2.1k</span>
-                    <span><i className="fas fa-comment mr-1"></i>45</span>
-                  </div>
-                </div>
-              </div>
-            </article>
+            )}
           </div>
         </section>
 
