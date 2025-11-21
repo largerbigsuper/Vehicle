@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useGlobalToast } from '../contexts/ToastContext';
 
 export interface ToastState {
   isVisible: boolean;
@@ -7,31 +7,19 @@ export interface ToastState {
 }
 
 export const useToast = () => {
-  const [toast, setToast] = useState<ToastState>({
-    isVisible: false,
-    message: '',
-    type: 'info'
-  });
+  const { showToast: globalShowToast } = useGlobalToast();
 
-  const showToast = (message: string, type: ToastState['type'] = 'info') => {
-    setToast({
-      isVisible: true,
-      message,
-      type
-    });
-
-    // 3秒后自动隐藏
-    setTimeout(() => {
-      setToast(prev => ({ ...prev, isVisible: false }));
-    }, 3000);
+  const showToast = (message: string, type: 'success' | 'error' | 'warning' | 'info' = 'info') => {
+    globalShowToast(message, type);
   };
 
   const hideToast = () => {
-    setToast(prev => ({ ...prev, isVisible: false }));
+    // 全局Toast自动管理，不需要手动隐藏
   };
 
+  // 返回兼容的接口
   return {
-    toast,
+    toast: { isVisible: false, message: '', type: 'info' as const },
     showToast,
     hideToast
   };

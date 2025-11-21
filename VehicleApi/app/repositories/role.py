@@ -66,15 +66,15 @@ class RoleRepository(BaseRepository[Role]):
     
     async def get_role_permissions(self, role_id: int) -> List[str]:
         """获取角色权限列表"""
-        result = await self.db.execute(
-            select(Role).where(Role.id == role_id)
-            .options(selectinload(Role.permissions))
-        )
-        role = result.scalar_one_or_none()
-        if not role:
-            return []
+        from ..models.role import role_permissions
         
-        return [perm.code for perm in role.permissions]
+        result = await self.db.execute(
+            select(Permission.code)
+            .select_from(Permission)
+            .join(role_permissions, Permission.id == role_permissions.c.permission_id)
+            .where(role_permissions.c.role_id == role_id)
+        )
+        return list(result.scalars().all())
     
     async def assign_permissions(self, role_id: int, permission_codes: List[str]) -> bool:
         """分配权限给角色"""

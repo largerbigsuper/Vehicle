@@ -2,8 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import AdminLayout from '../../../components/AdminLayout';
 import UserForm from '../../../components/UserForm';
+import Toast from '../../../components/Toast';
+import { useToast } from '../../../hooks/useToast';
 
 const UserCreatePage: React.FC = () => {
+  const { toast, showToast, hideToast } = useToast();
   return (
     <AdminLayout>
       <div className="p-6">
@@ -27,6 +30,8 @@ const UserCreatePage: React.FC = () => {
 
         {/* 创建表单 */}
         <UserForm isEdit={false} />
+        
+        <Toast {...toast} onClose={hideToast} />
       </div>
     </AdminLayout>
   );

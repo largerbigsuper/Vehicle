@@ -40,7 +40,7 @@ async def get_roles(
         "items": [
             {
                 **RoleResponse.model_validate(role).model_dump(),
-                "permissions": [perm.code for perm in role.permissions] if role.permissions else []
+                "permissions": await service.get_role_permissions(role.id)
             }
             for role in roles
         ],
@@ -63,7 +63,7 @@ async def get_role(
         raise ResourceNotFoundException("角色", role_id)
     
     role_data = RoleResponse.model_validate(role).model_dump()
-    role_data["permissions"] = [perm.code for perm in role.permissions] if role.permissions else []
+    role_data["permissions"] = await service.get_role_permissions(role_id)
     return role_data
 
 @router.post("/", response_model=SuccessResponse[RoleResponse])
@@ -77,7 +77,7 @@ async def create_role(
     """创建角色（需要权限）"""
     role = await service.create_role(role_data)
     response_data = RoleResponse.model_validate(role).model_dump()
-    response_data["permissions"] = [perm.code for perm in role.permissions] if role.permissions else []
+    response_data["permissions"] = await service.get_role_permissions(role.id)
     return response_data
 
 @router.put("/{role_id}", response_model=SuccessResponse[RoleResponse])
@@ -95,7 +95,7 @@ async def update_role(
         raise ResourceNotFoundException("角色", role_id)
     
     response_data = RoleResponse.model_validate(role).model_dump()
-    response_data["permissions"] = [perm.code for perm in role.permissions] if role.permissions else []
+    response_data["permissions"] = await service.get_role_permissions(role_id)
     return response_data
 
 @router.delete("/{role_id}", response_model=SuccessResponse[None])

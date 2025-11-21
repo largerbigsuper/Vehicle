@@ -2,9 +2,12 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import AdminLayout from '../../../components/AdminLayout';
 import UserForm from '../../../components/UserForm';
+import Toast from '../../../components/Toast';
+import { useToast } from '../../../hooks/useToast';
 
 const UserEditPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const { toast, showToast, hideToast } = useToast();
 
   return (
     <AdminLayout>
@@ -29,6 +32,8 @@ const UserEditPage: React.FC = () => {
 
         {/* 编辑表单 */}
         <UserForm userId={id} isEdit={true} />
+        
+        <Toast {...toast} onClose={hideToast} />
       </div>
     </AdminLayout>
   );

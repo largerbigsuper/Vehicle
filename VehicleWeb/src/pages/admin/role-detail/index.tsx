@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import Layout from '../../../components/Layout';
+import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import { useToast } from '../../../hooks/useToast';
 import { roleApi } from '../../../utils/api';
@@ -100,7 +100,7 @@ const RoleDetailPage: React.FC = () => {
   const groupedPermissions = groupPermissionsByCategory();
 
   return (
-    <Layout>
+    <AdminLayout>
       <div className="p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
@@ -200,7 +200,7 @@ const RoleDetailPage: React.FC = () => {
         
         <Toast {...toast} onClose={hideToast} />
       </div>
-    </Layout>
+    </AdminLayout>
   );
 };
 

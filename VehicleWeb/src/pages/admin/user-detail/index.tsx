@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import Layout from '../../../components/Layout';
+import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import { useToast } from '../../../hooks/useToast';
 import { userApi } from '../../../utils/api';
@@ -73,7 +73,7 @@ const UserDetailPage: React.FC = () => {
   }
 
   return (
-    <Layout>
+    <AdminLayout>
       <div className="p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
@@ -221,7 +221,7 @@ const UserDetailPage: React.FC = () => {
         
         <Toast {...toast} onClose={hideToast} />
       </div>
-    </Layout>
+    </AdminLayout>
   );
 };
 
