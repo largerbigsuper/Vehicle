@@ -71,6 +71,8 @@ class ApiClient {
     
     return this.handleResponse<T>(response);
   }
+
+
 }
 
 export const apiClient = new ApiClient(API_BASE_URL);
@@ -232,6 +234,61 @@ export const roleApi = {
   
   createPermissionsBatch: (permissions: any[]) =>
     apiClient.post('/permissions/batch', { permissions }),
+};
+
+// Brand Management API
+export const brandApi = {
+  getBrands: (params?: any) => {
+    const query = new URLSearchParams(params).toString();
+    return apiClient.get(`/brands${query ? `?${query}` : ''}`);
+  },
+  
+  getBrand: (id: string) =>
+    apiClient.get(`/brands/${id}`),
+  
+  createBrand: (data: any) =>
+    apiClient.post('/brands', data),
+  
+  updateBrand: (id: string, data: any) =>
+    apiClient.put(`/brands/${id}`, data),
+  
+  deleteBrand: (id: string) =>
+    apiClient.delete(`/brands/${id}`),
+};
+
+// Article Management API
+export const articleApi = {
+  getArticles: (params?: any) => {
+    const query = new URLSearchParams(params).toString();
+    return apiClient.get(`/articles/${query ? `?${query}` : ''}`);
+  },
+  
+  getArticle: (id: string) =>
+    apiClient.get(`/articles/${id}`),
+  
+  createArticle: (data: any) =>
+    apiClient.post('/articles/', data),
+  
+  updateArticle: (id: string, data: any) =>
+    apiClient.put(`/articles/${id}`, data),
+  
+  deleteArticle: (id: string) =>
+    apiClient.delete(`/articles/${id}`),
+  
+  updateArticleStatus: (id: string, status: string) =>
+    apiClient.put(`/articles/${id}/status`, { publish_status: status }),
+  
+  toggleArticleTop: (id: string, isTop: boolean) =>
+    apiClient.put(`/articles/${id}`, { is_top: isTop }),
+  
+  toggleArticleRecommend: (id: string, isRecommended: boolean) =>
+    apiClient.put(`/articles/${id}`, { is_recommended: isRecommended }),
+  
+  getCategories: () =>
+    apiClient.get('/articles/categories'),
+  
+  getLatestNews: (limit = 10) =>
+    apiClient.get(`/news/latest/?limit=${limit}`),
 };
 
 // File Upload API

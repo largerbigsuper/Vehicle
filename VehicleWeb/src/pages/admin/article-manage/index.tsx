@@ -6,6 +6,7 @@ import ConfirmDialog from '../../../components/ConfirmDialog';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useToast } from '../../../hooks/useToast';
 import { useConfirm } from '../../../hooks/useConfirm';
+import { articleApi } from '../../../utils/api';
 
 interface Article {
   id: string;
@@ -43,24 +44,7 @@ const ArticleManagePage: React.FC = () => {
   const [filterStatus, setFilterStatus] = useState('all');
   const mountedRef = useRef(false);
   
-  const API_BASE_URL = 'http://localhost:8000/api/v1';
-  
-  const apiRequest = async (url: string, options: RequestInit = {}) => {
-    const response = await fetch(`${API_BASE_URL}${url}`, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
-      ...options
-    });
-    
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: '请求失败' }));
-      throw new Error(error.detail || '请求失败');
-    }
-    
-    return response.json();
-  };
+
   
   const fetchArticles = async (page = 1) => {
     try {
@@ -76,7 +60,7 @@ const ArticleManagePage: React.FC = () => {
         params.append('keyword', searchKeyword);
       }
       
-      const response = await apiRequest(`/articles/?${params.toString()}`);
+      const response = await articleApi.getArticles(Object.fromEntries(params));
       setArticles(response.data.items);
       setTotalPages(response.data.total_pages);
       setTotal(response.data.total);
@@ -112,7 +96,7 @@ const ArticleManagePage: React.FC = () => {
     if (!confirmed) return;
     
     try {
-      await apiRequest(`/articles/${id}`, { method: 'DELETE' });
+      await articleApi.deleteArticle(id);
       showToast('🎉 删除成功', 'success');
       fetchArticles(currentPage);
     } catch (error: any) {
@@ -122,14 +106,31 @@ const ArticleManagePage: React.FC = () => {
   
   const handleStatusUpdate = async (id: string, status: string) => {
     try {
-      await apiRequest(`/articles/${id}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ publish_status: status })
-      });
+      await articleApi.updateArticleStatus(id, status);
       showToast('🎉 状态更新成功', 'success');
       fetchArticles(currentPage);
     } catch (error: any) {
       showToast(error.message || '状态更新失败', 'error');
+    }
+  };
+  
+  const handleToggleTop = async (id: string, isTop: boolean) => {
+    try {
+      await articleApi.toggleArticleTop(id, !isTop);
+      showToast(`🎉 ${!isTop ? '设置置顶' : '取消置顶'}成功`, 'success');
+      fetchArticles(currentPage);
+    } catch (error: any) {
+      showToast(error.message || '操作失败', 'error');
+    }
+  };
+  
+  const handleToggleRecommend = async (id: string, isRecommended: boolean) => {
+    try {
+      await articleApi.toggleArticleRecommend(id, !isRecommended);
+      showToast(`🎉 ${!isRecommended ? '设置推荐' : '取消推荐'}成功`, 'success');
+      fetchArticles(currentPage);
+    } catch (error: any) {
+      showToast(error.message || '操作失败', 'error');
     }
   };
   
@@ -315,38 +316,58 @@ const ArticleManagePage: React.FC = () => {
                           )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                          <div className="flex space-x-2">
+                          <div className="flex flex-wrap gap-1">
                             <Link
                               to={`/admin/article-edit?id=${article.id}`}
-                              className="text-primary hover:text-primary-dark"
+                              className="text-primary hover:text-primary-dark px-2 py-1 rounded hover:bg-blue-50"
                             >
                               编辑
                             </Link>
                             <Link
                               to={`/detail?articleId=${article.id}`}
-                              className="text-green-600 hover:text-green-900"
+                              className="text-green-600 hover:text-green-900 px-2 py-1 rounded hover:bg-green-50"
                               target="_blank"
                             >
                               预览
                             </Link>
+                            <button
+                              onClick={() => handleToggleTop(article.id, article.is_top)}
+                              className={`px-2 py-1 rounded text-xs ${
+                                article.is_top 
+                                  ? 'text-red-600 hover:text-red-900 hover:bg-red-50' 
+                                  : 'text-orange-600 hover:text-orange-900 hover:bg-orange-50'
+                              }`}
+                            >
+                              {article.is_top ? '取消置顶' : '置顶'}
+                            </button>
+                            <button
+                              onClick={() => handleToggleRecommend(article.id, article.is_recommended)}
+                              className={`px-2 py-1 rounded text-xs ${
+                                article.is_recommended 
+                                  ? 'text-purple-600 hover:text-purple-900 hover:bg-purple-50' 
+                                  : 'text-blue-600 hover:text-blue-900 hover:bg-blue-50'
+                              }`}
+                            >
+                              {article.is_recommended ? '取消推荐' : '推荐'}
+                            </button>
                             {article.publish_status === 'unpublished' ? (
                               <button
                                 onClick={() => handleStatusUpdate(article.id, 'published')}
-                                className="text-blue-600 hover:text-blue-900"
+                                className="text-green-600 hover:text-green-900 px-2 py-1 rounded hover:bg-green-50 text-xs"
                               >
                                 发布
                               </button>
                             ) : (
                               <button
                                 onClick={() => handleStatusUpdate(article.id, 'unpublished')}
-                                className="text-yellow-600 hover:text-yellow-900"
+                                className="text-yellow-600 hover:text-yellow-900 px-2 py-1 rounded hover:bg-yellow-50 text-xs"
                               >
                                 下线
                               </button>
                             )}
                             <button
                               onClick={() => handleDelete(article.id, article.title)}
-                              className="text-red-600 hover:text-red-900"
+                              className="text-red-600 hover:text-red-900 px-2 py-1 rounded hover:bg-red-50 text-xs"
                             >
                               删除
                             </button>
