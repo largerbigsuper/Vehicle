@@ -304,7 +304,7 @@ const PermissionManagePage: React.FC = () => {
                             </div>
                             <div className="flex items-center space-x-2">
                               <Link
-                                to={`/permission-detail/${permission.id}`}
+                                to={`/admin/permission-detail/${permission.id}`}
                                 className="text-green-600 hover:text-green-900 transition-colors"
                               >
                                 <i className="fas fa-eye"></i>
