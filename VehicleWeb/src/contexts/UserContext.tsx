@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useAuth } from './AuthContext';
 
 interface UserProfile {
   id: number;
@@ -28,6 +29,7 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const { isAuthenticated } = useAuth();
 
   const fetchUser = async () => {
     try {
@@ -69,8 +71,14 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   useEffect(() => {
-    fetchUser();
-  }, []);
+    // 只有在认证状态为true时才获取用户信息
+    if (isAuthenticated) {
+      fetchUser();
+    } else {
+      setUser(null);
+      setLoading(false);
+    }
+  }, [isAuthenticated]);
 
   return (
     <UserContext.Provider value={{ user, loading, fetchUser, updateUser, logout }}>

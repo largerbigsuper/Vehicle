@@ -7,7 +7,9 @@ import appRouter from './router';
 const App: React.FC = () => {
   return (
     <AuthProvider>
-      <RouterProvider router={appRouter} />
+      <UserProvider>
+        <RouterProvider router={appRouter} />
+      </UserProvider>
     </AuthProvider>
   );
 };

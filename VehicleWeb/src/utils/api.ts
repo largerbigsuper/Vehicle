@@ -158,7 +158,7 @@ export const vehicleApi = {
 export const userApi = {
   getUsers: (params?: any) => {
     const query = new URLSearchParams(params).toString();
-    return apiClient.get(`/users${query ? `?${query}` : ''}`);
+    return apiClient.get(`/users/${query ? `?${query}` : ''}`);
   },
   
   getUser: (id: string) =>
@@ -195,7 +195,7 @@ export const userApi = {
 // Role Management API
 export const roleApi = {
   getRoles: () =>
-    apiClient.get('/roles'),
+    apiClient.get('/roles/'),
   
   getRoleById: (id: string) =>
     apiClient.get(`/roles/${id}`),
@@ -210,7 +210,7 @@ export const roleApi = {
     apiClient.delete(`/roles/${id}`),
   
   getPermissions: () =>
-    apiClient.get('/permissions'),
+    apiClient.get('/permissions/'),
   
   assignRoleToUser: (userId: string, roleId: string) =>
     apiClient.post(`/users/${userId}/roles`, { role_id: roleId }),
@@ -219,7 +219,7 @@ export const roleApi = {
     apiClient.delete(`/users/${userId}/roles/${roleId}`),
   
   createPermission: (data: any) =>
-    apiClient.post('/permissions', data),
+    apiClient.post('/permissions/', data),
   
   updatePermission: (id: string, data: any) =>
     apiClient.put(`/permissions/${id}`, data),

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Toast from '../../components/Toast';
 import ConfirmDialog from '../../components/ConfirmDialog';
@@ -31,21 +31,53 @@ const UserManagePage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [selectedUsers, setSelectedUsers] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    loadUsers();
-  }, [searchTerm, statusFilter]);
-
+  const requestIdRef = useRef(0);
+  
   const loadUsers = async () => {
+    const currentRequestId = ++requestIdRef.current;
+    console.log(`[${currentRequestId}] Starting loadUsers request`, {
+      searchTerm,
+      statusFilter,
+      timestamp: new Date().toISOString()
+    });
+    
     try {
       setLoading(true);
       const response = await userApi.getUsers({ search: searchTerm, status: statusFilter });
+      
+      console.log(`[${currentRequestId}] Received response`, {
+        dataLength: response.data?.items?.length || response.data?.length || 0,
+        timestamp: new Date().toISOString()
+      });
+      
       setUsers(response.data.items || response.data || []);
     } catch (error: any) {
+      console.error(`[${currentRequestId}] Request failed:`, error);
       showToast(error.message || '加载用户列表失败', 'error');
     } finally {
       setLoading(false);
+      console.log(`[${currentRequestId}] Request completed`);
     }
   };
+
+  const mountedRef = useRef(false);
+  
+  useEffect(() => {
+    // 防止 StrictMode 在开发环境下的重复执行
+    if (mountedRef.current) {
+      console.log('UserManagePage already mounted, skipping duplicate call');
+      return;
+    }
+    
+    mountedRef.current = true;
+    console.log('UserManagePage mounted, calling loadUsers');
+    loadUsers();
+    
+    return () => {
+      console.log('UserManagePage unmounting');
+      mountedRef.current = false;
+    };
+  }, []);
 
   const handleStatusChange = async (userId: number, isActive: boolean) => {
     const statusText = isActive ? '激活' : '禁用';
@@ -187,16 +219,29 @@ const UserManagePage: React.FC = () => {
         <section className="bg-white rounded-xl shadow-card p-4 md:p-6 mb-4 md:mb-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
           <div className="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
-            <input
-              type="text"
-              placeholder="搜索用户名或邮箱..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <div className="flex space-x-2">
+              <input
+                type="text"
+                placeholder="搜索用户名或邮箱..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && loadUsers()}
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                onClick={loadUsers}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                <i className="fas fa-search"></i>
+              </button>
+            </div>
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                // 筛选改变时立即搜索
+                setTimeout(loadUsers, 100);
+              }}
               className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">所有状态</option>
@@ -304,6 +349,13 @@ const UserManagePage: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex items-center space-x-2">
+                        <Link
+                          to={`/user-detail/${user.id}`}
+                          className="text-green-600 hover:text-green-900 transition-colors"
+                          title="查看详情"
+                        >
+                          <i className="fas fa-eye"></i>
+                        </Link>
                         <Link
                           to={`/user-edit/${user.id}`}
                           className="text-blue-600 hover:text-blue-900 transition-colors"

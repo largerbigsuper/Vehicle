@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Brand } from '../p-brand/types';
 import ConfirmDialog from '../../components/ConfirmDialog';
@@ -18,6 +18,7 @@ const BrandManagePage: React.FC = () => {
   const [filteredBrands, setFilteredBrands] = useState<Brand[]>([]);
   const [brandSearchTerm, setBrandSearchTerm] = useState('');
   const [regionFilterValue, setRegionFilterValue] = useState('');
+  const mountedRef = useRef(false);
   
   const API_BASE_URL = 'http://localhost:8000/api/v1';
   
@@ -118,8 +119,11 @@ const BrandManagePage: React.FC = () => {
   };
   
   useEffect(() => {
+    if (mountedRef.current) return;
+    mountedRef.current = true;
     document.title = '品牌管理 - 懂摩帝';
     fetchBrands();
+    return () => { mountedRef.current = false; };
   }, [currentPage, pageSize]);
   
   useEffect(() => {

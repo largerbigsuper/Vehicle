@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Toast from '../../components/Toast';
 import ConfirmDialog from '../../components/ConfirmDialog';
@@ -40,6 +40,7 @@ const ArticleManagePage: React.FC = () => {
   const [searchKeyword, setSearchKeyword] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
+  const mountedRef = useRef(false);
   
   const API_BASE_URL = 'http://localhost:8000/api/v1';
   
@@ -86,8 +87,11 @@ const ArticleManagePage: React.FC = () => {
   };
   
   useEffect(() => {
+    if (mountedRef.current) return;
+    mountedRef.current = true;
     fetchArticles(1);
     setCurrentPage(1);
+    return () => { mountedRef.current = false; };
   }, [filterType, searchKeyword]);
   
   const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {

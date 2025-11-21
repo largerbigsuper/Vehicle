@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Toast from '../../components/Toast';
 import ConfirmDialog from '../../components/ConfirmDialog';
@@ -28,11 +28,15 @@ const PermissionManagePage: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState('');
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set());
+  const mountedRef = useRef(false);
 
   const categories = ['用户管理', '角色管理', '内容管理', '系统管理'];
 
   useEffect(() => {
+    if (mountedRef.current) return;
+    mountedRef.current = true;
     loadPermissions();
+    return () => { mountedRef.current = false; };
   }, []);
 
   const loadPermissions = async () => {
@@ -293,6 +297,12 @@ const PermissionManagePage: React.FC = () => {
                               <p className="text-xs text-gray-500 mt-1">{permission.description}</p>
                             </div>
                             <div className="flex items-center space-x-2">
+                              <Link
+                                to={`/permission-detail/${permission.id}`}
+                                className="text-green-600 hover:text-green-900 transition-colors"
+                              >
+                                <i className="fas fa-eye"></i>
+                              </Link>
                               <button
                                 onClick={(e) => {
                                   e.preventDefault();

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Toast from '../../components/Toast';
 import ConfirmDialog from '../../components/ConfirmDialog';
@@ -50,6 +50,7 @@ const VehicleManage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
+  const mountedRef = useRef(false);
   const [formData, setFormData] = useState({
     model_name: '',
     brand: '',
@@ -67,7 +68,10 @@ const VehicleManage: React.FC = () => {
   });
 
   useEffect(() => {
+    if (mountedRef.current) return;
+    mountedRef.current = true;
     fetchVehicles();
+    return () => { mountedRef.current = false; };
   }, []);
 
   const fetchVehicles = async () => {

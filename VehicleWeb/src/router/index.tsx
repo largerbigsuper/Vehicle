@@ -1,7 +1,6 @@
 import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
-import { UserProvider } from '../contexts/UserContext';
 import Layout from '../components/Layout';
 import ProtectedRoute from '../components/ProtectedRoute';
 
@@ -31,8 +30,11 @@ import P_user_create from '../pages/p-user-create';
 import P_user_edit from '../pages/p-user-edit';
 import P_role_manage from '../pages/p-role-manage';
 import P_role_edit from '../pages/p-role-edit';
+import P_role_detail from '../pages/p-role-detail';
 import P_permission_manage from '../pages/p-permission-manage';
 import P_permission_edit from '../pages/p-permission-edit';
+import P_permission_detail from '../pages/p-permission-detail';
+import P_user_detail from '../pages/p-user-detail';
 import P_admin from '../pages/p-admin';
 import P_login from '../pages/p-login';
 import NotFoundPage from './NotFoundPage';
@@ -54,11 +56,9 @@ function Listener() {
   }, [location]);
 
   return (
-    <UserProvider>
-      <Layout>
-        <Outlet />
-      </Layout>
-    </UserProvider>
+    <Layout>
+      <Outlet />
+    </Layout>
   );
 }
 
@@ -366,6 +366,7 @@ const router = createBrowserRouter([
     ),
     errorElement: <ErrorPage />,
   },
+
       {
     path: '/permission-manage',
     element: (
@@ -399,6 +400,8 @@ const router = createBrowserRouter([
     ),
     errorElement: <ErrorPage />,
   },
+
+
       {
     path: '/admin',
     element: (
@@ -416,6 +419,40 @@ const router = createBrowserRouter([
     element: <NotFoundPage />,
   },
     ]
+  },
+  {
+    path: '/user-detail/:id',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_user_detail />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/role-detail/:id',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_role_detail />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: '/permission-detail/:id',
+    element: (
+      <ErrorBoundary>
+        <ProtectedRoute>
+          <P_permission_detail />
+        </ProtectedRoute>
+      </ErrorBoundary>
+    ),
+    errorElement: <ErrorPage />,
+  }
   }
 ]);
 
