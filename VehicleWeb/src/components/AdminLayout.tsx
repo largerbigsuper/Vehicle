@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useUser } from '../contexts/UserContext';
 import BaseLayout from './BaseLayout';
 
 const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
+  const { user } = useUser();
 
   const adminMenuItems = [
     {
@@ -89,7 +91,7 @@ const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                 alt="用户头像"
                 className="w-8 h-8 rounded-full ring-2 ring-primary/20"
               />
-              <span className="hidden md:block text-sm font-medium text-text-primary">{user?.username}</span>
+              <span className="hidden md:block text-sm font-medium text-text-primary">{user?.nickname || user?.username}</span>
               <button
                 onClick={handleLogout}
                 className="p-2 rounded-lg text-text-secondary hover:text-red-600 hover:bg-red-50 transition-colors"

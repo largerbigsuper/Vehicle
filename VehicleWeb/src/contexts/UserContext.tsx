@@ -71,14 +71,15 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   useEffect(() => {
-    // 只有在认证状态为true时才获取用户信息
-    if (isAuthenticated) {
+    // 直接检查token而不依赖AuthContext的状态
+    const token = localStorage.getItem('access_token');
+    if (token) {
       fetchUser();
     } else {
       setUser(null);
       setLoading(false);
     }
-  }, [isAuthenticated]);
+  }, []);
 
   return (
     <UserContext.Provider value={{ user, loading, fetchUser, updateUser, logout }}>
