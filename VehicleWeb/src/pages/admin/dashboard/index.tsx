@@ -1,8 +1,45 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import AdminLayout from '../../../components/AdminLayout';
+import { useToast } from '../../../hooks/useToast';
+import { apiClient } from '../../../utils/api';
 
 const AdminPage: React.FC = () => {
+  const { showToast } = useToast();
+  const [stats, setStats] = useState({
+    users: 0,
+    vehicles: 0,
+    articles: 0,
+    brands: 0
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadStats();
+  }, []);
+
+  const loadStats = async () => {
+    try {
+      const [usersRes, vehiclesRes, articlesRes, brandsRes] = await Promise.all([
+        apiClient.get('/stats/users/count'),
+        apiClient.get('/stats/vehicles/count'),
+        apiClient.get('/stats/articles/count'),
+        apiClient.get('/stats/brands/count')
+      ]);
+      
+      setStats({
+        users: usersRes.data?.count || 0,
+        vehicles: vehiclesRes.data?.count || 0,
+        articles: articlesRes.data?.count || 0,
+        brands: brandsRes.data?.count || 0
+      });
+    } catch (error: any) {
+      showToast('加载统计数据失败', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const adminModules = [
     {
       title: '用户管理',
@@ -91,28 +128,36 @@ const AdminPage: React.FC = () => {
             <div className="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3">
               <i className="fas fa-users text-blue-600 text-xl"></i>
             </div>
-            <div className="text-2xl font-bold text-gray-900">1,234</div>
+            <div className="text-2xl font-bold text-gray-900">
+              {loading ? '...' : stats.users.toLocaleString()}
+            </div>
             <div className="text-sm text-gray-500">总用户数</div>
           </div>
           <div className="text-center">
             <div className="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3">
               <i className="fas fa-car text-green-600 text-xl"></i>
             </div>
-            <div className="text-2xl font-bold text-gray-900">567</div>
+            <div className="text-2xl font-bold text-gray-900">
+              {loading ? '...' : stats.vehicles.toLocaleString()}
+            </div>
             <div className="text-sm text-gray-500">车辆数量</div>
           </div>
           <div className="text-center">
             <div className="bg-purple-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3">
               <i className="fas fa-newspaper text-purple-600 text-xl"></i>
             </div>
-            <div className="text-2xl font-bold text-gray-900">89</div>
+            <div className="text-2xl font-bold text-gray-900">
+              {loading ? '...' : stats.articles.toLocaleString()}
+            </div>
             <div className="text-sm text-gray-500">文章数量</div>
           </div>
           <div className="text-center">
             <div className="bg-orange-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3">
               <i className="fas fa-tags text-orange-600 text-xl"></i>
             </div>
-            <div className="text-2xl font-bold text-gray-900">23</div>
+            <div className="text-2xl font-bold text-gray-900">
+              {loading ? '...' : stats.brands.toLocaleString()}
+            </div>
             <div className="text-sm text-gray-500">品牌数量</div>
           </div>
         </div>

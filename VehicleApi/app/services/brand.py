@@ -9,13 +9,17 @@ from ..core.error_codes import ErrorCode
 from ..repositories.brand import BrandRepository
 from ..schemas.brand import BrandCreate, BrandUpdate, BrandResponse, BrandListResponse
 from ..models.brand import Brand
+from .base import BusinessService
 
-class BrandService:
+class BrandService(BusinessService[Brand]):
     """品牌服务类"""
     
     def __init__(self, db: AsyncSession):
-        self.db = db
+        super().__init__(db)
         self._repository = BrandRepository(db)
+    
+    def get_repository(self):
+        return self._repository
     
     async def create_brand(self, brand_data: BrandCreate) -> BrandResponse:
         """创建品牌"""

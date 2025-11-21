@@ -8,12 +8,13 @@ from datetime import datetime
 
 from ..models.article import Article
 from ..schemas.article import ArticleCreate, ArticleUpdate
+from .base import BaseRepository
 
-class ArticleRepository:
+class ArticleRepository(BaseRepository[Article]):
     """文章仓储类"""
     
     def __init__(self, db: AsyncSession):
-        self.db = db
+        super().__init__(db, Article)
     
     async def create(self, article_data: ArticleCreate) -> Article:
         """创建文章"""
