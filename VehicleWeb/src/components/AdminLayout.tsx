@@ -39,9 +39,8 @@ const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     }
   ];
 
-  const handleLogout = () => {
-    logout();
-    // 同步更新UserContext
+  const handleLogout = async () => {
+    await logout();
     window.location.href = '/';
   };
 
@@ -60,7 +59,7 @@ const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const rightContent = (
     <>
       <Link
-        to="/"
+        to="/home"
         className="flex items-center space-x-2 px-3 py-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-light transition-colors"
       >
         <i className="fas fa-home"></i>
@@ -112,7 +111,7 @@ const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       showMobileMask={!isSidebarCollapsed}
       sidebarCollapsed={isSidebarCollapsed}
     >
-      <div className="p-6">
+      <div className="pt-12 p-6">
         {children}
       </div>
     </BaseLayout>

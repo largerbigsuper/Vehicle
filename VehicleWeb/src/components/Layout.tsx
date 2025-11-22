@@ -125,7 +125,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   </Link>
                   <div className="border-t border-gray-200 my-1"></div>
                   <button 
-                    onClick={() => { logout(); setShowUserMenu(false); navigate('/home'); }}
+                    onClick={async () => { await logout(); setShowUserMenu(false); window.location.href = '/'; }}
                     className="w-full flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                   >
                     <i className="fas fa-sign-out-alt mr-3"></i>
