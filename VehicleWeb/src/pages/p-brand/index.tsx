@@ -10,6 +10,7 @@ import { useConfirm } from '../../hooks/useConfirm';
 import Toast from '../../components/Toast';
 import Breadcrumb from '../../components/Breadcrumb';
 import { useToast } from '../../hooks/useToast';
+import { brandApi } from '../../utils/api';
 
 const BrandManagementPage: React.FC = () => {
   const navigate = useNavigate();
@@ -20,35 +21,7 @@ const BrandManagementPage: React.FC = () => {
   const [brandsData, setBrandsData] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(false);
   
-  // API基础URL
-  const API_BASE_URL = 'http://localhost:8000/api/v1';
-  
-  // 获取认证token
-  const getAuthToken = () => {
-    return localStorage.getItem('access_token');
-  };
-  
-  // API请求封装
-  const apiRequest = async (url: string, options: RequestInit = {}) => {
-    const token = getAuthToken();
-    const headers = {
-      'Content-Type': 'application/json',
-      ...(token && { 'Authorization': `Bearer ${token}` }),
-      ...options.headers,
-    };
-    
-    const response = await fetch(`${API_BASE_URL}${url}`, {
-      ...options,
-      headers,
-    });
-    
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: '请求失败' }));
-      throw new Error(error.detail || '请求失败');
-    }
-    
-    return response.json();
-  };
+
   
   // 获取品牌列表
   const fetchBrands = async (searchParams?: {
@@ -61,18 +34,19 @@ const BrandManagementPage: React.FC = () => {
       setLoading(true);
       
       // 构建查询参数
-      const params = new URLSearchParams();
-      params.append('page', (searchParams?.page || currentPage).toString());
-      params.append('page_size', (searchParams?.pageSize || pageSize).toString());
+      const params: any = {
+        page: searchParams?.page || currentPage,
+        page_size: searchParams?.pageSize || pageSize
+      };
       
       if (searchParams?.keyword) {
-        params.append('keyword', searchParams.keyword);
+        params.keyword = searchParams.keyword;
       }
       if (searchParams?.country && searchParams.country !== '') {
-        params.append('country', searchParams.country);
+        params.country = searchParams.country;
       }
       
-      const response = await apiRequest(`/brands?${params.toString()}`);
+      const response = await brandApi.getBrands(params);
       
       // 转换API数据格式到前端格式
       const brands = response.data.items.map((item: any) => ({
@@ -245,12 +219,9 @@ const BrandManagementPage: React.FC = () => {
     }
     
     try {
-      await apiRequest('/brands', {
-        method: 'POST',
-        body: JSON.stringify({
-          ...newBrandData,
-          sort_order: 0
-        })
+      await brandApi.createBrand({
+        ...newBrandData,
+        sort_order: 0
       });
       
       showToast('🎉 品牌添加成功', 'success');
@@ -285,12 +256,9 @@ const BrandManagementPage: React.FC = () => {
     if (!newName || newName === brand.name) return;
     
     try {
-      await apiRequest(`/brands/${brandId}`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          display_name: newName,
-          description: brand.description
-        })
+      await brandApi.updateBrand(brandId, {
+        display_name: newName,
+        description: brand.description
       });
       
       showToast('🎉 品牌更新成功', 'success');
@@ -342,9 +310,7 @@ const BrandManagementPage: React.FC = () => {
     if (!confirmed) return;
     
     try {
-      await apiRequest(`/brands/${brandId}`, {
-        method: 'DELETE'
-      });
+      await brandApi.deleteBrand(brandId);
       
       showToast('🎉 品牌删除成功', 'success');
       fetchBrands({ page: currentPage, pageSize: pageSize }); // 重新获取品牌列表

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import AdminLayout from '../../../components/AdminLayout';
 import { useToast } from '../../../hooks/useToast';
-import { apiClient } from '../../../utils/api';
+import { statsApi } from '../../../utils/api';
 
 const AdminPage: React.FC = () => {
   const { showToast } = useToast();
@@ -21,10 +21,10 @@ const AdminPage: React.FC = () => {
   const loadStats = async () => {
     try {
       const [usersRes, vehiclesRes, articlesRes, brandsRes] = await Promise.all([
-        apiClient.get('/stats/users/count'),
-        apiClient.get('/stats/vehicles/count'),
-        apiClient.get('/stats/articles/count'),
-        apiClient.get('/stats/brands/count')
+        statsApi.getUsersCount(),
+        statsApi.getVehiclesCount(),
+        statsApi.getArticlesCount(),
+        statsApi.getBrandsCount()
       ]);
       
       setStats({

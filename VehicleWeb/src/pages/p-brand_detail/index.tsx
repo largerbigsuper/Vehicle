@@ -5,6 +5,7 @@ import Toast from '../../components/Toast';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { useToast } from '../../hooks/useToast';
 import { useConfirm } from '../../hooks/useConfirm';
+import { brandApi } from '../../utils/api';
 import styles from './styles.module.css';
 
 interface BrandData {
@@ -30,41 +31,11 @@ const BrandDetailPage: React.FC = () => {
   const { toast, showToast, hideToast } = useToast();
   const { confirmState, confirm } = useConfirm();
   
-  // API基础URL
-  const API_BASE_URL = 'http://localhost:8000/api/v1';
-  
-  // 获取认证token
-  const getAuthToken = () => {
-    return localStorage.getItem('access_token');
-  };
-  
-  // API请求封装
-  const apiRequest = async (url: string, options: RequestInit = {}) => {
-    const token = getAuthToken();
-    const headers = {
-      'Content-Type': 'application/json',
-      ...(token && { 'Authorization': `Bearer ${token}` }),
-      ...options.headers,
-    };
-    
-    const response = await fetch(`${API_BASE_URL}${url}`, {
-      ...options,
-      headers,
-    });
-    
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: '请求失败' }));
-      throw new Error(error.detail || '请求失败');
-    }
-    
-    return response.json();
-  };
-  
   // 获取品牌详情
   const fetchBrandDetail = async (brandId: string) => {
     try {
       setLoading(true);
-      const response = await apiRequest(`/brands/${brandId}`);
+      const response = await brandApi.getBrandById(brandId);
       setBrandData(response.data);
     } catch (error: any) {
       console.error('获取品牌详情失败:', error);

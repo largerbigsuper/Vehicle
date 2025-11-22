@@ -7,6 +7,7 @@ import Layout from '../../components/Layout';
 import Toast from '../../components/Toast';
 import Breadcrumb from '../../components/Breadcrumb';
 import { useToast } from '../../hooks/useToast';
+import { articleApi } from '../../utils/api';
 
 interface ModificationCard {
   id: string;
@@ -34,16 +35,11 @@ const ModificationPage: React.FC = () => {
   const [articles, setArticles] = useState<any[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   
-  // API基础URL
-  const API_BASE_URL = 'http://localhost:8000/api/v1';
-  
   // 获取分类列表
   const fetchCategories = async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/articles/categories?article_type=modification`);
-      if (!response.ok) throw new Error('获取分类失败');
-      const data = await response.json();
-      setCategories(data.data || []);
+      const response = await articleApi.getCategories('modification');
+      setCategories(response.data || []);
     } catch (error: any) {
       console.error('获取分类失败:', error.message);
       setCategories([]);
@@ -54,20 +50,20 @@ const ModificationPage: React.FC = () => {
   const fetchModificationArticles = async (category?: string, sort?: string) => {
     try {
       setLoading(true);
-      const params = new URLSearchParams();
-      params.append('page', '1');
-      params.append('page_size', '20');
+      const params: any = {
+        page: 1,
+        page_size: 20
+      };
+      
       if (category && category !== 'all') {
-        params.append('category', category);
+        params.category = category;
       }
       if (sort) {
-        params.append('sort_by', sort);
+        params.sort_by = sort;
       }
       
-      const response = await fetch(`${API_BASE_URL}/articles/modification?${params.toString()}`);
-      if (!response.ok) throw new Error('获取数据失败');
-      const data = await response.json();
-      setArticles(data.data.items || []);
+      const response = await articleApi.getArticles('modification', params);
+      setArticles(response.data.items || []);
     } catch (error: any) {
       showToast(error.message || '获取改装知识失败', 'error');
       setArticles([]);

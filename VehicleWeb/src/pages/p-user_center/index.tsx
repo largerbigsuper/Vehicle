@@ -85,35 +85,17 @@ const UserCenter: React.FC = () => {
 
   const updateUserProfile = async (profileData: any) => {
     try {
-      const token = localStorage.getItem('access_token');
-      if (!token) {
-        navigate('/login');
-        return;
-      }
-
-      const response = await fetch('http://localhost:8000/api/v1/users/me', {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(profileData)
-      });
-
-      if (response.ok) {
-        const result = await response.json();
-        updateUser(result.data);
-        return true;
-      } else if (response.status === 401) {
+      const { userApi } = await import('../../utils/api');
+      const result = await userApi.updateProfile(profileData);
+      updateUser(result.data);
+      return true;
+    } catch (error: any) {
+      if (error.message.includes('401')) {
         localStorage.removeItem('access_token');
         navigate('/login');
       } else {
-        const error = await response.json();
-        alert(error.detail || '更新失败');
+        showToast(error.message || '更新失败', 'error');
       }
-    } catch (error) {
-      console.error('更新用户信息错误:', error);
-      alert('更新失败，请重试');
     }
     return false;
   };
@@ -262,37 +244,19 @@ const UserCenter: React.FC = () => {
 
     setUploading(true);
     try {
-      const token = localStorage.getItem('access_token');
-      if (!token) {
+      const { uploadApi } = await import('../../utils/api');
+      const result = await uploadApi.uploadFile(file);
+      const avatarUrl = `http://localhost:8000${result.data.url}`;
+      setEditForm(prev => ({
+        ...prev,
+        avatar: avatarUrl
+      }));
+    } catch (error: any) {
+      if (error.message.includes('401')) {
         navigate('/login');
-        return;
-      }
-
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const response = await fetch('http://localhost:8000/api/v1/oss/upload', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
-        body: formData
-      });
-
-      if (response.ok) {
-        const result = await response.json();
-        const avatarUrl = `http://localhost:8000${result.data.url}`;
-        setEditForm(prev => ({
-          ...prev,
-          avatar: avatarUrl
-        }));
       } else {
-        const error = await response.json();
-        showToast(error.detail || '上传失败 😔', 'error');
+        showToast(error.message || '上传失败 😔', 'error');
       }
-    } catch (error) {
-      console.error('上传错误:', error);
-      showToast('上传失败，请重试 😔', 'error');
     } finally {
       setUploading(false);
     }

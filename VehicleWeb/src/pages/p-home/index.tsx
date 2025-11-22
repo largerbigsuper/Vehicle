@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../../components/Layout';
-import { apiClient } from '../../utils/api';
+import { apiClient, vehicleApi, articleApi } from '../../utils/api';
 
 interface Vehicle {
   id: string;
@@ -58,9 +58,9 @@ const HomePage: React.FC = () => {
       
       // 并行加载所有数据
       const [vehiclesRes, newsRes, modificationsRes] = await Promise.allSettled([
-        apiClient.get('/vehicles/popular?limit=4'),
-        apiClient.get('/news/latest/?limit=3'),
-        apiClient.get('/modification/featured/?limit=3')
+        vehicleApi.getPopularVehicles(4),
+        articleApi.getLatestNews(3),
+        articleApi.getFeaturedModifications(3)
       ]);
       
       if (vehiclesRes.status === 'fulfilled') {
