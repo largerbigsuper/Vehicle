@@ -313,6 +313,11 @@ export const articleApi = {
     apiClient.get(`/modification/featured/?limit=${limit}`, false),
   
   // 管理接口（需要权限）
+  getAllArticles: (params?: any) => {
+    const query = new URLSearchParams(params).toString();
+    return apiClient.get(`/articles/${query ? `?${query}` : ''}`, true);
+  },
+  
   createArticle: (data: any) =>
     apiClient.post('/articles/', data, true),
   

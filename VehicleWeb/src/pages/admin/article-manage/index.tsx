@@ -49,18 +49,19 @@ const ArticleManagePage: React.FC = () => {
   const fetchArticles = async (page = 1) => {
     try {
       setLoading(true);
-      const params = new URLSearchParams();
-      params.append('page', page.toString());
-      params.append('page_size', '20');
+      const params: any = {
+        page: page.toString(),
+        page_size: '20'
+      };
       
       if (filterType !== 'all') {
-        params.append('article_type', filterType);
+        params.article_type = filterType;
       }
       if (searchKeyword) {
-        params.append('keyword', searchKeyword);
+        params.keyword = searchKeyword;
       }
       
-      const response = await articleApi.getArticles(Object.fromEntries(params));
+      const response = await articleApi.getAllArticles(params);
       setArticles(response.data.items);
       setTotalPages(response.data.total_pages);
       setTotal(response.data.total);
