@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Layout from '../../components/Layout';
 import Breadcrumb from '../../components/Breadcrumb';
 import Toast from '../../components/Toast';
 import ConfirmDialog from '../../components/ConfirmDialog';
@@ -267,17 +268,16 @@ const ComparePage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-3 md:p-4 lg:p-6">
-        <Breadcrumb 
-          items={[
-            { label: '首页', path: '/' },
-            { label: '产品对比', path: '/compare' }
-          ]}
-          className="mb-4 md:mb-6"
-        />
-        
+    <Layout>
         <div className="bg-gradient-to-r from-teal-600 to-cyan-600 rounded-2xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
+          
+          <Breadcrumb 
+            items={[
+              { label: '首页', path: '/' },
+              { label: '产品对比', path: '/compare' }
+            ]}
+            className="mb-4 md:mb-6"
+          />
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-xl md:text-2xl lg:text-4xl font-bold mb-2 md:mb-3">产品对比</h1>
@@ -345,11 +345,9 @@ const ComparePage: React.FC = () => {
             </div>
           </section>
         )}
-      </div>
-      
       <ConfirmDialog {...confirmState} />
       <Toast {...toast} onClose={hideToast} />
-    </div>
+    </Layout>
   );
 };
 

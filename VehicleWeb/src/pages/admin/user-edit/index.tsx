@@ -11,7 +11,6 @@ const UserEditPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6">
         {/* 页面头部 */}
       <div className="bg-gradient-to-r from-orange-600 to-red-600 rounded-xl p-6 mb-6 text-white shadow-lg">
         <nav className="text-sm text-orange-100 mb-4">
@@ -34,7 +33,6 @@ const UserEditPage: React.FC = () => {
         <UserForm userId={id} isEdit={true} />
         
         <Toast {...toast} onClose={hideToast} />
-      </div>
     </AdminLayout>
   );
 };

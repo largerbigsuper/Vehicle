@@ -171,7 +171,6 @@ const PermissionManagePage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6">
         {/* 页面头部 */}
       <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl p-6 mb-6 text-white shadow-lg">
         <nav className="text-sm text-indigo-100 mb-4">
@@ -350,7 +349,6 @@ const PermissionManagePage: React.FC = () => {
         
         <ConfirmDialog {...confirmState} />
         <Toast {...toast} onClose={hideToast} />
-      </div>
     </AdminLayout>
   );
 };

@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import Layout from '../../components/Layout';
+import Toast from '../../components/Toast';
+import ConfirmDialog from '../../components/ConfirmDialog';
+import { useToast } from '../../hooks/useToast';
+import { useConfirm } from '../../hooks/useConfirm';
 import styles from './styles.module.css';
 
 interface BrandData {
@@ -22,6 +27,8 @@ const BrandDetailPage: React.FC = () => {
   const [brandData, setBrandData] = useState<BrandData | null>(null);
   const [loading, setLoading] = useState(false);
   const [isFavorited, setIsFavorited] = useState(false);
+  const { toast, showToast, hideToast } = useToast();
+  const { confirmState, confirm } = useConfirm();
   
   // API基础URL
   const API_BASE_URL = 'http://localhost:8000/api/v1';
@@ -61,7 +68,7 @@ const BrandDetailPage: React.FC = () => {
       setBrandData(response.data);
     } catch (error: any) {
       console.error('获取品牌详情失败:', error);
-      alert(error.message || '获取品牌详情失败');
+      showToast(error.message || '获取品牌详情失败', 'error');
     } finally {
       setLoading(false);
     }
@@ -141,9 +148,7 @@ const BrandDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* 主内容区 */}
-      <div className="p-3 md:p-4 lg:p-6">
+    <Layout>
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-4 md:p-6 mb-4 md:mb-6 text-white">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-3 md:space-y-0">
@@ -272,8 +277,10 @@ const BrandDetailPage: React.FC = () => {
             <p className="text-gray-500 text-sm md:text-base">该品牌的最新动态正在更新中</p>
           </div>
         </section>
-      </div>
-    </div>
+      
+      <Toast {...toast} onClose={hideToast} />
+      <ConfirmDialog {...confirmState} />
+    </Layout>
   );
 };
 

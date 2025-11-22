@@ -24,9 +24,9 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
       {sidebar}
 
       {/* 主内容区域 */}
-      <main className={`pt-16 transition-all duration-300 ${
-        sidebarCollapsed ? 'lg:pl-16' : 'lg:pl-64'
-      } pl-0`}>
+      <main className={`pt-8 transition-all duration-300 ${
+        sidebarCollapsed ? 'pl-0' : 'pl-0 lg:pl-64'
+      }`}>
         {children}
       </main>
 

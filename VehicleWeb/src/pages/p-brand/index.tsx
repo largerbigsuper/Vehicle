@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Layout from '../../components/Layout';
 import styles from './styles.module.css';
 import { Brand } from './types';
 import ConfirmDialog from '../../components/ConfirmDialog';
@@ -385,10 +386,9 @@ const BrandManagementPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* 主内容区 */}
-      <div className="p-3 md:p-4 lg:p-6">
+    <Layout>
         {/* 页面头部 */}
+        
         <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-4 md:p-6 mb-4 md:mb-6 text-white">
           <Breadcrumb 
             items={[
@@ -583,8 +583,6 @@ const BrandManagementPage: React.FC = () => {
             </div>
           </div>
         </section>
-      </div>
-      
       {/* 添加品牌对话框 */}
       {showAddDialog && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -674,7 +672,7 @@ const BrandManagementPage: React.FC = () => {
       
       {/* Toast 通知 */}
       <Toast {...toast} onClose={hideToast} />
-    </div>
+    </Layout>
   );
 };
 

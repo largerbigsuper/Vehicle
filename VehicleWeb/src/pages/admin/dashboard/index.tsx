@@ -78,7 +78,6 @@ const AdminPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6">
         {/* 页面头部 */}
       <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl p-6 mb-6 text-white shadow-lg">
         <div className="flex items-center justify-between">
@@ -161,7 +160,6 @@ const AdminPage: React.FC = () => {
             <div className="text-sm text-gray-500">品牌数量</div>
           </div>
         </div>
-      </div>
       </div>
     </AdminLayout>
   );

@@ -132,9 +132,7 @@ const ModificationPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* 主内容区 */}
-      <div className="p-3 md:p-4 lg:p-6">
+    <Layout>
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-orange-600 to-red-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
           <Breadcrumb 
@@ -317,11 +315,9 @@ const ModificationPage: React.FC = () => {
         </div>
       </section>
       
-      </div>
-      
       {/* Toast 通知 */}
       <Toast {...toast} onClose={hideToast} />
-    </div>
+    </Layout>
   );
 };
 

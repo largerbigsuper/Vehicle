@@ -101,7 +101,6 @@ const RoleDetailPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6">
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
           <div className="flex items-center justify-between">
@@ -199,7 +198,6 @@ const RoleDetailPage: React.FC = () => {
         </section>
         
         <Toast {...toast} onClose={hideToast} />
-      </div>
     </AdminLayout>
   );
 };

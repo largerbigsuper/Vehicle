@@ -146,7 +146,6 @@ const BrandEditPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6">
         {/* 页面头部 */}
       <div className="bg-gradient-to-r from-cyan-600 to-blue-600 rounded-xl p-6 mb-6 text-white shadow-lg">
         <nav className="text-sm text-cyan-100 mb-4">
@@ -333,7 +332,6 @@ const BrandEditPage: React.FC = () => {
           show={toast.show}
           onClose={hideToast}
         />
-      </div>
     </AdminLayout>
   );
 };

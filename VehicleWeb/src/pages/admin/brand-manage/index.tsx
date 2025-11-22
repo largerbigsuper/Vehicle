@@ -118,7 +118,6 @@ const BrandManagePage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6">
         {/* 页面头部 */}
       <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-6 mb-6 text-white shadow-lg">
         <nav className="text-sm text-blue-100 mb-4">
@@ -276,7 +275,6 @@ const BrandManagePage: React.FC = () => {
         
         <ConfirmDialog {...confirmState} />
         <Toast {...toast} onClose={hideToast} />
-      </div>
     </AdminLayout>
   );
 };

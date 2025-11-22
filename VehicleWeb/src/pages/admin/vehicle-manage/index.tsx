@@ -234,7 +234,6 @@ const VehicleManage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6">
         <div className="bg-gradient-to-r from-orange-600 to-red-600 rounded-xl p-6 mb-6 text-white shadow-lg">
         <nav className="text-sm text-orange-100 mb-4">
           <Link to="/admin/dashboard" className="hover:text-white transition-colors">管理后台</Link>
@@ -550,7 +549,6 @@ const VehicleManage: React.FC = () => {
         
         <ConfirmDialog {...confirmState} />
         <Toast {...toast} onClose={hideToast} />
-      </div>
     </AdminLayout>
   );
 };

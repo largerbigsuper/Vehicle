@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Layout from '../../components/Layout';
 import { apiClient } from '../../utils/api';
 
 interface Vehicle {
@@ -113,11 +114,9 @@ const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* 主内容区 */}
-      <div className="p-3 md:p-4 lg:p-6">
+    <Layout>
         {/* 页面头部 */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white relative overflow-hidden">
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-3 md:mb-4 lg:mb-5 text-white relative overflow-hidden">
             <div className="absolute inset-0 bg-black bg-opacity-20"></div>
             <div className="relative z-10">
               <h1 className="text-xl md:text-2xl lg:text-3xl font-bold mb-2">欢迎来到懂摩帝</h1>
@@ -143,7 +142,7 @@ const HomePage: React.FC = () => {
           </div>
 
         {/* 最新资讯区 */}
-        <section className="mb-6 md:mb-8 animate-slide-up">
+        <section className="mb-4 md:mb-5 lg:mb-6 animate-slide-up">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 md:mb-6 space-y-2 md:space-y-0">
             <h2 className="text-xl md:text-2xl font-bold text-text-primary">最新资讯</h2>
             <Link to="/news" className="text-primary hover:text-secondary transition-colors text-sm md:text-base">
@@ -206,7 +205,7 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* 热门车型推荐区 */}
-        <section className="mb-6 md:mb-8">
+        <section className="mb-4 md:mb-5 lg:mb-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 md:mb-6 space-y-2 md:space-y-0">
             <h2 className="text-xl md:text-2xl font-bold text-text-primary">热门车型</h2>
             <Link to="/vehicle" className="text-primary hover:text-secondary transition-colors text-sm md:text-base">
@@ -257,7 +256,7 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* 二手车精选区 */}
-        <section className="mb-8">
+        <section className="mb-4 md:mb-5 lg:mb-6">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-text-primary">二手车精选</h2>
             <Link to="/second-hand" className="text-primary hover:text-secondary transition-colors">
@@ -373,7 +372,7 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* 改装案例展示区 */}
-        <section className="mb-8">
+        <section className="mb-4 md:mb-5 lg:mb-6">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-text-primary">改装案例</h2>
             <Link to="/modification" className="text-primary hover:text-secondary transition-colors">
@@ -468,7 +467,7 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* 功能入口区 */}
-        <section className="mb-6 md:mb-8">
+        <section className="mb-4 md:mb-5 lg:mb-6">
           <h2 className="text-xl md:text-2xl font-bold text-text-primary mb-4 md:mb-6">快速入口</h2>
           <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-4">
             <a 
@@ -533,8 +532,7 @@ const HomePage: React.FC = () => {
             </Link>
           </div>
         </section>
-      </div>
-    </div>
+    </Layout>
   );
 };
 

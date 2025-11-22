@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../../contexts/UserContext';
+import Layout from '../../components/Layout';
 import Toast from '../../components/Toast';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import Breadcrumb from '../../components/Breadcrumb';
@@ -384,9 +385,7 @@ const UserCenter: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* 主内容区 */}
-      <div className="p-6">
+    <Layout>
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl p-8 mb-8 text-white">
           <Breadcrumb 
@@ -750,8 +749,6 @@ const UserCenter: React.FC = () => {
             ))}
           </div>
         </section>
-      </div>
-
       {/* 编辑资料模态框 */}
       {isEditModalVisible && (
         <div id="edit-profile-modal" className="fixed inset-0 z-50">
@@ -870,7 +867,7 @@ const UserCenter: React.FC = () => {
       {/* 必需的全局组件 */}
       <ConfirmDialog {...confirmState} />
       <Toast {...toast} onClose={hideToast} />
-    </div>
+    </Layout>
   );
 };
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import Layout from '../../components/Layout';
 import Toast from '../../components/Toast';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { useToast } from '../../hooks/useToast';
@@ -22,7 +23,7 @@ const VehicleDetailPage: React.FC = () => {
   useEffect(() => {
     const originalTitle = document.title;
     if (vehicle) {
-      document.title = `${vehicle.brand} ${vehicle.model_name} - 懂摩帝`;
+      document.title = `${vehicle.brand} ${vehicle.name} - 懂摩帝`;
     }
     return () => { document.title = originalTitle; };
   }, [vehicle]);
@@ -127,8 +128,7 @@ const VehicleDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-3 md:p-4 lg:p-6">
+    <Layout>
         {/* 页面头部 */}
         <section className="mb-4 md:mb-6 lg:mb-8 animate-fade-in">
           <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 space-y-4 md:space-y-0">
@@ -308,11 +308,10 @@ const VehicleDetailPage: React.FC = () => {
             <p>暂无相关推荐</p>
           </div>
         </section>
-      </div>
       
       <Toast {...toast} onClose={hideToast} />
       <ConfirmDialog {...confirmState} />
-    </div>
+    </Layout>
   );
 };
 
