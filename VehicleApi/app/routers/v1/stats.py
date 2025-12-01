@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Request
 
-from ...dependencies import (
+from ...core.dependencies import (
     get_user_service,
     get_vehicle_service,
     get_article_service,
@@ -10,8 +10,8 @@ from ...services.user import UserService
 from ...services.vehicle import VehicleService
 from ...services.article import ArticleService
 from ...services.brand import BrandService
-from ...core.response_wrapper import api_response
-from ...schemas.responses import SuccessResponse
+from ...core.handlers.response_wrapper import api_response
+from ...core.responses import SuccessResponse
 
 router = APIRouter(prefix="/stats", tags=["统计"])
 

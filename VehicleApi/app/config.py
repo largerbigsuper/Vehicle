@@ -1,4 +1,5 @@
 # 标准库
+import os
 from typing import Optional
 
 # 第三方库
@@ -11,8 +12,8 @@ class Settings(BaseSettings):
     # JWT Configuration
     secret_key: str = "your-secret-key-here"
     algorithm: str = "HS256"
-    access_token_expire_minutes: int = 60*24*365
-    refresh_token_expire_days: int = 60*24*365*3
+    access_token_expire_minutes: int = 60
+    refresh_token_expire_days: int = 30
     
     # Application Configuration
     environment: str = "development"
@@ -32,8 +33,9 @@ class Settings(BaseSettings):
     # Logging Configuration
     log_level: str = "INFO"
     
-    class Config:
-        env_file = ".env"
-        extra = "ignore"  # Ignore extra fields from .env
+    model_config = {
+        "env_file": os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env"),
+        "extra": "ignore"
+    }
 
 settings = Settings()
