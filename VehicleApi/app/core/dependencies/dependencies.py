@@ -5,20 +5,20 @@ from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # 本地应用
-from .database import get_async_db
-from .core.cache import get_redis
-from .core.health import HealthChecker
-from .services.auth import AuthService
-from .services.article import ArticleService
-from .services.maintenance_guide import MaintenanceGuideService
-from .services.modification_knowledge import ModificationKnowledgeService
-from .services.news import NewsService
-from .services.permission import PermissionService
-from .services.role import RoleService
-from .services.second_hand_vehicle import SecondHandVehicleService
-from .services.brand import BrandService
-from .services.user import UserService
-from .services.vehicle import VehicleService
+from ...database import get_async_db
+from ...core.cache import get_redis
+
+from ...services.auth import AuthService
+from ...services.article import ArticleService
+from ...services.maintenance_guide import MaintenanceGuideService
+from ...services.modification_knowledge import ModificationKnowledgeService
+from ...services.news import NewsService
+from ...services.permission import PermissionService
+from ...services.role import RoleService
+from ...services.second_hand_vehicle import SecondHandVehicleService
+from ...services.brand import BrandService
+from ...services.user import UserService
+from ...services.vehicle import VehicleService
 
 # 用户相关服务
 def get_user_service(db: AsyncSession = Depends(get_async_db)) -> UserService:
@@ -68,10 +68,3 @@ def get_article_service(db: AsyncSession = Depends(get_async_db)) -> ArticleServ
     """获取文章服务实例"""
     return ArticleService(db)
 
-# 健康检查服务
-async def get_health_checker(
-    db: AsyncSession = Depends(get_async_db)
-) -> HealthChecker:
-    """获取健康检查器实例"""
-    redis_client = await get_redis()
-    return HealthChecker(db, redis_client)

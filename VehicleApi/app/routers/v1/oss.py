@@ -11,8 +11,8 @@ from fastapi.responses import JSONResponse
 # 本地应用
 from ...core.auth.decorators import get_current_active_user
 from ...models.user import User
-from ...core.response_wrapper import api_response
-from ...schemas.responses import SuccessResponse
+from ...core.handlers.response_wrapper import api_response
+from ...core.responses import SuccessResponse
 from ...schemas.oss import FileUploadResponse
 
 router = APIRouter(prefix="/oss", tags=["文件上传"])

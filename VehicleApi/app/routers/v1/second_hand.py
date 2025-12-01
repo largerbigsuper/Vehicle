@@ -8,10 +8,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from ...models.user import User
 from ...models.second_hand_vehicle import SecondHandVehicle
 from ...core.auth.decorators import get_current_active_user
-from ...core.response_wrapper import api_response, paginated_api_response
-from ...dependencies import get_second_hand_vehicle_service
+from ...core.handlers.response_wrapper import api_response, paginated_api_response
+from ...core.dependencies import get_second_hand_vehicle_service
 from ...schemas.second_hand_vehicle import SecondHandVehicleCreate, SecondHandVehicleResponse, SecondHandVehicleUpdate
-from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.responses import SuccessResponse, PaginatedResponse
 from ...core.exceptions import ResourceNotFoundException, PermissionException, ValidationException
 
 router = APIRouter(prefix="/second-hand")

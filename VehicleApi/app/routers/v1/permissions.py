@@ -7,10 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 # 本地应用
 from ...models.user import User
 from ...core.auth.decorators import require_permission
-from ...core.response_wrapper import api_response, paginated_api_response
-from ...dependencies import get_permission_service
+from ...core.handlers.response_wrapper import api_response, paginated_api_response
+from ...core.dependencies import get_permission_service
 from ...schemas.permission import PermissionCreate, PermissionUpdate, PermissionResponse, PermissionsResponse, ResourcesResponse, ActionsResponse
-from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.responses import SuccessResponse, PaginatedResponse
 from ...core.exceptions import ResourceNotFoundException
 
 router = APIRouter(prefix="/permissions")

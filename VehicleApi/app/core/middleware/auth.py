@@ -9,8 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import BaseHTTPMiddleware
 
 # 本地应用
-from ..core.auth.session import SessionManager
-from ..database import get_async_db
+from ...core.auth.session import SessionManager
+from ...database import get_async_db
 logger = logging.getLogger(__name__)
 
 class AuthMiddleware(BaseHTTPMiddleware):

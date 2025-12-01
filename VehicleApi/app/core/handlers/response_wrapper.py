@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 
 # 本地应用
-from ..schemas.responses import success_response, paginated_response
+from ..responses import success_response, paginated_response
 
 def format_datetime_in_data(data):
     """递归格式化数据中的datetime字段"""

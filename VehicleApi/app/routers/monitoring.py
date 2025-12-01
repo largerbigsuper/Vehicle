@@ -9,8 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..database import get_async_db
 from ..core.query_analyzer import query_analyzer, explain_query, analyze_table_stats, get_index_recommendations
-from ..core.response_wrapper import api_response
-from ..schemas.responses import SuccessResponse
+from ..core.handlers.response_wrapper import api_response
+from ..core.responses import SuccessResponse
 from ..core.auth.decorators import require_admin
 from ..models.user import User
 

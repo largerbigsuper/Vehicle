@@ -5,14 +5,14 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query
 
 from ...core.auth.decorators import get_current_active_user
-from ...core.response_wrapper import api_response
-from ...dependencies import get_article_service
+from ...core.handlers.response_wrapper import api_response
+from ...core.dependencies import get_article_service
 from ...models.user import User
 from ...schemas.article import (
     ArticleCreate, ArticleUpdate, ArticleResponse, ArticleListResponse,
     ArticleStatusUpdate, ArticlePublish, ArticleStatsResponse
 )
-from ...schemas.responses import SuccessResponse
+from ...core.responses import SuccessResponse
 from ...services.article import ArticleService
 
 router = APIRouter(prefix="/articles", tags=["文章管理"])

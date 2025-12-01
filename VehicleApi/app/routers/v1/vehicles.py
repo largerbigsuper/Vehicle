@@ -1,13 +1,13 @@
 from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, Depends, Query, Path, Body
 
-from ...dependencies import get_vehicle_service
+from ...core.dependencies import get_vehicle_service
 from ...services.vehicle import VehicleService
 from ...schemas.vehicle import (
     VehicleCreate, VehicleUpdate, VehicleResponse, VehicleListResponse,
     VehicleSearchParams, VehicleStatusUpdate, VehicleStatsUpdate
 )
-from ...schemas.responses import (
+from ...core.responses import (
     SuccessResponse, ListResponse, ErrorResponse
 )
 from ...core.exceptions import NotFoundError, ValidationError

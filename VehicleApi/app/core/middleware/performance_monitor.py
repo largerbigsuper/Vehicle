@@ -7,7 +7,7 @@ from typing import Dict, Any, Optional
 from datetime import datetime
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
-from .query_analyzer import query_analyzer
+from ..query_analyzer import query_analyzer
 
 logger = logging.getLogger(__name__)
 

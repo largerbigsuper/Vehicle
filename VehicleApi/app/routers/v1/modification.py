@@ -6,10 +6,10 @@ from fastapi import APIRouter, Depends, Query, Request, HTTPException
 
 # 本地应用
 from ...core.auth.decorators import require_admin
-from ...core.response_wrapper import api_response, paginated_api_response
-from ...dependencies import get_modification_knowledge_service
+from ...core.handlers.response_wrapper import api_response, paginated_api_response
+from ...core.dependencies import get_modification_knowledge_service
 from ...schemas.modification_knowledge import ModificationKnowledgeCreate, ModificationKnowledgeResponse
-from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.responses import SuccessResponse, PaginatedResponse
 from ...core.exceptions import ResourceNotFoundException
 
 router = APIRouter(prefix="/modification")

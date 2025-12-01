@@ -7,11 +7,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 # 本地应用
 from ...models.user import User
 from ...core.auth.decorators import get_current_active_user, require_permission
-from ...core.response_wrapper import api_response, paginated_api_response
-from ...dependencies import get_user_service
+from ...core.handlers.response_wrapper import api_response, paginated_api_response
+from ...core.dependencies.dependencies import get_user_service
 from ...schemas.user import UserCreate, UserUpdate, UserResponse, UserProfileUpdate, UserStatusUpdate
 from ...schemas.role import RolesResponse
-from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.responses import SuccessResponse, PaginatedResponse
 from ...services.user import UserService
 from ...core.exceptions import ResourceNotFoundException, ValidationException
 

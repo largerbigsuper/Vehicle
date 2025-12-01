@@ -10,13 +10,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 # 本地应用
-from .middleware import AuthMiddleware, SessionCleanupMiddleware, RateLimitMiddleware
-from .core.performance_monitor import PerformanceMonitorMiddleware
+from .core.middleware import AuthMiddleware, SessionCleanupMiddleware, RateLimitMiddleware
+from .core.middleware.performance_monitor import PerformanceMonitorMiddleware
 
 from .routers import health, monitoring
 from .routers.v1 import v1_router
 from .core.routes import get_route_summary
-from .core.exception_handler import register_exception_handlers
+from .core.handlers.exception_handler import register_exception_handlers
 
 # 基础配置
 logging.basicConfig(level=logging.INFO)
@@ -100,7 +100,6 @@ async def read_root():
         "status": "running"
     }
 
-# 健康检查已移至 /health 路由
 
 @app.get("/api/health")
 async def api_health_check():

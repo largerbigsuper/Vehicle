@@ -6,10 +6,10 @@ from fastapi import APIRouter, Depends, Query, Request, HTTPException
 
 # 本地应用
 from ...core.auth.decorators import require_admin
-from ...core.response_wrapper import api_response, paginated_api_response
-from ...dependencies import get_maintenance_guide_service
+from ...core.handlers.response_wrapper import api_response, paginated_api_response
+from ...core.dependencies import get_maintenance_guide_service
 from ...schemas.maintenance_guide import MaintenanceGuideCreate, MaintenanceGuideResponse
-from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.responses import SuccessResponse, PaginatedResponse
 from ...core.exceptions import ResourceNotFoundException
 
 router = APIRouter(prefix="/maintenance")

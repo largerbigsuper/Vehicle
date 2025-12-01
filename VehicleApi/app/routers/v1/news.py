@@ -8,10 +8,10 @@ from fastapi import APIRouter, Depends, Query, Request, HTTPException
 # 本地应用
 from ...services.news import NewsService
 from ...core.auth.decorators import require_admin
-from ...core.response_wrapper import api_response, paginated_api_response
-from ...dependencies import get_news_service
+from ...core.handlers.response_wrapper import api_response, paginated_api_response
+from ...core.dependencies import get_news_service
 from ...schemas.news import NewsCreate, NewsResponse
-from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.responses import SuccessResponse, PaginatedResponse
 from ...core.exceptions import ResourceNotFoundException
 
 router = APIRouter(prefix="/news")

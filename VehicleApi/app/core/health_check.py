@@ -5,7 +5,7 @@ from sqlalchemy import text
 import redis.asyncio as redis
 from ..database import get_async_db
 from ..config import settings
-from .health import HealthChecker, HealthStatus
+from .health import DatabaseHealthChecker, RedisHealthChecker, HealthStatus
 from .cache import get_redis
 
 logger = logging.getLogger(__name__)
@@ -14,9 +14,8 @@ async def check_database() -> bool:
     """检查数据库连接（向后兼容）"""
     try:
         async for db in get_async_db():
-            redis_client = await get_redis()
-            health_checker = HealthChecker(db, redis_client)
-            status = await health_checker.check_database()
+            db_checker = DatabaseHealthChecker(db)
+            status = await db_checker.check()
             is_healthy = status == HealthStatus.HEALTHY
             
             if is_healthy:
@@ -32,18 +31,17 @@ async def check_database() -> bool:
 async def check_redis() -> bool:
     """检查Redis连接（向后兼容）"""
     try:
-        async for db in get_async_db():
-            redis_client = await get_redis()
-            health_checker = HealthChecker(db, redis_client)
-            status = await health_checker.check_redis()
-            is_healthy = status == HealthStatus.HEALTHY
-            
-            if is_healthy:
-                logger.info("✓ Redis连接正常")
-            else:
-                logger.error("✗ Redis连接失败")
-            
-            return is_healthy
+        redis_client = await get_redis()
+        redis_checker = RedisHealthChecker(redis_client)
+        status = await redis_checker.check()
+        is_healthy = status == HealthStatus.HEALTHY
+        
+        if is_healthy:
+            logger.info("✓ Redis连接正常")
+        else:
+            logger.error("✗ Redis连接失败")
+        
+        return is_healthy
     except Exception as e:
         logger.error(f"✗ Redis连接失败: {str(e)}")
         return False

@@ -10,7 +10,7 @@ from typing import Any, Optional, Callable, Union
 import aioredis
 
 # 本地应用
-from ..config import settings
+from ...config import settings
 
 logger = logging.getLogger(__name__)
 

@@ -8,10 +8,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from ...models.user import User
 from ...services.role import RoleService
 from ...core.auth.decorators import require_permission
-from ...core.response_wrapper import api_response, paginated_api_response
-from ...dependencies import get_role_service
+from ...core.handlers.response_wrapper import api_response, paginated_api_response
+from ...core.dependencies import get_role_service
 from ...schemas.role import RoleCreate, RoleUpdate, RoleResponse
-from ...schemas.responses import SuccessResponse, PaginatedResponse
+from ...core.responses import SuccessResponse, PaginatedResponse
 from ...schemas.permission import PermissionsResponse
 from ...core.exceptions import ResourceNotFoundException, ValidationException
 

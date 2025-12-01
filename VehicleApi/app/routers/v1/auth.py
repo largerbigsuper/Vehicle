@@ -9,14 +9,14 @@ from ...models.user import User
 from ...services.auth import AuthService
 from ...core.auth.decorators import get_current_active_user, require_permission
 from ...core.auth.validators import RegisterRequest, LoginRequest, ChangePasswordRequest
-from ...core.response_wrapper import api_response
-from ...dependencies import get_auth_service
+from ...core.handlers.response_wrapper import api_response
+from ...core.dependencies import get_auth_service
 from ...schemas.auth import (
     LoginResponse, RefreshTokenRequest, UserSessionResponse, 
     LoginLogResponse, UserPermissionsResponse, PasswordStrengthResponse,
     PasswordValidationRequest, TokenResponse, UserInfo
 )
-from ...schemas.responses import SuccessResponse, CountResponse
+from ...core.responses import SuccessResponse, CountResponse
 from ...schemas.user import UserResponse
 
 router = APIRouter(prefix="/auth")
