@@ -2,6 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import Layout from '../../components/Layout';
+import Toast from '../../components/Toast';
+import ConfirmDialog from '../../components/ConfirmDialog';
+import { useToast } from '../../hooks/useToast';
+import { useConfirm } from '../../hooks/useConfirm';
 import styles from './styles.module.css';
 import { SearchResult, FilterType, SortType } from './types';
 
@@ -16,8 +21,8 @@ const SearchResultPage: React.FC = () => {
   const [currentFilter, setCurrentFilter] = useState<FilterType>('all');
   const [currentSort, setCurrentSort] = useState<SortType>('relevance');
   const [currentPage, setCurrentPage] = useState(1);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [globalSearchValue, setGlobalSearchValue] = useState(keyword);
+  const { toast, showToast, hideToast } = useToast();
+  const { confirmState, confirm } = useConfirm();
   
   const pageSize = 10;
 
@@ -173,20 +178,7 @@ const SearchResultPage: React.FC = () => {
     setCurrentPage(page);
   };
 
-  // 处理侧边栏切换
-  const handleSidebarToggle = () => {
-    setIsSidebarCollapsed(!isSidebarCollapsed);
-  };
 
-  // 处理全局搜索
-  const handleGlobalSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      const newKeyword = (e.target as HTMLInputElement).value.trim();
-      if (newKeyword && newKeyword !== keyword) {
-        navigate(`/search-result?q=${encodeURIComponent(newKeyword)}`);
-      }
-    }
-  };
 
   // 处理搜索结果卡片点击
   const handleResultClick = (url: string) => {
@@ -223,120 +215,7 @@ const SearchResultPage: React.FC = () => {
   };
 
   return (
-    <div className={styles.pageWrapper}>
-      {/* 顶部导航栏 */}
-      <header className="fixed top-0 left-0 right-0 bg-white border-b border-border-light z-50 h-16">
-        <div className="flex items-center justify-between h-full px-4">
-          {/* 左侧：Logo和菜单切换 */}
-          <div className="flex items-center space-x-4">
-            <button 
-              className="p-2 rounded-lg hover:bg-gray-100 lg:hidden"
-              onClick={handleSidebarToggle}
-            >
-              <i className="fas fa-bars text-gray-600"></i>
-            </button>
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center">
-                <i className="fas fa-motorcycle text-white text-sm"></i>
-              </div>
-              <span className="text-xl font-bold text-text-primary">懂摩帝</span>
-            </div>
-          </div>
-          
-          {/* 中间：主导航菜单 */}
-          <nav className="hidden lg:flex items-center space-x-8">
-            <Link to="/home" className="text-text-secondary hover:text-primary py-1 transition-colors">首页</Link>
-            <Link to="/news" className="text-text-secondary hover:text-primary py-1 transition-colors">新车资讯</Link>
-            <Link to="/second-hand" className="text-text-secondary hover:text-primary py-1 transition-colors">二手车</Link>
-            <Link to="/modification" className="text-text-secondary hover:text-primary py-1 transition-colors">改装知识</Link>
-            <Link to="/compare" className="text-text-secondary hover:text-primary py-1 transition-colors">产品对比</Link>
-            <Link to="/maintenance" className="text-text-secondary hover:text-primary py-1 transition-colors">使用维护</Link>
-            <Link to="/database" className="text-text-secondary hover:text-primary py-1 transition-colors">车型数据库</Link>
-            <Link to="/brand" className="text-text-secondary hover:text-primary py-1 transition-colors">品牌管理</Link>
-          </nav>
-          
-          {/* 右侧：搜索、通知、用户 */}
-          <div className="flex items-center space-x-4">
-            <div className="relative hidden md:block">
-              <input 
-                type="text" 
-                placeholder="搜索车型、资讯..." 
-                value={globalSearchValue}
-                onChange={(e) => setGlobalSearchValue(e.target.value)}
-                onKeyPress={handleGlobalSearch}
-                className="w-64 pl-10 pr-4 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-              />
-              <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-secondary"></i>
-            </div>
-            <button className="relative p-2 rounded-lg hover:bg-gray-100">
-              <i className="fas fa-bell text-gray-600"></i>
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-danger rounded-full"></span>
-            </button>
-            <div className="relative">
-              <button className="flex items-center space-x-2 p-1 rounded-lg hover:bg-gray-100">
-                <img 
-                  src="https://s.coze.cn/image/CWytadi5xrM/" 
-                  alt="用户头像" 
-                  className="w-8 h-8 rounded-full"
-                />
-                <span className="hidden md:block text-sm text-text-primary">张小明</span>
-                <i className="fas fa-chevron-down text-xs text-text-secondary"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* 左侧菜单 */}
-      <aside className={`fixed left-0 top-16 bottom-0 bg-white border-r border-border-light z-40 transition-all duration-300 ${
-        isSidebarCollapsed ? styles.sidebarCollapsed : styles.sidebarExpanded
-      }`}>
-        <div className="p-4">
-          <nav className="space-y-2">
-            <Link to="/home" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-home w-5"></i>
-              {!isSidebarCollapsed && <span>首页</span>}
-            </Link>
-            <Link to="/news" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-newspaper w-5"></i>
-              {!isSidebarCollapsed && <span>新车资讯</span>}
-            </Link>
-            <Link to="/second-hand" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-handshake w-5"></i>
-              {!isSidebarCollapsed && <span>二手车</span>}
-            </Link>
-            <Link to="/modification" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-tools w-5"></i>
-              {!isSidebarCollapsed && <span>改装知识</span>}
-            </Link>
-            <Link to="/compare" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-balance-scale w-5"></i>
-              {!isSidebarCollapsed && <span>产品对比</span>}
-            </Link>
-            <Link to="/maintenance" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-wrench w-5"></i>
-              {!isSidebarCollapsed && <span>使用维护</span>}
-            </Link>
-            <Link to="/database" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-database w-5"></i>
-              {!isSidebarCollapsed && <span>车型数据库</span>}
-            </Link>
-            <Link to="/brand" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-building w-5"></i>
-              {!isSidebarCollapsed && <span>品牌管理</span>}
-            </Link>
-            <Link to="/user-center" className="flex items-center space-x-3 px-3 py-2 rounded-lg text-text-secondary hover:bg-gray-100 hover:text-primary transition-colors">
-              <i className="fas fa-user w-5"></i>
-              {!isSidebarCollapsed && <span>个人中心</span>}
-            </Link>
-          </nav>
-        </div>
-      </aside>
-
-      {/* 主内容区 */}
-      <main className={`mt-16 p-6 transition-all duration-300 ${
-        isSidebarCollapsed ? 'ml-14' : 'ml-60'
-      }`}>
+    <Layout>
         {/* 页面头部 */}
         <section className="mb-8 animate-fade-in">
           <div className="bg-white rounded-xl shadow-card p-6">
@@ -519,8 +398,10 @@ const SearchResultPage: React.FC = () => {
             </div>
           </section>
         )}
-      </main>
-    </div>
+      
+      <Toast {...toast} onClose={hideToast} />
+      <ConfirmDialog {...confirmState} />
+    </Layout>
   );
 };
 

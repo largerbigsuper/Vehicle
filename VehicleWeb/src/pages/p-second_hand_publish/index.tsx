@@ -2,6 +2,11 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Layout from '../../components/Layout';
+import Toast from '../../components/Toast';
+import ConfirmDialog from '../../components/ConfirmDialog';
+import { useToast } from '../../hooks/useToast';
+import { useConfirm } from '../../hooks/useConfirm';
 import styles from './styles.module.css';
 
 interface UploadedImage {
@@ -41,6 +46,8 @@ const SecondHandPublishPage: React.FC = () => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Set<keyof FormData>>(new Set());
+  const { toast, showToast, hideToast } = useToast();
+  const { confirmState, confirm } = useConfirm();
 
   useEffect(() => {
     const originalTitle = document.title;
@@ -61,11 +68,19 @@ const SecondHandPublishPage: React.FC = () => {
     };
   }, [formData, uploadedImages]);
 
-  const handleCloseModal = () => {
+  const handleCloseModal = async () => {
     const hasContent = Object.values(formData).some(value => value.trim() !== '') || uploadedImages.length > 0;
     
     if (hasContent) {
-      if (window.confirm('您有未保存的内容，确定要关闭吗？')) {
+      const confirmed = await confirm({
+        title: '确认关闭',
+        message: '您有未保存的内容，确定要关闭吗？',
+        confirmText: '关闭',
+        cancelText: '取消',
+        type: 'warning'
+      });
+      
+      if (confirmed) {
         navigate('/second-hand');
       }
     } else {
@@ -131,18 +146,18 @@ const SecondHandPublishPage: React.FC = () => {
 
   const handleImageFiles = (files: File[]) => {
     if (uploadedImages.length + files.length > 6) {
-      alert('最多只能上传6张图片');
+      showToast('最多只能上传6张图片', 'error');
       return;
     }
 
     files.forEach(file => {
       if (!file.type.startsWith('image/')) {
-        alert('请选择图片文件');
+        showToast('请选择图片文件', 'error');
         return;
       }
 
       if (file.size > 5 * 1024 * 1024) {
-        alert('图片大小不能超过5MB');
+        showToast('图片大小不能超过5MB', 'error');
         return;
       }
 
@@ -180,7 +195,7 @@ const SecondHandPublishPage: React.FC = () => {
 
     for (const { field, name } of requiredFields) {
       if (!formData[field].trim()) {
-        alert(`请填写${name}`);
+        showToast(`请填写${name}`, 'error');
         setTouchedFields(prev => new Set(prev).add(field));
         return false;
       }
@@ -188,13 +203,13 @@ const SecondHandPublishPage: React.FC = () => {
 
     const phoneRegex = /^1[3-9]\d{9}$/;
     if (!phoneRegex.test(formData.contactInfo)) {
-      alert('请输入正确的手机号码');
+      showToast('请输入正确的手机号码', 'error');
       setTouchedFields(prev => new Set(prev).add('contactInfo'));
       return false;
     }
 
     if (uploadedImages.length === 0) {
-      alert('请至少上传一张车辆图片');
+      showToast('请至少上传一张车辆图片', 'error');
       return false;
     }
 
@@ -214,6 +229,7 @@ const SecondHandPublishPage: React.FC = () => {
     setTimeout(() => {
       setIsSubmitting(false);
       setShowSuccessModal(true);
+      showToast('🎉 发布成功', 'success');
     }, 2000);
   };
 
@@ -222,7 +238,7 @@ const SecondHandPublishPage: React.FC = () => {
   };
 
   return (
-    <div className={styles.pageWrapper}>
+    <Layout>
       {/* 模态弹窗背景 */}
       <div 
         className={`fixed inset-0 ${styles.modalBackdrop} z-50 flex items-center justify-center p-4 animate-fade-in`}
@@ -540,7 +556,10 @@ const SecondHandPublishPage: React.FC = () => {
           </div>
         </div>
       )}
-    </div>
+      
+      <Toast {...toast} onClose={hideToast} />
+      <ConfirmDialog {...confirmState} />
+    </Layout>
   );
 };
 

@@ -7,6 +7,7 @@ import Layout from '../../components/Layout';
 import Toast from '../../components/Toast';
 import Breadcrumb from '../../components/Breadcrumb';
 import { useToast } from '../../hooks/useToast';
+import { articleApi } from '../../utils/api';
 
 interface NewsItem {
   id: string;
@@ -40,29 +41,10 @@ const NewsPage: React.FC = () => {
   const [total, setTotal] = useState(0);
   const [categories, setCategories] = useState<string[]>([]);
   
-  // API基础URL
-  const API_BASE_URL = 'http://localhost:8000/api/v1';
-  
-  // API请求封装
-  const apiRequest = async (url: string, options: RequestInit = {}) => {
-    const response = await fetch(`${API_BASE_URL}${url}`, {
-      'Content-Type': 'application/json',
-      ...options.headers,
-      ...options
-    });
-    
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: '请求失败' }));
-      throw new Error(error.detail || '请求失败');
-    }
-    
-    return response.json();
-  };
-  
   // 获取分类列表
   const fetchCategories = async () => {
     try {
-      const response = await apiRequest('/articles/categories?article_type=news');
+      const response = await articleApi.getCategories('news');
       setCategories(response.data || []);
     } catch (error: any) {
       console.error('获取分类失败:', error.message);
@@ -74,20 +56,22 @@ const NewsPage: React.FC = () => {
   const fetchNews = async (page = 1, category?: string, keyword?: string, sort?: string) => {
     try {
       setLoading(true);
-      const params = new URLSearchParams();
-      params.append('page', page.toString());
-      params.append('page_size', '10');
+      const params: any = {
+        page: page,
+        page_size: 10
+      };
+      
       if (category && category !== 'all') {
-        params.append('category', category);
+        params.category = category;
       }
       if (keyword) {
-        params.append('keyword', keyword);
+        params.keyword = keyword;
       }
       if (sort) {
-        params.append('sort_by', sort);
+        params.sort_by = sort;
       }
       
-      const response = await apiRequest(`/articles/news?${params.toString()}`);
+      const response = await articleApi.getArticles('news', params);
       setNewsItems(response.data.items);
       setTotalPages(response.data.total_pages);
       setTotal(response.data.total);
@@ -277,9 +261,7 @@ const NewsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* 主内容区 */}
-      <div className="p-3 md:p-4 lg:p-6">
+    <Layout>
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-green-600 to-blue-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
           <Breadcrumb 
@@ -488,11 +470,9 @@ const NewsPage: React.FC = () => {
         </div>
       </section>
       
-      </div>
-      
       {/* Toast 通知 */}
       <Toast {...toast} onClose={hideToast} />
-    </div>
+    </Layout>
   );
 };
 

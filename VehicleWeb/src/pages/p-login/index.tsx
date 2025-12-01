@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useUser } from '../../contexts/UserContext';
 import { authApi } from '../../utils/api';
 import styles from './styles.module.css';
 
@@ -41,6 +42,7 @@ const LoginPage: React.FC = () => {
   });
 
   const { login } = useAuth();
+  const { fetchUser } = useUser();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,6 +51,7 @@ const LoginPage: React.FC = () => {
 
     try {
       await login(loginForm.username, loginForm.password);
+      await fetchUser(); // 更新用户信息
       setMessage('登录成功！');
       setTimeout(() => navigate(from, { replace: true }), 1000);
     } catch (error: any) {

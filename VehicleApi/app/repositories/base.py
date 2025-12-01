@@ -33,6 +33,12 @@ class BaseRepository(Generic[T], QueryMonitorMixin, ABC):
         result = await self.execute_with_monitoring(self.db, query, query_type=f"{self.model.__name__}_get_all")
         return result.scalars().all()
     
+    async def get_count(self) -> int:
+        """获取实体总数"""
+        query = select(func.count(self.model.id))
+        result = await self.execute_with_monitoring(self.db, query, query_type=f"{self.model.__name__}_get_count")
+        return result.scalar()
+    
     async def get_by_field(self, field_name: str, value: Any) -> Optional[T]:
         """根据字段获取实体"""
         field = getattr(self.model, field_name)

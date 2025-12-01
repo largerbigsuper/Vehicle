@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../../contexts/UserContext';
+import Layout from '../../components/Layout';
 import Toast from '../../components/Toast';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import Breadcrumb from '../../components/Breadcrumb';
@@ -84,35 +85,17 @@ const UserCenter: React.FC = () => {
 
   const updateUserProfile = async (profileData: any) => {
     try {
-      const token = localStorage.getItem('access_token');
-      if (!token) {
-        navigate('/login');
-        return;
-      }
-
-      const response = await fetch('http://localhost:8000/api/v1/users/me', {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(profileData)
-      });
-
-      if (response.ok) {
-        const result = await response.json();
-        updateUser(result.data);
-        return true;
-      } else if (response.status === 401) {
+      const { userApi } = await import('../../utils/api');
+      const result = await userApi.updateProfile(profileData);
+      updateUser(result.data);
+      return true;
+    } catch (error: any) {
+      if (error.message.includes('401')) {
         localStorage.removeItem('access_token');
         navigate('/login');
       } else {
-        const error = await response.json();
-        alert(error.detail || '更新失败');
+        showToast(error.message || '更新失败', 'error');
       }
-    } catch (error) {
-      console.error('更新用户信息错误:', error);
-      alert('更新失败，请重试');
     }
     return false;
   };
@@ -261,37 +244,19 @@ const UserCenter: React.FC = () => {
 
     setUploading(true);
     try {
-      const token = localStorage.getItem('access_token');
-      if (!token) {
+      const { uploadApi } = await import('../../utils/api');
+      const result = await uploadApi.uploadFile(file);
+      const avatarUrl = `http://localhost:8000${result.data.url}`;
+      setEditForm(prev => ({
+        ...prev,
+        avatar: avatarUrl
+      }));
+    } catch (error: any) {
+      if (error.message.includes('401')) {
         navigate('/login');
-        return;
-      }
-
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const response = await fetch('http://localhost:8000/api/v1/oss/upload', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
-        body: formData
-      });
-
-      if (response.ok) {
-        const result = await response.json();
-        const avatarUrl = `http://localhost:8000${result.data.url}`;
-        setEditForm(prev => ({
-          ...prev,
-          avatar: avatarUrl
-        }));
       } else {
-        const error = await response.json();
-        showToast(error.detail || '上传失败 😔', 'error');
+        showToast(error.message || '上传失败 😔', 'error');
       }
-    } catch (error) {
-      console.error('上传错误:', error);
-      showToast('上传失败，请重试 😔', 'error');
     } finally {
       setUploading(false);
     }
@@ -384,9 +349,7 @@ const UserCenter: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* 主内容区 */}
-      <div className="p-6">
+    <Layout>
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl p-8 mb-8 text-white">
           <Breadcrumb 
@@ -750,8 +713,6 @@ const UserCenter: React.FC = () => {
             ))}
           </div>
         </section>
-      </div>
-
       {/* 编辑资料模态框 */}
       {isEditModalVisible && (
         <div id="edit-profile-modal" className="fixed inset-0 z-50">
@@ -870,7 +831,7 @@ const UserCenter: React.FC = () => {
       {/* 必需的全局组件 */}
       <ConfirmDialog {...confirmState} />
       <Toast {...toast} onClose={hideToast} />
-    </div>
+    </Layout>
   );
 };
 

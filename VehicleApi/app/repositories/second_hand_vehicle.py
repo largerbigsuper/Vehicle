@@ -13,13 +13,9 @@ class SecondHandVehicleRepository(BaseRepository[SecondHandVehicle]):
         super().__init__(db, SecondHandVehicle)
     
     async def get_by_id(self, vehicle_id: int) -> Optional[SecondHandVehicle]:
-        """根据ID获取二手车（预加载关系）"""
+        """根据ID获取二手车"""
         result = await self.db.execute(
             select(SecondHandVehicle).where(SecondHandVehicle.id == vehicle_id)
-            .options(
-                selectinload(SecondHandVehicle.model),
-                selectinload(SecondHandVehicle.user)
-            )
         )
         return result.scalar_one_or_none()
     
@@ -27,10 +23,6 @@ class SecondHandVehicleRepository(BaseRepository[SecondHandVehicle]):
         """获取已发布的二手车"""
         result = await self.db.execute(
             select(SecondHandVehicle)
-            .options(
-                selectinload(SecondHandVehicle.model),
-                selectinload(SecondHandVehicle.user)
-            )
             .where(SecondHandVehicle.status == "published")
             .order_by(desc(SecondHandVehicle.created_at))
             .offset(skip).limit(limit)
@@ -41,10 +33,6 @@ class SecondHandVehicleRepository(BaseRepository[SecondHandVehicle]):
         """获取用户的二手车"""
         result = await self.db.execute(
             select(SecondHandVehicle)
-            .options(
-                selectinload(SecondHandVehicle.model),
-                selectinload(SecondHandVehicle.user)
-            )
             .where(SecondHandVehicle.user_id == user_id)
             .order_by(desc(SecondHandVehicle.created_at))
             .offset(skip).limit(limit)

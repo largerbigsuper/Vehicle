@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Layout from '../../components/Layout';
 import Breadcrumb from '../../components/Breadcrumb';
 
 interface FilterState {
@@ -151,9 +152,8 @@ const SecondHandPage: React.FC = () => {
 
 
   return (
-    <div className="min-h-screen bg-gray-50 text-text-primary">
-      {/* 主内容区 */}
-      <div className="p-3 md:p-4 lg:p-6" ref={mainContentRef}>
+    <Layout>
+      <div ref={mainContentRef}>
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
           <Breadcrumb 
@@ -683,7 +683,7 @@ const SecondHandPage: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </Layout>
   );
 };
 

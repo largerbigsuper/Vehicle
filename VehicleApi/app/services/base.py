@@ -34,6 +34,10 @@ class BaseService(Generic[T], ABC):
         """获取所有实体"""
         return await self.get_repository().get_all(skip=skip, limit=limit)
     
+    async def get_count(self) -> int:
+        """获取实体总数"""
+        return await self.get_repository().get_count()
+    
     async def create(self, obj_in: CreateSchemaType) -> T:
         """创建实体"""
         try:

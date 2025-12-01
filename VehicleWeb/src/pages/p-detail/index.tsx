@@ -2,9 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import styles from './styles.module.css';
+import Layout from '../../components/Layout';
 import Toast from '../../components/Toast';
+import ConfirmDialog from '../../components/ConfirmDialog';
 import { useToast } from '../../hooks/useToast';
+import { useConfirm } from '../../hooks/useConfirm';
+import { articleApi } from '../../utils/api';
+import styles from './styles.module.css';
 
 interface Article {
   id: string;
@@ -34,38 +38,20 @@ const DetailPage: React.FC = () => {
   const [article, setArticle] = useState<Article | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast, showToast, hideToast } = useToast();
+  const { confirmState, confirm } = useConfirm();
   
-  // API基础URL
-  const API_BASE_URL = 'http://localhost:8000/api/v1';
-
   // 设置页面标题
   useEffect(() => {
     const originalTitle = document.title;
     document.title = '详情页 - 懂摩帝';
     return () => { document.title = originalTitle; };
   }, []);
-
-  // API请求封装
-  const apiRequest = async (url: string, options: RequestInit = {}) => {
-    const response = await fetch(`${API_BASE_URL}${url}`, {
-      'Content-Type': 'application/json',
-      ...options.headers,
-      ...options
-    });
-    
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: '请求失败' }));
-      throw new Error(error.detail || '请求失败');
-    }
-    
-    return response.json();
-  };
   
   // 加载文章内容
   const loadArticleContent = async (articleId: string) => {
     try {
       setLoading(true);
-      const response = await apiRequest(`/articles/${articleId}`);
+      const response = await articleApi.getArticleById(articleId);
       setArticle(response.data);
       
       // 更新页面标题
@@ -158,9 +144,7 @@ const DetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* 主内容区 */}
-      <div className="p-6">
+    <Layout>
         {/* 页面头部 */}
         <section className="mb-8 animate-fade-in">
           <div className="flex items-center justify-between mb-4">
@@ -252,11 +236,10 @@ const DetailPage: React.FC = () => {
             </div>
           </div>
         </section>
-      </div>
       
-      {/* Toast 通知 */}
       <Toast {...toast} onClose={hideToast} />
-    </div>
+      <ConfirmDialog {...confirmState} />
+    </Layout>
   );
 };
 

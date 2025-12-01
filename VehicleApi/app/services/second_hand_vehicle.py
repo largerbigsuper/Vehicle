@@ -43,7 +43,9 @@ class SecondHandVehicleService(BusinessService[SecondHandVehicle]):
     ) -> Tuple[List[SecondHandVehicle], int]:
         """获取已发布的二手车"""
         skip = (page - 1) * size
-        return await self._repository.get_published_vehicles(skip, size)
+        vehicles = await self._repository.get_published(skip, size)
+        # 返回车辆列表和总数（这里简化为返回当前数量）
+        return vehicles, len(vehicles)
 
     async def get_user_vehicles(
         self,

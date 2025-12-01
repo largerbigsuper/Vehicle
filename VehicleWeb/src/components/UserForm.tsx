@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Toast from './Toast';
+
 import ConfirmDialog from './ConfirmDialog';
 import { useToast } from '../hooks/useToast';
+
 import { useConfirm } from '../hooks/useConfirm';
 import { userApi, roleApi, uploadApi } from '../utils/api';
 
@@ -444,7 +445,6 @@ const UserForm: React.FC<UserFormProps> = ({ userId, isEdit = false }) => {
       </form>
       
       <ConfirmDialog {...confirmState} />
-      <Toast {...toast} onClose={hideToast} />
     </div>
   );
 };

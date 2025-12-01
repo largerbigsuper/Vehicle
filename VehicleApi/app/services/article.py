@@ -12,13 +12,17 @@ from ..schemas.article import (
 )
 from datetime import datetime
 from ..models.article import Article
+from .base import BusinessService
 
-class ArticleService:
+class ArticleService(BusinessService[Article]):
     """文章服务类"""
     
     def __init__(self, db: AsyncSession):
-        self.db = db
+        super().__init__(db)
         self._repository = ArticleRepository(db)
+    
+    def get_repository(self):
+        return self._repository
     
     async def create_article(self, article_data: ArticleCreate) -> ArticleResponse:
         """创建文章"""

@@ -4,6 +4,7 @@ import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import RichTextEditor from '../../../components/RichTextEditor';
 import { useToast } from '../../../hooks/useToast';
+import { brandApi, uploadApi } from '../../../utils/api';
 
 interface BrandFormData {
   name: string;
@@ -33,41 +34,13 @@ const BrandEditPage: React.FC = () => {
   const brandId = searchParams.get('id');
   const isEdit = !!brandId;
 
-  // API基础URL
-  const API_BASE_URL = 'http://localhost:8000/api/v1';
-  
-  // 获取认证token
-  const getAuthToken = () => {
-    return localStorage.getItem('access_token');
-  };
-  
-  // API请求封装
-  const apiRequest = async (url: string, options: RequestInit = {}) => {
-    const token = getAuthToken();
-    const headers = {
-      'Content-Type': 'application/json',
-      ...(token && { 'Authorization': `Bearer ${token}` }),
-      ...options.headers,
-    };
-    
-    const response = await fetch(`${API_BASE_URL}${url}`, {
-      ...options,
-      headers,
-    });
-    
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: '请求失败' }));
-      throw new Error(error.detail || '请求失败');
-    }
-    
-    return response.json();
-  };
+
 
   // 获取品牌详情
   const fetchBrandDetail = async (id: string) => {
     try {
       setLoading(true);
-      const response = await apiRequest(`/brands/${id}`);
+      const response = await brandApi.getBrand(id);
       const brand = response.data;
       setFormData({
         name: brand.name,
@@ -89,24 +62,8 @@ const BrandEditPage: React.FC = () => {
   const handleImageUpload = async (file: File) => {
     try {
       setUploading(true);
-      const formData = new FormData();
-      formData.append('file', file);
-      
-      const token = getAuthToken();
-      const response = await fetch(`${API_BASE_URL}/oss/image`, {
-        method: 'POST',
-        headers: {
-          ...(token && { 'Authorization': `Bearer ${token}` }),
-        },
-        body: formData
-      });
-      
-      if (!response.ok) {
-        throw new Error('上传失败');
-      }
-      
-      const result = await response.json();
-      const imageUrl = `${API_BASE_URL.replace('/api/v1', '')}${result.data.url}`;
+      const result = await uploadApi.uploadImage(file);
+      const imageUrl = `http://localhost:8000${result.data.url}`;
       setFormData({...formData, logo_url: imageUrl});
       showToast('图片上传成功 ✨', 'success');
     } catch (error: any) {
@@ -148,16 +105,10 @@ const BrandEditPage: React.FC = () => {
       setSaving(true);
       
       if (isEdit) {
-        await apiRequest(`/brands/${brandId}`, {
-          method: 'PUT',
-          body: JSON.stringify(formData)
-        });
+        await brandApi.updateBrand(brandId, formData);
         showToast('品牌更新成功 ✨', 'success');
       } else {
-        await apiRequest('/brands', {
-          method: 'POST',
-          body: JSON.stringify(formData)
-        });
+        await brandApi.createBrand(formData);
         showToast('品牌创建成功 ✨', 'success');
       }
       
@@ -195,7 +146,6 @@ const BrandEditPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6">
         {/* 页面头部 */}
       <div className="bg-gradient-to-r from-cyan-600 to-blue-600 rounded-xl p-6 mb-6 text-white shadow-lg">
         <nav className="text-sm text-cyan-100 mb-4">
@@ -382,7 +332,6 @@ const BrandEditPage: React.FC = () => {
           show={toast.show}
           onClose={hideToast}
         />
-      </div>
     </AdminLayout>
   );
 };

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { vehicleApi } from '../../utils/api';
 import { VehicleListItem } from '../../types/vehicle';
+import Layout from '../../components/Layout';
 
 const DatabasePage: React.FC = () => {
   const navigate = useNavigate();
@@ -54,8 +55,7 @@ const DatabasePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-6">
+    <Layout>
         {/* 页面头部 */}
         <div className="bg-gradient-to-r from-green-600 to-blue-600 rounded-xl p-8 mb-8 text-white">
           <nav className="text-sm text-green-100 mb-4">
@@ -194,8 +194,7 @@ const DatabasePage: React.FC = () => {
             </div>
           )}
         </section>
-      </div>
-    </div>
+    </Layout>
   );
 };
 

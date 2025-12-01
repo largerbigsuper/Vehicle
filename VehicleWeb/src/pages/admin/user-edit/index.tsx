@@ -2,13 +2,15 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import AdminLayout from '../../../components/AdminLayout';
 import UserForm from '../../../components/UserForm';
+import Toast from '../../../components/Toast';
+import { useToast } from '../../../hooks/useToast';
 
 const UserEditPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const { toast, showToast, hideToast } = useToast();
 
   return (
     <AdminLayout>
-      <div className="p-6">
         {/* 页面头部 */}
       <div className="bg-gradient-to-r from-orange-600 to-red-600 rounded-xl p-6 mb-6 text-white shadow-lg">
         <nav className="text-sm text-orange-100 mb-4">
@@ -29,7 +31,8 @@ const UserEditPage: React.FC = () => {
 
         {/* 编辑表单 */}
         <UserForm userId={id} isEdit={true} />
-      </div>
+        
+        <Toast {...toast} onClose={hideToast} />
     </AdminLayout>
   );
 };

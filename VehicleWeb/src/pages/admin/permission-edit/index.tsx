@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import Layout from '../../../components/Layout';
+import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import { useToast } from '../../../hooks/useToast';
@@ -175,8 +175,7 @@ const PermissionEditPage: React.FC = () => {
   }
 
   return (
-    <Layout>
-      <div className="p-6">
+    <AdminLayout>
         {/* 页面头部 */}
       <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl p-6 mb-6 text-white shadow-lg">
         <nav className="text-sm text-indigo-100 mb-4">
@@ -382,8 +381,7 @@ const PermissionEditPage: React.FC = () => {
 
         <ConfirmDialog {...confirmState} />
         <Toast {...toast} onClose={hideToast} />
-      </div>
-    </Layout>
+    </AdminLayout>
   );
 };
 

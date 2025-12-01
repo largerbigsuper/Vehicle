@@ -1,27 +1,25 @@
-
-
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import Layout from '../../components/Layout';
 import Breadcrumb from '../../components/Breadcrumb';
 import Toast from '../../components/Toast';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { useToast } from '../../hooks/useToast';
 import { useConfirm } from '../../hooks/useConfirm';
+import { apiClient } from '../../utils/api';
 
 interface Model {
   id: string;
-  brand: string;
   name: string;
-  price: number;
-  motorPower: number;
-  batteryCapacity: number;
+  brand: string;
+  price_range: string;
+  motor_power: number;
+  battery_capacity: number;
   range: number;
-  weight: number;
-  length: number;
-  width: number;
-  height: number;
-  image: string;
-  description: string;
+  main_image: string | null;
+  subtitle: string;
+  type: string;
+  category: string;
 }
 
 const ComparePage: React.FC = () => {
@@ -30,117 +28,34 @@ const ComparePage: React.FC = () => {
   const { confirmState, confirm } = useConfirm();
   const [selectedModels, setSelectedModels] = useState<Model[]>([]);
   const [filteredModels, setFilteredModels] = useState<Model[]>([]);
+  const [allModels, setAllModels] = useState<Model[]>([]);
   const [modelSearchKeyword, setModelSearchKeyword] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  // 模拟车型数据
-  const allModels: Model[] = [
-    {
-      id: 'model1',
-      brand: '小牛电动',
-      name: '小牛电动NQi',
-      price: 3299,
-      motorPower: 750,
-      batteryCapacity: 60,
-      range: 80,
-      weight: 55,
-      length: 1780,
-      width: 680,
-      height: 1050,
-      image: 'https://s.coze.cn/image/u_xUfwr97Gw/',
-      description: '都市通勤首选，时尚设计与实用功能的完美结合'
-    },
-    {
-      id: 'model2',
-      brand: '雅迪',
-      name: '雅迪冠能3 S9',
-      price: 4599,
-      motorPower: 1200,
-      batteryCapacity: 72,
-      range: 150,
-      weight: 65,
-      length: 1850,
-      width: 700,
-      height: 1100,
-      image: 'https://s.coze.cn/image/irtM2jtrl20/',
-      description: '长续航旗舰车型，搭载最新TTFAR 8级增程系统'
-    },
-    {
-      id: 'model3',
-      brand: '九号',
-      name: '九号E系列',
-      price: 5199,
-      motorPower: 1500,
-      batteryCapacity: 80,
-      range: 120,
-      weight: 70,
-      length: 1900,
-      width: 720,
-      height: 1150,
-      image: 'https://s.coze.cn/image/1ctkOub5oAg/',
-      description: '智能科技先锋，支持APP控制和多种智能功能'
-    },
-    {
-      id: 'model4',
-      brand: '爱玛',
-      name: '爱玛指挥官2024',
-      price: 3899,
-      motorPower: 1000,
-      batteryCapacity: 65,
-      range: 100,
-      weight: 60,
-      length: 1820,
-      width: 690,
-      height: 1080,
-      image: 'https://s.coze.cn/image/Ck1jYa07e78/',
-      description: '豪华舒适体验，注重骑行舒适性和安全性'
-    },
-    {
-      id: 'model5',
-      brand: '台铃',
-      name: '台铃标兵A8',
-      price: 3699,
-      motorPower: 1100,
-      batteryCapacity: 68,
-      range: 130,
-      weight: 62,
-      length: 1800,
-      width: 685,
-      height: 1070,
-      image: 'https://s.coze.cn/image/9HdJ1TuyREI/',
-      description: '均衡性能表现，适合各种路况的全能车型'
-    },
-    {
-      id: 'model6',
-      brand: '绿源',
-      name: '绿源液冷电机版',
-      price: 3499,
-      motorPower: 900,
-      batteryCapacity: 62,
-      range: 95,
-      weight: 58,
-      length: 1790,
-      width: 680,
-      height: 1060,
-      image: 'https://s.coze.cn/image/qfueOFIMDnU/',
-      description: '液冷电机技术，提供更稳定的动力输出'
-    }
-  ];
-
-  // 设置页面标题
   useEffect(() => {
     const originalTitle = document.title;
     document.title = '产品对比 - 懂摩帝';
     return () => { document.title = originalTitle; };
   }, []);
 
-  // 初始化过滤车型
   useEffect(() => {
-    setFilteredModels([...allModels]);
+    loadVehicles();
   }, []);
 
+  const loadVehicles = async () => {
+    try {
+      setLoading(true);
+      const response = await apiClient.get('/vehicles/');
+      const vehicles = response.data.items || response.data || [];
+      setAllModels(vehicles);
+      setFilteredModels(vehicles);
+    } catch (error: any) {
+      showToast('加载车型数据失败', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-
-  // 处理车型搜索
   const handleModelSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const keyword = e.target.value.toLowerCase().trim();
     setModelSearchKeyword(keyword);
@@ -155,7 +70,6 @@ const ComparePage: React.FC = () => {
     }
   };
 
-  // 添加车型到对比
   const handleAddModel = (modelId: string) => {
     if (selectedModels.length >= 4) {
       showToast('最多只能选择4款车型进行对比', 'error');
@@ -169,7 +83,6 @@ const ComparePage: React.FC = () => {
     }
   };
 
-  // 从对比中移除车型
   const handleRemoveModel = (modelId: string) => {
     const model = selectedModels.find(m => m.id === modelId);
     setSelectedModels(selectedModels.filter(m => m.id !== modelId));
@@ -178,7 +91,6 @@ const ComparePage: React.FC = () => {
     }
   };
 
-  // 清空对比
   const handleClearComparison = async () => {
     if (selectedModels.length === 0) {
       showToast('对比列表已为空', 'error');
@@ -198,35 +110,29 @@ const ComparePage: React.FC = () => {
     }
   };
 
-  // 重新对比
-  const handleCompareAgain = () => {
-    setSelectedModels([]);
-  };
-
-  // 导出报告
-  const handleExportReport = () => {
-    if (selectedModels.length < 2) {
-      showToast('请至少选择2款车型进行对比', 'error');
-      return;
-    }
-    exportComparison();
-  };
-
-  const handleExportPdf = () => {
-    exportComparison();
-  };
-
-  const exportComparison = () => {
-    console.log('导出对比报告功能需要第三方库支持');
-    showToast('导出功能正在开发中，敬请期待！', 'error');
-  };
-
-  // 跳转到车型详情页
   const handleModelCardClick = (modelId: string) => {
-    navigate(`/detail?modelId=${modelId}`);
+    navigate(`/vehicle/${modelId}`);
   };
 
-  // 渲染车型卡片
+  const getComparisonResult = (param: any, model: Model, allValues: any[]) => {
+    if (!param.isNumeric) return null;
+    
+    const currentValue = model[param.key] as number;
+    const numericValues = allValues.filter(v => typeof v === 'number');
+    
+    if (numericValues.length <= 1) return null;
+    
+    const max = Math.max(...numericValues);
+    const min = Math.min(...numericValues);
+    
+    if (currentValue === max && param.higherIsBetter) return 'best';
+    if (currentValue === min && !param.higherIsBetter) return 'best';
+    if (currentValue === min && param.higherIsBetter) return 'worst';
+    if (currentValue === max && !param.higherIsBetter) return 'worst';
+    
+    return null;
+  };
+
   const renderModelCard = (model: Model, isSelected: boolean) => (
     <div 
       key={model.id}
@@ -235,10 +141,9 @@ const ComparePage: React.FC = () => {
     >
       <div className="flex items-center space-x-3 mb-3">
         <img 
-          src={model.image} 
+          src={model.main_image || '/default-vehicle.png'} 
           alt={model.name} 
           className="w-12 h-12 object-cover rounded-lg" 
-          data-category="交通工具"
         />
         <div>
           <h4 className="font-semibold text-text-primary">{model.name}</h4>
@@ -248,7 +153,7 @@ const ComparePage: React.FC = () => {
       <div className="space-y-2 text-sm">
         <div className="flex justify-between">
           <span className="text-text-secondary">价格</span>
-          <span className="font-medium text-primary">¥{model.price}</span>
+          <span className="font-medium text-primary">¥{model.price_range}</span>
         </div>
         <div className="flex justify-between">
           <span className="text-text-secondary">续航</span>
@@ -256,7 +161,7 @@ const ComparePage: React.FC = () => {
         </div>
         <div className="flex justify-between">
           <span className="text-text-secondary">电机</span>
-          <span className="text-text-primary">{model.motorPower}W</span>
+          <span className="text-text-primary">{model.motor_power}W</span>
         </div>
       </div>
       <div className="mt-4">
@@ -285,21 +190,16 @@ const ComparePage: React.FC = () => {
     </div>
   );
 
-  // 渲染对比表格
   const renderComparisonTable = () => {
     const parameters = [
-      { label: '品牌', key: 'brand' as keyof Model },
-      { label: '价格', key: 'price' as keyof Model, format: (v: number) => `¥${v}` },
-      { label: '电机功率', key: 'motorPower' as keyof Model, format: (v: number) => `${v}W` },
-      { label: '电池容量', key: 'batteryCapacity' as keyof Model, format: (v: number) => `${v}Ah` },
-      { label: '续航里程', key: 'range' as keyof Model, format: (v: number) => `${v}km` },
-      { label: '整车重量', key: 'weight' as keyof Model, format: (v: number) => `${v}kg` },
-      { 
-        label: '车身尺寸', 
-        key: 'dimensions' as const, 
-        format: (model: Model) => `${model.length}x${model.width}x${model.height}mm` 
-      },
-      { label: '简介', key: 'description' as keyof Model }
+      { label: '品牌', key: 'brand' as keyof Model, isNumeric: false },
+      { label: '价格', key: 'price_range' as keyof Model, isNumeric: false },
+      { label: '电机功率', key: 'motor_power' as keyof Model, format: (v: number) => `${v}W`, isNumeric: true, higherIsBetter: true },
+      { label: '电池容量', key: 'battery_capacity' as keyof Model, format: (v: number) => `${v}Ah`, isNumeric: true, higherIsBetter: true },
+      { label: '续航里程', key: 'range' as keyof Model, format: (v: number) => `${v}km`, isNumeric: true, higherIsBetter: true },
+      { label: '车型类型', key: 'type' as keyof Model, isNumeric: false },
+      { label: '车型分类', key: 'category' as keyof Model, isNumeric: false },
+      { label: '简介', key: 'subtitle' as keyof Model, isNumeric: false }
     ];
 
     return (
@@ -312,10 +212,9 @@ const ComparePage: React.FC = () => {
                 <th key={model.id} className="text-left p-4 bg-bg-secondary font-semibold text-text-primary">
                   <div className="flex items-center space-x-2">
                     <img 
-                      src={model.image} 
+                      src={model.main_image || '/default-vehicle.png'} 
                       alt={model.name} 
                       className="w-8 h-8 object-cover rounded" 
-                      data-category="交通工具"
                     />
                     <span>{model.name}</span>
                   </div>
@@ -324,46 +223,61 @@ const ComparePage: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {parameters.map((param, index) => (
-              <tr key={index} className="border-t border-border-light hover:bg-bg-secondary">
-                <td className="p-4 font-medium text-text-primary">{param.label}</td>
-                {selectedModels.map((model) => (
-                  <td key={model.id} className="p-4 text-text-primary">
-                    {param.key === 'dimensions' 
-                      ? param.format(model)
-                      : param.format 
-                        ? param.format(model[param.key])
-                        : model[param.key]
+            {parameters.map((param, index) => {
+              const allValues = selectedModels.map(model => model[param.key]);
+              
+              return (
+                <tr key={index} className="border-t border-border-light hover:bg-bg-secondary">
+                  <td className="p-4 font-medium text-text-primary">{param.label}</td>
+                  {selectedModels.map((model) => {
+                    const value = model[param.key];
+                    const displayValue = param.format ? param.format(value as number) : (value || '-');
+                    const comparisonResult = getComparisonResult(param, model, allValues);
+                    
+                    let cellClass = "p-4 text-text-primary";
+                    let iconElement = null;
+                    
+                    if (comparisonResult === 'best') {
+                      cellClass += " bg-green-50 text-green-700 font-semibold";
+                      iconElement = <i className="fas fa-crown text-green-600 mr-2"></i>;
+                    } else if (comparisonResult === 'worst') {
+                      cellClass += " bg-red-50 text-red-700";
+                      iconElement = <i className="fas fa-arrow-down text-red-600 mr-2"></i>;
                     }
-                  </td>
-                ))}
-              </tr>
-            ))}
+                    
+                    return (
+                      <td key={model.id} className={cellClass}>
+                        <div className="flex items-center">
+                          {iconElement}
+                          <span>{displayValue}</span>
+                        </div>
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
     );
   };
 
-  // 获取推荐车型（排除已选车型）
   const recommendedModels = filteredModels.filter(model => 
     !selectedModels.some(selected => selected.id === model.id)
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* 主内容区 */}
-      <div className="p-3 md:p-4 lg:p-6">
-        {/* 面包屑导航 */}
-        <Breadcrumb 
-          items={[
-            { label: '首页', path: '/' },
-            { label: '产品对比', path: '/compare' }
-          ]}
-          className="mb-4 md:mb-6"
-        />
-        {/* 页面头部 */}
+    <Layout>
         <div className="bg-gradient-to-r from-teal-600 to-cyan-600 rounded-2xl p-4 md:p-6 lg:p-8 mb-4 md:mb-6 lg:mb-8 text-white">
+          
+          <Breadcrumb 
+            items={[
+              { label: '首页', path: '/' },
+              { label: '产品对比', path: '/compare' }
+            ]}
+            className="mb-4 md:mb-6"
+          />
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-xl md:text-2xl lg:text-4xl font-bold mb-2 md:mb-3">产品对比</h1>
@@ -377,23 +291,14 @@ const ComparePage: React.FC = () => {
                 <i className="fas fa-trash"></i>
                 <span className="hidden md:inline">清空对比</span>
               </button>
-              <button 
-                onClick={handleExportReport}
-                className="bg-white text-teal-600 px-3 md:px-4 lg:px-6 py-2 md:py-3 rounded-xl font-semibold hover:bg-teal-50 transition-all duration-300 flex items-center justify-center space-x-2 shadow-lg"
-              >
-                <i className="fas fa-download"></i>
-                <span className="hidden md:inline">导出报告</span>
-              </button>
             </div>
           </div>
         </div>
 
-        {/* 车型选择区 */}
         <section className="mb-4 md:mb-6 lg:mb-8 animate-slide-up">
           <div className="bg-white rounded-xl shadow-card p-3 md:p-4 lg:p-6">
             <h2 className="text-lg md:text-xl font-semibold text-text-primary mb-3 md:mb-4">选择车型</h2>
             
-            {/* 搜索框 */}
             <div className="mb-4 md:mb-6">
               <div className="relative">
                 <input 
@@ -407,15 +312,20 @@ const ComparePage: React.FC = () => {
               </div>
             </div>
 
-            {/* 已选车型 */}
             <div className="mb-4 md:mb-6">
+              <h3 className="text-base md:text-lg font-medium text-text-primary mb-3">推荐车型</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
+                {recommendedModels.map(model => renderModelCard(model, false))}
+              </div>
+            </div>
+
+            <div>
               <h3 className="text-base md:text-lg font-medium text-text-primary mb-3">
                 已选车型 (<span>{selectedModels.length}</span>/4)
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
                 {selectedModels.map(model => renderModelCard(model, true))}
                 
-                {/* 添加空占位符 */}
                 {Array.from({ length: 4 - selectedModels.length }).map((_, index) => (
                   <div key={`empty-${index}`} className="border-2 border-dashed border-border-light rounded-lg p-6 text-center text-text-secondary">
                     <i className="fas fa-plus text-3xl mb-2"></i>
@@ -424,18 +334,9 @@ const ComparePage: React.FC = () => {
                 ))}
               </div>
             </div>
-
-            {/* 推荐车型 */}
-            <div>
-              <h3 className="text-base md:text-lg font-medium text-text-primary mb-3">推荐车型</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
-                {recommendedModels.map(model => renderModelCard(model, false))}
-              </div>
-            </div>
           </div>
         </section>
 
-        {/* 对比结果展示区 */}
         {selectedModels.length >= 2 && (
           <section className="mb-4 md:mb-6 lg:mb-8 animate-slide-up">
             <div className="bg-white rounded-xl shadow-card p-3 md:p-4 lg:p-6">
@@ -444,44 +345,10 @@ const ComparePage: React.FC = () => {
             </div>
           </section>
         )}
-
-        {/* 操作区域 */}
-        {selectedModels.length >= 2 && (
-          <section className="mb-4 md:mb-6 lg:mb-8 animate-slide-up">
-            <div className="bg-white rounded-xl shadow-card p-3 md:p-4 lg:p-6">
-              <div className="flex flex-col md:flex-row md:items-center justify-between space-y-3 md:space-y-0">
-                <div className="text-text-secondary text-sm md:text-base">
-                  <i className="fas fa-info-circle mr-2"></i>
-                  对比结果已准备就绪，您可以导出为PDF格式保存
-                </div>
-                <div className="flex space-x-3 md:space-x-4">
-                  <button 
-                    onClick={handleCompareAgain}
-                    className="px-3 md:px-4 lg:px-6 py-2 md:py-3 border border-border-light text-text-secondary rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center"
-                  >
-                    <i className="fas fa-redo mr-2"></i>
-                    <span className="hidden md:inline">重新对比</span>
-                  </button>
-                  <button 
-                    onClick={handleExportPdf}
-                    className="px-3 md:px-4 lg:px-6 py-2 md:py-3 bg-primary text-white rounded-lg hover:bg-secondary transition-colors flex items-center justify-center"
-                  >
-                    <i className="fas fa-file-pdf mr-2"></i>
-                    <span className="hidden md:inline">导出PDF</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-      </div>
-      
-      {/* 必需的全局组件 */}
       <ConfirmDialog {...confirmState} />
       <Toast {...toast} onClose={hideToast} />
-    </div>
+    </Layout>
   );
 };
 
 export default ComparePage;
-

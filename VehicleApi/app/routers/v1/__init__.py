@@ -15,7 +15,8 @@ from . import (
     maintenance,
     modification,
     brands,
-    oss
+    oss,
+    stats
 )
 
 # Include v1 routes
@@ -31,3 +32,4 @@ v1_router.include_router(maintenance.router)
 v1_router.include_router(modification.router)
 v1_router.include_router(brands.router)
 v1_router.include_router(oss.router)
+v1_router.include_router(stats.router)

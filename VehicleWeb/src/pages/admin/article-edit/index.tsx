@@ -4,9 +4,11 @@ import AdminLayout from '../../../components/AdminLayout';
 import Toast from '../../../components/Toast';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import RichTextEditor from '../../../components/RichTextEditor';
+import ImageUpload from '../../../components/ImageUpload';
 import Breadcrumb from '../../../components/Breadcrumb';
 import { useToast } from '../../../hooks/useToast';
 import { useConfirm } from '../../../hooks/useConfirm';
+import { articleApi } from '../../../utils/api';
 
 interface ArticleForm {
   title: string;
@@ -48,24 +50,7 @@ const ArticleEditPage: React.FC = () => {
   const [tagInput, setTagInput] = useState('');
   const [categories, setCategories] = useState<string[]>([]);
   
-  const API_BASE_URL = 'http://localhost:8000/api/v1';
-  
-  const apiRequest = async (url: string, options: RequestInit = {}) => {
-    const response = await fetch(`${API_BASE_URL}${url}`, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
-      ...options
-    });
-    
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: '请求失败' }));
-      throw new Error(error.detail || '请求失败');
-    }
-    
-    return response.json();
-  };
+
   
   useEffect(() => {
     const id = searchParams.get('id');
@@ -80,7 +65,7 @@ const ArticleEditPage: React.FC = () => {
   const loadArticle = async (id: string) => {
     try {
       setLoading(true);
-      const response = await apiRequest(`/articles/${id}`);
+      const response = await articleApi.getArticle(id);
       const article = response.data;
       setForm({
         title: article.title || '',
@@ -104,7 +89,7 @@ const ArticleEditPage: React.FC = () => {
   
   const loadCategories = async () => {
     try {
-      const response = await apiRequest('/articles/categories');
+      const response = await articleApi.getCategories();
       setCategories(response.data || []);
     } catch (error) {
       console.error('加载分类失败:', error);
@@ -123,16 +108,10 @@ const ArticleEditPage: React.FC = () => {
       setSaving(true);
       
       if (isEdit) {
-        await apiRequest(`/articles/${articleId}`, {
-          method: 'PUT',
-          body: JSON.stringify(form)
-        });
+        await articleApi.updateArticle(articleId, form);
         showToast('🎉 文章更新成功', 'success');
       } else {
-        await apiRequest('/articles/', {
-          method: 'POST',
-          body: JSON.stringify(form)
-        });
+        await articleApi.createArticle(form);
         showToast('🎉 文章创建成功', 'success');
       }
       
@@ -180,7 +159,6 @@ const ArticleEditPage: React.FC = () => {
   
   return (
     <AdminLayout>
-      <div className="p-6">
         {/* 页面头部 */}
       <div className="bg-gradient-to-r from-pink-600 to-rose-600 rounded-xl p-6 mb-6 text-white shadow-lg">
         <nav className="text-sm text-pink-100 mb-4">
@@ -259,18 +237,11 @@ const ArticleEditPage: React.FC = () => {
             {/* 封面图 */}
             <div>
               <label className="block text-sm font-medium text-text-primary mb-2">封面图片</label>
-              <input
-                type="url"
+              <ImageUpload
                 value={form.cover_image}
-                onChange={(e) => setForm(prev => ({ ...prev, cover_image: e.target.value }))}
-                className="w-full px-3 py-2 border border-border-light rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                placeholder="请输入封面图片URL"
+                onChange={(url) => setForm(prev => ({ ...prev, cover_image: url }))}
+                placeholder="点击上传封面图片"
               />
-              {form.cover_image && (
-                <div className="mt-2">
-                  <img src={form.cover_image} alt="封面预览" className="w-32 h-20 object-cover rounded" />
-                </div>
-              )}
             </div>
             
             {/* 分类和类型 */}
@@ -405,7 +376,6 @@ const ArticleEditPage: React.FC = () => {
         
         <ConfirmDialog {...confirmState} />
         <Toast {...toast} onClose={hideToast} />
-      </div>
     </AdminLayout>
   );
 };

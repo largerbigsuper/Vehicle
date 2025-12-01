@@ -6,6 +6,7 @@ import ConfirmDialog from '../../../components/ConfirmDialog';
 import { useConfirm } from '../../../hooks/useConfirm';
 import Toast from '../../../components/Toast';
 import { useToast } from '../../../hooks/useToast';
+import { brandApi } from '../../../utils/api';
 
 const BrandManagePage: React.FC = () => {
   const navigate = useNavigate();
@@ -21,28 +22,7 @@ const BrandManagePage: React.FC = () => {
   const [regionFilterValue, setRegionFilterValue] = useState('');
   const mountedRef = useRef(false);
   
-  const API_BASE_URL = 'http://localhost:8000/api/v1';
-  
-  const apiRequest = async (url: string, options: RequestInit = {}) => {
-    const token = localStorage.getItem('access_token');
-    const headers = {
-      'Content-Type': 'application/json',
-      ...(token && { 'Authorization': `Bearer ${token}` }),
-      ...options.headers,
-    };
-    
-    const response = await fetch(`${API_BASE_URL}${url}`, {
-      ...options,
-      headers,
-    });
-    
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ detail: '请求失败' }));
-      throw new Error(error.detail || '请求失败');
-    }
-    
-    return response.json();
-  };
+
   
   const fetchBrands = async () => {
     try {
@@ -58,7 +38,7 @@ const BrandManagePage: React.FC = () => {
         params.append('country', regionFilterValue);
       }
       
-      const response = await apiRequest(`/brands?${params.toString()}`);
+      const response = await brandApi.getBrands(Object.fromEntries(params));
       
       const brands = response.data.items.map((item: any) => ({
         id: item.id.toString(),
@@ -95,7 +75,7 @@ const BrandManagePage: React.FC = () => {
     if (!confirmed) return;
     
     try {
-      await apiRequest(`/brands/${brandId}`, { method: 'DELETE' });
+      await brandApi.deleteBrand(brandId);
       showToast('🎉 品牌删除成功', 'success');
       fetchBrands();
     } catch (error: any) {
@@ -138,7 +118,6 @@ const BrandManagePage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6">
         {/* 页面头部 */}
       <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-6 mb-6 text-white shadow-lg">
         <nav className="text-sm text-blue-100 mb-4">
@@ -296,7 +275,6 @@ const BrandManagePage: React.FC = () => {
         
         <ConfirmDialog {...confirmState} />
         <Toast {...toast} onClose={hideToast} />
-      </div>
     </AdminLayout>
   );
 };

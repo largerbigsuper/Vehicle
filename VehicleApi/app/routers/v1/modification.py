@@ -83,3 +83,18 @@ async def search_modification_knowledge(
         "page": page,
         "size": size
     }
+
+@router.get("/featured/", response_model=SuccessResponse[list[ModificationKnowledgeResponse]])
+@api_response("获取热门改装案例成功")
+async def get_featured_modifications(
+    request: Request,
+    limit: int = Query(3, ge=1, le=10),
+    service = Depends(get_modification_knowledge_service)
+):
+    """获取热门改装案例（首页用）"""
+    knowledge_items, _ = await service.get_knowledge_paginated(
+        page=1,
+        size=limit,
+        sort_by="views"
+    )
+    return knowledge_items
