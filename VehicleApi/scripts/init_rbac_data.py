@@ -317,12 +317,6 @@ async def init_rbac_data():
             await init_users_for_roles(db)
             
             print("\nRBAC权限数据初始化完成！")
-            print("\n测试用户账号:")
-            print("超级管理员: superuser / super123456")
-            print("管理员: admin / admin123456") 
-            print("编辑员: editor / editor123456")
-            print("普通用户: testuser / user123456")
-            print("\n注意: 脚本结束后可能出现连接清理警告，这是正常现象，不影响数据初始化结果。")
             
         except Exception as e:
             print(f"初始化失败: {str(e)}")

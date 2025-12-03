@@ -29,7 +29,7 @@ NEWS_DATA = [
         "author": "电动车观察",
         "category": "市场分析",
         "tags": ["智能化", "市场趋势", "2024", "电动车"],
-        "views": 1250
+        "view_count": 1250
     },
     {
         "title": "九号电动车发布全新智能系列，续航突破100公里",
@@ -45,7 +45,7 @@ NEWS_DATA = [
         "author": "科技日报",
         "category": "新品发布",
         "tags": ["九号", "智能电动车", "新品发布", "续航"],
-        "views": 890
+        "view_count": 890
     },
     {
         "title": "电动车新国标实施两年，行业规范化程度显著提升",
@@ -61,7 +61,7 @@ NEWS_DATA = [
         "author": "交通安全网",
         "category": "政策解读",
         "tags": ["新国标", "行业规范", "安全标准", "政策"],
-        "views": 675
+        "view_count": 675
     },
     {
         "title": "小牛电动发布2024年新款N系列，主打长续航和快充",
@@ -77,7 +77,7 @@ NEWS_DATA = [
         "author": "电动车资讯",
         "category": "新品发布",
         "tags": ["小牛电动", "N系列", "长续航", "快充"],
-        "views": 1120
+        "view_count": 1120
     },
     {
         "title": "雅迪冠能系列销量突破100万台，引领行业发展",
@@ -93,7 +93,7 @@ NEWS_DATA = [
         "author": "行业观察",
         "category": "市场动态",
         "tags": ["雅迪", "冠能系列", "销量突破", "石墨烯电池"],
-        "views": 980
+        "view_count": 980
     },
     {
         "title": "爱玛电动车与华为合作，共同开发智能出行解决方案",
@@ -109,7 +109,7 @@ NEWS_DATA = [
         "author": "科技前沿",
         "category": "合作动态",
         "tags": ["爱玛", "华为", "智能出行", "5G技术"],
-        "views": 1350
+        "view_count": 1350
     },
     {
         "title": "电动车充电基础设施建设加速，解决用户充电难题",
@@ -125,7 +125,7 @@ NEWS_DATA = [
         "author": "基础设施观察",
         "category": "基础设施",
         "tags": ["充电基础设施", "充电桩", "换电站", "快充技术"],
-        "views": 760
+        "view_count": 760
     },
     {
         "title": "绿色出行成趋势，电动车助力碳中和目标实现",
@@ -141,7 +141,7 @@ NEWS_DATA = [
         "author": "环保专家",
         "category": "环保政策",
         "tags": ["绿色出行", "碳中和", "零排放", "环保"],
-        "views": 890
+        "view_count": 890
     },
     {
         "title": "台铃电动车海外市场表现亮眼，出口量创新高",
@@ -157,7 +157,7 @@ NEWS_DATA = [
         "author": "国际贸易",
         "category": "国际市场",
         "tags": ["台铃", "海外市场", "出口", "国际化"],
-        "views": 650
+        "view_count": 650
     },
     {
         "title": "电动车安全标准再升级，保障用户出行安全",
@@ -173,7 +173,7 @@ NEWS_DATA = [
         "author": "安全监管",
         "category": "安全标准",
         "tags": ["安全标准", "电池安全", "充电安全", "监管"],
-        "views": 720
+        "view_count": 720
     }
 ]
 
@@ -207,7 +207,7 @@ async def init_news_data():
                     article_type="news",  # 固定为news类型
                     category=news_data["category"],
                     tags=news_data["tags"],
-                    views=news_data["views"],
+                    view_count=news_data["view_count"],
                     created_at=datetime.utcnow(),
                     updated_at=datetime.utcnow()
                 )

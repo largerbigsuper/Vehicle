@@ -1,0 +1,115 @@
+name: Deploy to PythonAnywhere
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - 'VehicleApi/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      working-directory: ./VehicleApi
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Deploy to PythonAnywhere
+      env:
+        PA_USERNAME: ${{ secrets.PA_USERNAME }}
+        PA_API_TOKEN: ${{ secrets.PA_API_TOKEN }}
+        PA_DOMAIN: ${{ secrets.PA_DOMAIN }}
+      run: |
+        pip install requests
+        
+        cat > deploy.py << 'EOF'
+        import os
+        import requests
+        import zipfile
+        import tempfile
+        import time
+        import json
+        
+        username = os.environ['PA_USERNAME']
+        token = os.environ['PA_API_TOKEN']
+        domain = os.environ['PA_DOMAIN']
+        
+        base_url = f'https://www.pythonanywhere.com/api/v0/user/{username}'
+        headers = {'Authorization': f'Token {token}'}
+        
+        print("🚀 Deploying to PythonAnywhere...")
+        
+        def wait_for_task(task_id):
+            """等待任务完成"""
+            while True:
+                response = requests.get(f'{base_url}/tasks/{task_id}/', headers=headers)
+                if response.status_code == 200:
+                    task = response.json()
+                    if task['status'] == 'DONE':
+                        print(f"✅ Task {task_id} completed")
+                        break
+                    elif task['status'] == 'FAILED':
+                        print(f"❌ Task {task_id} failed")
+                        break
+                    else:
+                        print(f"⏳ Task {task_id} status: {task['status']}")
+                        time.sleep(5)
+                else:
+                    print(f"⚠️ Cannot check task {task_id} status")
+                    time.sleep(5)
+        
+        # Upload code from VehicleApi folder
+        with tempfile.NamedTemporaryFile(suffix='.zip', delete=False) as tmp:
+            with zipfile.ZipFile(tmp.name, 'w') as zf:
+                for root, dirs, files in os.walk('VehicleApi'):
+                    dirs[:] = [d for d in dirs if d not in ['.git', '__pycache__', 'venv', '.venv']]
+                    for file in files:
+                        if not file.endswith('.pyc'):
+                            file_path = os.path.join(root, file)
+                            zf.write(file_path, os.path.relpath(file_path, 'VehicleApi'))
+            
+            with open(tmp.name, 'rb') as f:
+                requests.post(f'{base_url}/files/path/home/{username}/vehicle-api.zip',
+                            headers=headers, files={'content': f})
+        
+        # Extract files
+        print("📦 Extracting files...")
+        response = requests.post(f'{base_url}/tasks/', headers=headers,
+                               json={'command': f'cd /home/{username} && unzip -o vehicle-api.zip -d vehicle-api/'})
+        if response.status_code == 201:
+            task_id = response.json()['id']
+            wait_for_task(task_id)
+        
+        # Install dependencies
+        print("📚 Installing dependencies...")
+        response = requests.post(f'{base_url}/tasks/', headers=headers,
+                               json={'command': f'cd /home/{username}/vehicle-api && pip3.10 install --user -r requirements.txt'})
+        if response.status_code == 201:
+            task_id = response.json()['id']
+            wait_for_task(task_id)
+        
+        # Run migrations
+        print("🗄️ Running database migrations...")
+        response = requests.post(f'{base_url}/tasks/', headers=headers,
+                               json={'command': f'cd /home/{username}/vehicle-api && ENVIRONMENT=production python -m alembic upgrade head'})
+        if response.status_code == 201:
+            task_id = response.json()['id']
+            wait_for_task(task_id)
+        
+        # Reload webapp
+        requests.post(f'{base_url}/webapps/{domain}/reload/', headers=headers)
+        
+        print(f"✅ Deployed to https://{domain}")
+        EOF
+        
+        python deploy.py

@@ -131,3 +131,12 @@ async def get_version_info():
     """获取API版本信息"""
     from .core.versioning import version_info
     return version_info()
+
+@app.get("/api/uuid")
+async def generate_uuid():
+    """生成UUID"""
+    return {"uuid": str(uuid.uuid4())}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

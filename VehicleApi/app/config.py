@@ -34,7 +34,11 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     
     model_config = {
-        "env_file": os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env"),
+        "env_file": [
+            os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env.local"),
+            os.path.join(os.path.dirname(os.path.dirname(__file__)), f".env.{os.getenv('ENVIRONMENT', 'development')}"),
+            os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")
+        ],
         "extra": "ignore"
     }
 
