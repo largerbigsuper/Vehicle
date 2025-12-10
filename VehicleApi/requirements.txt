@@ -1,6 +1,7 @@
 # Core Web Framework
 fastapi==0.103.2
 uvicorn[standard]==0.23.2
+asgiref==3.7.2
 
 # Database
 sqlalchemy[asyncio]==2.0.23

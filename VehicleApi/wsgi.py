@@ -12,7 +12,8 @@ if path not in sys.path:
 # Set environment variables
 os.environ.setdefault('ENVIRONMENT', 'production')
 
-from app.main import app as application
+from asgiref.wsgi import WsgiToAsgi
+from app.main import app
 
-if __name__ == "__main__":
-    application.run()
+# Convert ASGI app to WSGI
+application = WsgiToAsgi(app)
